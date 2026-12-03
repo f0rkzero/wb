@@ -1,6 +1,8 @@
 const HWID_RE = /^[A-Za-z0-9:_-]{8,200}$/;
 const MAX_DEVICES = 8;
 const DISCORD = "https://discord.com/api/v10";
+const STATS_SORTS = new Set(["playtime", "games", "runs", "streak"]);
+const SORT_FIELD = { playtime: "playtimeSec", games: "gamesPlayed", runs: "runs", streak: "streakDays" };
 const enc = new TextEncoder();
 
 const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -192,6 +194,45 @@ async function status(req, env, url) {
   return json({ verified: true });
 }
 
+async function fetchStats(env, path) {
+  if (!env.STATS_API_URL) return null;
+  try {
+    const headers = {};
+    if (env.STATS_API_KEY) headers["X-Stats-Key"] = env.STATS_API_KEY;
+    const r = await fetch(env.STATS_API_URL.replace(/\/+$/, "") + path, {
+      headers,
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!r.ok) return null;
+    return await r.json();
+  } catch {
+    return null;
+  }
+}
+
+async function getLbUpstream(env, sort) {
+  const cacheKey = new Request(`https://api.moondiety.com/_cache/stats-lb/${sort}`);
+  try {
+    if (typeof caches !== "undefined" && caches.default) {
+      const hit = await caches.default.match(cacheKey);
+      if (hit) return await hit.json();
+    }
+  } catch {}
+  const raw = await fetchStats(env, `/stats/leaderboard?sort=${sort}&limit=100`);
+  if (!raw || !Array.isArray(raw.entries)) return null;
+  try {
+    if (typeof caches !== "undefined" && caches.default) {
+      await caches.default.put(
+        cacheKey,
+        new Response(JSON.stringify(raw), {
+          headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=180" },
+        })
+      );
+    }
+  } catch {}
+  return raw;
+}
+
 async function me(req, env) {
   const ses = await getSession(req, env);
   if (!ses) return json({ error: "login" }, 401);
@@ -199,14 +240,127 @@ async function me(req, env) {
   const user = await env.DB.prepare("SELECT discord_id, username, avatar, created_at FROM users WHERE discord_id = ?").bind(uid).first();
   if (!user) return json({ error: "login" }, 401);
   const { results } = await env.DB.prepare("SELECT hwid, linked_at, last_seen FROM devices WHERE discord_id = ? ORDER BY linked_at").bind(uid).all();
+  const list = results || [];
+  let hideLb = false;
+  try {
+    const hr = await env.DB.prepare("SELECT hide_lb FROM users WHERE discord_id = ?").bind(uid).first();
+    hideLb = Boolean(hr && hr.hide_lb);
+  } catch {}
+  let stats = null;
+  if (env.STATS_API_URL && list.length) {
+    const hwids = list.map((d) => d.hwid).filter(Boolean);
+    if (hwids.length) {
+      const st = await fetchStats(env, "/stats/user?hwids=" + encodeURIComponent(hwids.join(",")));
+      if (st && typeof st.playtimeSec === "number") stats = st;
+    }
+  }
   return json({
     discordId: uid,
     username: user.username,
     avatar: user.avatar ? `https://cdn.discordapp.com/avatars/${uid}/${user.avatar}.png` : null,
     createdAt: user.created_at,
     max: MAX_DEVICES,
-    devices: (results || []).map((d) => ({ hwid: d.hwid, linkedAt: d.linked_at, lastSeen: d.last_seen })),
+    hideLeaderboard: hideLb,
+    statsReady: Boolean(stats),
+    stats: stats || null,
+    devices: list.map((d) => ({ hwid: d.hwid, linkedAt: d.linked_at, lastSeen: d.last_seen })),
   });
+}
+
+async function leaderboard(req, env, url) {
+  const q = url.searchParams.get("sort") || "playtime";
+  const sort = STATS_SORTS.has(q) ? q : "playtime";
+  if (!env.STATS_API_URL) return json({ ready: false, sort, entries: [], me: null });
+  const raw = await getLbUpstream(env, sort);
+  if (!raw) return json({ ready: false, sort, entries: [], me: null });
+
+  const statsMap = new Map();
+  const hwids = [];
+  for (const e of raw.entries) {
+    if (!e || typeof e.hwid !== "string" || !HWID_RE.test(e.hwid) || statsMap.has(e.hwid)) continue;
+    statsMap.set(e.hwid, e);
+    hwids.push(e.hwid);
+  }
+  if (!hwids.length) return json({ ready: true, sort, entries: [], me: null });
+
+  const rows = [];
+  for (let i = 0; i < hwids.length; i += 80) {
+    const chunk = hwids.slice(i, i + 80);
+    const ph = chunk.map(() => "?").join(",");
+    let res;
+    try {
+      res = await env.DB.prepare(
+        `SELECT d.hwid, d.discord_id, u.username, u.avatar, u.hide_lb FROM devices d JOIN users u ON u.discord_id = d.discord_id WHERE d.hwid IN (${ph})`
+      ).bind(...chunk).all();
+    } catch {
+      res = await env.DB.prepare(
+        `SELECT d.hwid, d.discord_id, u.username, u.avatar FROM devices d JOIN users u ON u.discord_id = d.discord_id WHERE d.hwid IN (${ph})`
+      ).bind(...chunk).all();
+    }
+    if (res && Array.isArray(res.results)) rows.push(...res.results);
+  }
+
+  const byUser = new Map();
+  for (const row of rows) {
+    if (row.hide_lb) continue;
+    const e = statsMap.get(row.hwid);
+    if (!e) continue;
+    let rec = byUser.get(row.discord_id);
+    if (!rec) {
+      rec = {
+        discordId: row.discord_id,
+        username: row.username || "Discord user",
+        avatar: row.avatar ? `https://cdn.discordapp.com/avatars/${row.discord_id}/${row.avatar}.png` : null,
+        playtimeSec: 0,
+        gamesPlayed: 0,
+        runs: 0,
+        streakDays: 0,
+        topGame: "",
+        _topScore: -1,
+      };
+      byUser.set(row.discord_id, rec);
+    }
+    const pt = Math.max(0, Number(e.playtimeSec) || 0);
+    rec.playtimeSec += pt;
+    rec.runs += Math.max(0, Number(e.runs) || 0);
+    rec.gamesPlayed = Math.max(rec.gamesPlayed, Math.max(0, Number(e.gamesPlayed) || 0));
+    rec.streakDays = Math.max(rec.streakDays, Math.max(0, Number(e.streakDays) || 0));
+    if (e.topGame && pt >= rec._topScore) {
+      rec.topGame = String(e.topGame);
+      rec._topScore = pt;
+    }
+  }
+
+  const field = SORT_FIELD[sort];
+  const list = [...byUser.values()].sort((a, b) => (b[field] - a[field]) || (b.playtimeSec - a.playtimeSec));
+  const ranked = list.map((x, idx) => ({
+    rank: idx + 1,
+    discordId: x.discordId,
+    username: x.username,
+    avatar: x.avatar,
+    playtimeSec: x.playtimeSec,
+    gamesPlayed: x.gamesPlayed,
+    runs: x.runs,
+    streakDays: x.streakDays,
+    topGame: x.topGame,
+  }));
+
+  const ses = await getSession(req, env);
+  const meRow = ses ? ranked.find((x) => x.discordId === ses.discordId) || null : null;
+  return json({ ready: true, sort, entries: ranked.slice(0, 50), me: meRow });
+}
+
+async function privacy(req, env) {
+  const ses = await getSession(req, env);
+  if (!ses) return json({ error: "login" }, 401);
+  const body = await req.json().catch(() => null);
+  const hide = Boolean(body && body.hideLeaderboard);
+  try {
+    await env.DB.prepare("UPDATE users SET hide_lb = ? WHERE discord_id = ?").bind(hide ? 1 : 0, ses.discordId).run();
+    return json({ ok: true, hideLeaderboard: hide });
+  } catch {
+    return json({ error: "soon" }, 503);
+  }
 }
 
 async function unlink(req, env) {
@@ -234,6 +388,8 @@ async function route(req, env) {
   if (get && path === "/auth/callback") return callback(req, env, url);
   if (get && path === "/api/device/status") return status(req, env, url);
   if (get && path === "/api/me") return me(req, env);
+  if (get && path === "/api/leaderboard") return leaderboard(req, env, url);
+  if (post && path === "/api/privacy") return privacy(req, env);
   if (post && path === "/api/devices/unlink") return unlink(req, env);
   if (post && path === "/auth/logout") return logout();
   return json({ error: "not found" }, 404);

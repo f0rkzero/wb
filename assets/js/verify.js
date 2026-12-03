@@ -36,6 +36,24 @@
 
   const mask = (h) => (h.length > 10 ? h.slice(0, 6) + "..." + h.slice(-4) : h);
 
+  const fmtTime = (sec) => {
+    const s = Math.max(0, Math.floor(Number(sec) || 0));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    if (h >= 100) return h.toLocaleString() + "h";
+    if (h > 0) return m > 0 ? h + "h " + m + "m" : h + "h";
+    return m + "m";
+  };
+
+  const fmtNum = (n) => Math.max(0, Math.floor(Number(n) || 0)).toLocaleString();
+
+  const sortVal = (entry, sort) => {
+    if (sort === "games") return fmtNum(entry.gamesPlayed) + " games";
+    if (sort === "runs") return fmtNum(entry.runs) + " runs";
+    if (sort === "streak") return fmtNum(entry.streakDays) + "d streak";
+    return fmtTime(entry.playtimeSec);
+  };
+
   const link = (href, cls, icon, text) => {
     const a = el("a", cls);
     a.href = href;
@@ -157,7 +175,8 @@
     row.remove();
     const left = devs.querySelectorAll(".vdev").length;
     count.textContent = left + " of " + MAX + " slots";
-    byId("devstat").textContent = left + " / " + MAX;
+    const devstat = byId("devstat");
+    if (devstat) devstat.textContent = left + " / " + MAX;
     const bar = byId("devbar");
     if (bar) bar.style.width = Math.min(100, Math.round((left / MAX) * 100)) + "%";
     if (!left) devs.appendChild(el("p", "vempty", "No devices linked."));
@@ -250,33 +269,54 @@
     acts.append(dl, lb);
     head.append(prof, acts);
 
+    const soonMetric = (label) => {
+      const m = el("div", "vd-metric");
+      const pill = el("span", "vsoon", "Coming soon");
+      pill.style.alignSelf = "flex-start";
+      m.append(pill, el("span", "", label));
+      return m;
+    };
+
+    const st = u.statsReady && u.stats ? u.stats : null;
     const metrics = el("div", "vd-metrics");
     const m1 = el("div", "vd-metric");
     m1.append(el("b", "", String(days)), el("span", "", "Days verified"));
 
-    const m2 = el("div", "vd-metric");
-    const n2 = el("b", "", devices.length + " / " + MAX);
-    n2.id = "devstat";
-    const bar = el("div", "vbar");
-    const fill = el("div", "vbar-fill");
-    fill.id = "devbar";
-    fill.style.width = Math.min(100, Math.round((devices.length / MAX) * 100)) + "%";
-    bar.appendChild(fill);
-    m2.append(n2, el("span", "", "Linked devices"), bar);
+    let m2, m3, m4;
+    if (st) {
+      m2 = el("div", "vd-metric");
+      m2.append(el("b", "", fmtTime(st.playtimeSec)), el("span", "", "Playtime"));
 
-    const m3 = el("div", "vd-metric");
-    const soon = el("span", "vsoon", "Coming soon");
-    soon.style.alignSelf = "flex-start";
-    m3.append(soon, el("span", "", "Cloud Configs"));
-    metrics.append(m1, m2, m3);
+      m3 = el("div", "vd-metric");
+      m3.append(
+        el("b", "", fmtNum(st.gamesPlayed)),
+        el("span", "", st.topGame ? "Games · Top: " + st.topGame : "Games played")
+      );
+
+      m4 = el("div", "vd-metric");
+      m4.append(
+        el("b", "", fmtNum(st.runs)),
+        el("span", "", st.streakDays ? "Runs · " + fmtNum(st.streakDays) + "d streak" : "Total runs")
+      );
+    } else {
+      m2 = soonMetric("Playtime");
+      m3 = soonMetric("Games played");
+      m4 = soonMetric("Total runs");
+    }
+    metrics.append(m1, m2, m3, m4);
 
     const body = el("div", "vd-body");
     const devBox = el("div", "vd-devices");
     const dHead = el("div", "vhead2");
     const count = el("span", "vcount", devices.length + " of " + MAX + " slots");
     dHead.append(el("h2", "", "Linked devices"), count);
+    const bar = el("div", "vbar vd-devbar");
+    const fill = el("div", "vbar-fill");
+    fill.id = "devbar";
+    fill.style.width = Math.min(100, Math.round((devices.length / MAX) * 100)) + "%";
+    bar.appendChild(fill);
     const devs = el("div");
-    devBox.append(dHead, devs);
+    devBox.append(dHead, bar, devs);
     if (!devices.length) devs.appendChild(el("p", "vempty", "No devices linked."));
     for (const d of devices) devs.appendChild(deviceRow(d, count, devs));
 
@@ -286,16 +326,207 @@
     cTop.append(el("h3", "", "Cloud Configs"), el("span", "vsoon", "SOON"));
     c1.append(cTop, el("p", "", "Save your settings online and use them on any device."));
 
+    const cPriv = el("div", "vd-cell");
+    const pTop = el("div", "vrow-top");
+    if (st) {
+      let hidden = Boolean(u.hideLeaderboard);
+      pTop.append(el("h3", "", "Leaderboard Privacy"));
+      const pText = el("p", "", hidden ? "You are hidden from the public global ranking." : "Your Discord name and stats show on the global ranking.");
+      const pBtn = el("button", "vlb-priv-btn" + (hidden ? " is-hidden" : ""), hidden ? "Hidden from Ranking" : "Shown on Ranking");
+      pBtn.type = "button";
+      pBtn.onclick = async () => {
+        pBtn.disabled = true;
+        const next = !hidden;
+        try {
+          const res = await fetch(API + "/api/privacy", {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ hideLeaderboard: next })
+          });
+          if (res.ok) {
+            hidden = next;
+            pBtn.className = "vlb-priv-btn" + (hidden ? " is-hidden" : "");
+            pBtn.textContent = hidden ? "Hidden from Ranking" : "Shown on Ranking";
+            pText.textContent = hidden ? "You are hidden from the public global ranking." : "Your Discord name and stats show on the global ranking.";
+            initLeaderboard();
+          }
+        } catch (e) {}
+        pBtn.disabled = false;
+      };
+      cPriv.append(pTop, pText, pBtn);
+    } else {
+      pTop.append(el("h3", "", "Leaderboard Privacy"), el("span", "vsoon", "SOON"));
+      cPriv.append(pTop, el("p", "", "Hide yourself from the global ranking anytime once stats go live."));
+    }
+
     const c2 = el("div", "vd-cell");
     c2.append(
       el("h3", "", "Stay Verified"),
       el("p", "", "Link up to 8 devices to this Discord account. If you leave our Discord, you will get auto unverified.")
     );
-    side.append(c1, c2);
+    side.append(c1, cPriv, c2);
 
     body.append(devBox, side);
     shell.append(head, metrics, body);
     card.replaceWith(shell);
+  };
+
+  let lbSort = "playtime";
+  let lbSeq = 0;
+
+  const mkPodAvatar = (entry) => {
+    const img = el("img", "vlb-av");
+    img.src = avatarUrl(entry || {});
+    img.alt = "";
+    img.width = 48;
+    img.height = 48;
+    img.onerror = () => { img.onerror = null; img.src = "/media/logo.png"; };
+    return img;
+  };
+
+  const renderLeaderboard = (box, data) => {
+    const ready = Boolean(data && data.ready);
+    const entries = Array.isArray(data && data.entries) ? data.entries : [];
+    const me = data && data.me ? data.me : null;
+    box.textContent = "";
+    box.appendChild(makeBar("GLOBAL RANKING", ready ? "TOP 50" : "COMING SOON", ready ? "good" : ""));
+
+    const wrap = el("div", "vlb-wrap");
+    const top = el("div", "vlb-head");
+    const titleBox = el("div", "vlb-titlebox");
+    const h2 = el("h2", "", "Global Ranking");
+    const sub = el("p", "", ready ? "Top verified Moondiety players." : "Playtime, games played, and global rankings are coming soon.");
+    titleBox.append(h2, sub);
+
+    const tabs = el("div", "vlb-tabs");
+    const tabDefs = [
+      ["playtime", "Playtime"],
+      ["games", "Games"],
+      ["runs", "Runs"],
+      ["streak", "Streak"]
+    ];
+    for (const [key, label] of tabDefs) {
+      const b = el("button", "vlb-tab" + (lbSort === key ? " active" : ""), label);
+      b.type = "button";
+      b.onclick = () => {
+        if (lbSort === key) return;
+        lbSort = key;
+        initLeaderboard();
+      };
+      tabs.appendChild(b);
+    }
+    top.append(titleBox, tabs);
+    wrap.appendChild(top);
+
+    if (!ready) {
+      const podium = el("div", "vlb-podium");
+      const preview = [
+        [2, "p2", "fas fa-medal"],
+        [1, "p1", "fas fa-crown"],
+        [3, "p3", "fas fa-award"]
+      ];
+      for (const [rank, cls, icon] of preview) {
+        const pod = el("div", "vlb-pod locked " + cls);
+        const crest = el("div", "vlb-pod-ic");
+        crest.appendChild(el("i", icon));
+        pod.append(
+          el("span", "vlb-rank", "#" + rank),
+          crest,
+          el("div", "vlb-pod-name", "Open Slot"),
+          el("div", "vlb-pod-val", "--")
+        );
+        podium.appendChild(pod);
+      }
+
+      const note = el("p", "vlb-soon-note", "Verify now so your stats count on launch. Stats track how long and how many games you play with Moondiety.");
+      const chips = el("div", "vlb-chips");
+      for (const [icon, lbl] of [
+        ["fas fa-clock", "Playtime"],
+        ["fas fa-gamepad", "Games Played"],
+        ["fas fa-bolt", "Total Runs"],
+        ["fas fa-fire", "Daily Streak"]
+      ]) {
+        const c = el("span", "vlb-chip");
+        c.appendChild(el("i", icon));
+        c.append(" " + lbl);
+        chips.appendChild(c);
+      }
+      wrap.append(podium, note, chips);
+      box.appendChild(wrap);
+      return;
+    }
+
+    if (me) {
+      const strip = el("div", "vlb-me");
+      const left = el("div", "vlb-me-left");
+      left.append(el("span", "vlb-me-tag", "YOUR RANK"), el("strong", "vlb-me-num", "#" + me.rank), el("span", "vlb-me-user", me.username || "You"));
+      const right = el("div", "vlb-me-val", sortVal(me, lbSort) + " · " + fmtNum(me.gamesPlayed) + " games");
+      strip.append(left, right);
+      wrap.appendChild(strip);
+    }
+
+    if (!entries.length) {
+      wrap.appendChild(el("p", "vempty", "No ranked players yet. Run Moondiety to be first on the board."));
+      box.appendChild(wrap);
+      return;
+    }
+
+    const podOrder = [];
+    if (entries[1]) podOrder.push([entries[1], "p2", "fas fa-medal"]);
+    if (entries[0]) podOrder.push([entries[0], "p1", "fas fa-crown"]);
+    if (entries[2]) podOrder.push([entries[2], "p3", "fas fa-award"]);
+
+    const podium = el("div", "vlb-podium");
+    for (const [entry, cls, icon] of podOrder) {
+      const pod = el("div", "vlb-pod " + cls);
+      const topRow = el("div", "vlb-pod-top");
+      topRow.append(el("span", "vlb-rank", "#" + entry.rank), el("i", icon + " vlb-pod-badge"));
+      const subMeta = entry.topGame ? "Top: " + entry.topGame : fmtNum(entry.gamesPlayed) + " games";
+      pod.append(topRow, mkPodAvatar(entry), el("div", "vlb-pod-name", entry.username || "Discord user"), el("div", "vlb-pod-val", sortVal(entry, lbSort)), el("div", "vlb-pod-sub", subMeta));
+      podium.appendChild(pod);
+    }
+    wrap.appendChild(podium);
+
+    const rest = entries.slice(3);
+    if (rest.length) {
+      const list = el("div", "vlb-list");
+      for (const entry of rest) {
+        const row = el("div", "vlb-row");
+        const rLeft = el("div", "vlb-row-left");
+        const av = mkPodAvatar(entry);
+        av.className = "vlb-row-av";
+        av.width = 34;
+        av.height = 34;
+        const info = el("div", "vlb-row-info");
+        info.append(
+          el("div", "vlb-row-name", entry.username || "Discord user"),
+          el("div", "vlb-row-sub", (entry.topGame ? entry.topGame + " · " : "") + fmtNum(entry.gamesPlayed) + " games · " + fmtNum(entry.runs) + " runs")
+        );
+        rLeft.append(el("span", "vlb-row-rank", "#" + entry.rank), av, info);
+        row.append(rLeft, el("div", "vlb-row-val", sortVal(entry, lbSort)));
+        list.appendChild(row);
+      }
+      wrap.appendChild(list);
+    }
+
+    box.appendChild(wrap);
+  };
+
+  const initLeaderboard = async () => {
+    const box = byId("leaderboard");
+    if (!box) return;
+    const seq = ++lbSeq;
+    let data = { ready: false, sort: lbSort, entries: [], me: null };
+    try {
+      const r = await fetch(API + "/api/leaderboard?sort=" + encodeURIComponent(lbSort), { credentials: "include" });
+      if (r.ok) {
+        const parsed = await r.json();
+        if (parsed && typeof parsed === "object") data = parsed;
+      }
+    } catch (e) {}
+    if (seq !== lbSeq) return;
+    renderLeaderboard(box, data);
   };
 
   const initDash = async () => {
@@ -339,5 +570,8 @@
   bindGlow();
   if (page === "verify") initVerify();
   if (page === "verified") initVerified();
-  if (page === "dashboard") initDash();
+  if (page === "dashboard") {
+    initDash();
+    initLeaderboard();
+  }
 })();
