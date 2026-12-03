@@ -87,8 +87,8 @@ async function login(req, env, url) {
   const next = url.searchParams.get("next") || "";
   const hwid = url.searchParams.get("hwid") || "";
   let payload;
-  if (next === "dashboard") {
-    payload = { mode: "dash" };
+  if (next === "dashboard" || next === "leaderboard") {
+    payload = { mode: next };
   } else {
     if (!HWID_RE.test(hwid)) return fail(env, "bad");
     payload = { hwid };
@@ -109,8 +109,8 @@ async function callback(req, env, url) {
   const clear = cookie("mv_state", "", 0);
   const st = await unsign(env, getCookie(req, "mv_state"));
   const state = url.searchParams.get("state");
-  const isDash = st && st.mode === "dash";
-  if (!st || !state || st.state !== state || (!isDash && !HWID_RE.test(st.hwid || ""))) return fail(env, "bad", [clear]);
+  const isWeb = st && (st.mode === "dashboard" || st.mode === "leaderboard" || st.mode === "dash");
+  if (!st || !state || st.state !== state || (!isWeb && !HWID_RE.test(st.hwid || ""))) return fail(env, "bad", [clear]);
   const code = url.searchParams.get("code");
   if (url.searchParams.get("error") || !code) return fail(env, "denied", [clear]);
 
@@ -135,7 +135,7 @@ async function callback(req, env, url) {
   const user = await mr.json();
   const uid = user.id;
 
-  if (!isDash) {
+  if (!isWeb) {
     const have = await env.DB.prepare("SELECT discord_id FROM devices WHERE hwid = ?").bind(st.hwid).first();
     if (!have || have.discord_id !== uid) {
       const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM devices WHERE discord_id = ?").bind(uid).first();
@@ -158,7 +158,7 @@ async function callback(req, env, url) {
         "ON CONFLICT(discord_id) DO UPDATE SET username = excluded.username, avatar = excluded.avatar, last_seen = excluded.last_seen"
     ).bind(uid, user.username || "", user.avatar || null, now, now),
   ];
-  if (!isDash) {
+  if (!isWeb) {
     stmts.push(
       env.DB.prepare(
         "INSERT INTO devices (hwid, discord_id, linked_at, last_seen) VALUES (?, ?, ?, ?) " +
@@ -170,7 +170,7 @@ async function callback(req, env, url) {
 
   const age = 30 * 24 * 60 * 60;
   const ses = await sign(env, { discordId: uid, exp: now + age * 1000 });
-  const dest = isDash ? `${env.SITE_ORIGIN}/dashboard` : `${env.SITE_ORIGIN}/verified`;
+  const dest = isWeb ? `${env.SITE_ORIGIN}/${st.mode === "dash" ? "dashboard" : st.mode}` : `${env.SITE_ORIGIN}/verified`;
   return go(dest, [cookie("mv_session", ses, age), clear]);
 }
 
@@ -211,14 +211,14 @@ async function fetchStats(env, path) {
 }
 
 async function getLbUpstream(env, sort) {
-  const cacheKey = new Request(`https://api.moondiety.com/_cache/stats-lb/${sort}`);
+  const cacheKey = new Request(`https://api.moondiety.com/_cache/stats-lb-100/${sort}`);
   try {
     if (typeof caches !== "undefined" && caches.default) {
       const hit = await caches.default.match(cacheKey);
       if (hit) return await hit.json();
     }
   } catch {}
-  const raw = await fetchStats(env, `/stats/leaderboard?sort=${sort}&limit=100`);
+  const raw = await fetchStats(env, `/stats/leaderboard?sort=${sort}&limit=200`);
   if (!raw || !Array.isArray(raw.entries)) return null;
   try {
     if (typeof caches !== "undefined" && caches.default) {
@@ -270,9 +270,27 @@ async function me(req, env) {
 async function leaderboard(req, env, url) {
   const q = url.searchParams.get("sort") || "playtime";
   const sort = STATS_SORTS.has(q) ? q : "playtime";
-  if (!env.STATS_API_URL) return json({ ready: false, sort, entries: [], me: null });
+
+  const countRow = await env.DB.prepare("SELECT COUNT(*) AS n FROM users").first();
+  const verifiedUsers = countRow && typeof countRow.n === "number" ? countRow.n : 0;
+
+  const ses = await getSession(req, env);
+  let meUser = null;
+  if (ses) {
+    const ur = await env.DB.prepare("SELECT discord_id, username, avatar FROM users WHERE discord_id = ?").bind(ses.discordId).first();
+    if (ur) {
+      meUser = {
+        discordId: ur.discord_id,
+        username: ur.username || "Discord user",
+        avatar: ur.avatar ? `https://cdn.discordapp.com/avatars/${ur.discord_id}/${ur.avatar}.png` : null,
+      };
+    }
+  }
+
+  const baseGlobal = { verifiedUsers, totalPlaytimeSec: 0, totalRuns: 0, gamesTracked: 0 };
+  if (!env.STATS_API_URL) return json({ ready: false, sort, entries: [], me: null, user: meUser, global: baseGlobal });
   const raw = await getLbUpstream(env, sort);
-  if (!raw) return json({ ready: false, sort, entries: [], me: null });
+  if (!raw) return json({ ready: false, sort, entries: [], me: null, user: meUser, global: baseGlobal });
 
   const statsMap = new Map();
   const hwids = [];
@@ -281,7 +299,7 @@ async function leaderboard(req, env, url) {
     statsMap.set(e.hwid, e);
     hwids.push(e.hwid);
   }
-  if (!hwids.length) return json({ ready: true, sort, entries: [], me: null });
+  if (!hwids.length) return json({ ready: true, sort, entries: [], me: null, user: meUser, global: baseGlobal });
 
   const rows = [];
   for (let i = 0; i < hwids.length; i += 80) {
@@ -345,9 +363,16 @@ async function leaderboard(req, env, url) {
     topGame: x.topGame,
   }));
 
-  const ses = await getSession(req, env);
-  const meRow = ses ? ranked.find((x) => x.discordId === ses.discordId) || null : null;
-  return json({ ready: true, sort, entries: ranked.slice(0, 50), me: meRow });
+  const ug = raw.global && typeof raw.global === "object" ? raw.global : null;
+  const globalStats = {
+    verifiedUsers,
+    totalPlaytimeSec: ug && typeof ug.totalPlaytimeSec === "number" ? ug.totalPlaytimeSec : ranked.reduce((a, x) => a + x.playtimeSec, 0),
+    totalRuns: ug && typeof ug.totalRuns === "number" ? ug.totalRuns : ranked.reduce((a, x) => a + x.runs, 0),
+    gamesTracked: ug && typeof ug.gamesTracked === "number" ? ug.gamesTracked : 0,
+  };
+
+  const meRow = meUser ? ranked.find((x) => x.discordId === meUser.discordId) || null : null;
+  return json({ ready: true, sort, entries: ranked.slice(0, 100), me: meRow, user: meUser, global: globalStats });
 }
 
 async function privacy(req, env) {

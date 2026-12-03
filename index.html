@@ -53,6 +53,65 @@
     body.dark-theme .footer {
       background-color: #030014;
     }
+    .rank-home-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin: 28px 0 26px;
+    }
+    .rank-home-card {
+      padding: 22px;
+      border-radius: var(--radius-lg);
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+    .rank-home-card:hover {
+      border-color: rgba(232,0,58,0.38);
+      transform: translateY(-2px);
+    }
+    .rank-home-ic {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      color: var(--pink-light);
+      background: rgba(232,0,58,0.12);
+      border: 1px solid rgba(232,0,58,0.3);
+      font-size: 16px;
+    }
+    .rank-home-card h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--text-white);
+      margin-bottom: 6px;
+    }
+    .rank-home-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+    .rank-home-acts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .rank-home-sec {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text-light);
+    }
+    .rank-home-sec:hover {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+    }
+    @media (max-width: 780px) {
+      .rank-home-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body class="dark-theme">
@@ -71,9 +130,9 @@
       <a href="/#home"      class="nav-link active">Home</a>
       <a href="/#scripts"   class="nav-link">Scripts</a>
       <a href="/#games"     class="nav-link">Games</a>
+      <a href="/leaderboard" class="nav-link">Rankings</a>
       <a href="/shop"       class="nav-link">Shop</a>
       <a href="/#executors" class="nav-link">Executors</a>
-      <a href="/#discord"   class="nav-link">Discord</a>
     </div>
     <div class="nav-actions">
       <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="nav-login">
@@ -111,6 +170,14 @@
     <a href="/#games" class="mobile-link">
       <span class="ml-icon"><i class="fas fa-gamepad"></i></span>
       <span>Games</span>
+    </a>
+    <a href="/leaderboard" class="mobile-link">
+      <span class="ml-icon"><i class="fas fa-trophy"></i></span>
+      <span>Global Rankings</span>
+    </a>
+    <a href="/dashboard" class="mobile-link">
+      <span class="ml-icon"><i class="fas fa-user"></i></span>
+      <span>My Dashboard</span>
     </a>
     <a href="/shop" class="mobile-link">
       <span class="ml-icon"><i class="fas fa-crown"></i></span>
@@ -466,6 +533,35 @@
   </div>
 </section>
 <div class="separator"></div>
+<section id="rankings" class="section">
+  <div data-anim="fade-up">
+    <div class="section-label"><i class="fas fa-trophy"></i> Global Rankings</div>
+    <h2 class="section-title">Compete for Top 100.</h2>
+    <p class="section-desc">Verify once in Roblox or Discord to record your playtime, games played, and daily streaks. Check the Top 100 or track your personal stats anytime.</p>
+    <div class="rank-home-grid">
+      <div class="rank-home-card">
+        <div class="rank-home-ic"><i class="fas fa-crown"></i></div>
+        <h3>Top 100 Leaderboard</h3>
+        <p>Sorted by total playtime, unique games played, total script runs, and daily streaks.</p>
+      </div>
+      <div class="rank-home-card">
+        <div class="rank-home-ic"><i class="fas fa-circle-check"></i></div>
+        <h3>Verify to Enter</h3>
+        <p>One-time verification links your devices so your stats count toward global rankings.</p>
+      </div>
+      <div class="rank-home-card">
+        <div class="rank-home-ic"><i class="fas fa-chart-simple"></i></div>
+        <h3>Personal Dashboard</h3>
+        <p>View detailed personal stats, manage linked devices, and toggle leaderboard privacy.</p>
+      </div>
+    </div>
+    <div class="rank-home-acts">
+      <a href="/leaderboard" class="btn-lg btn-primary"><i class="fas fa-trophy"></i> View Global Rankings</a>
+      <a href="/dashboard" class="btn-lg rank-home-sec"><i class="fas fa-user"></i> My Dashboard</a>
+    </div>
+  </div>
+</section>
+<div class="separator"></div>
 <section id="discord" class="section">
   <div class="discord-section-inner" data-anim="fade-up">
 
@@ -517,6 +613,8 @@
       <h4 class="footer-heading">Product</h4>
       <a href="/#scripts" class="footer-link">Script Loader</a>
       <a href="/#games" class="footer-link">Supported Games</a>
+      <a href="/leaderboard" class="footer-link">Global Rankings</a>
+      <a href="/dashboard" class="footer-link">My Dashboard</a>
       <a href="/#executors" class="footer-link">Executors</a>
       <a href="/shop" class="footer-link">Premium Plans</a>
     </div>

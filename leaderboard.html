@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    html {
+      min-height: 100%;
+      background: #030014;
+      overscroll-behavior-y: none;
+    }
+    body.dark-theme {
+      min-height: 100vh;
+      background-color: #030014;
+      overflow-x: clip;
+    }
+  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Global Rankings | Moondiety</title>
+  <meta name="description" content="Top 100 verified Moondiety players ranked by playtime, games played, total runs, and daily streaks.">
+  <meta name="theme-color" content="#030014">
+  <link rel="apple-touch-icon" sizes="180x180" href="/media/apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="/media/favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/media/favicon-96x96.png">
+  <link rel="shortcut icon" href="/media/favicon.ico">
+  <link rel="manifest" href="/media/site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Michroma&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/animations.css">
+  <link rel="stylesheet" href="/assets/css/verify.css?v=7">
+  <style id="scroll-background-fix">
+    html {
+      min-height: 100%;
+      background-color: #030014 !important;
+      overscroll-behavior: none;
+    }
+    body,
+    body.dark-theme {
+      min-height: 100%;
+      background-color: #030014 !important;
+      background-attachment: fixed;
+      overscroll-behavior: none;
+      overflow-x: clip;
+    }
+    body.dark-theme > footer,
+    body.dark-theme .footer {
+      background-color: #030014;
+    }
+  </style>
+</head>
+<body class="dark-theme vpage" data-page="leaderboard">
+<div class="vvoid" aria-hidden="true"><canvas id="void-canvas"></canvas></div>
+<div class="scroll-progress" id="scroll-progress"></div>
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="/#home" class="nav-logo" aria-label="Moondiety Home">
+      <img src="/media/logo.png" alt="Moondiety Logo" width="36" height="36">
+      <span class="nav-logo-name">MOONDIETY</span>
+    </a>
+    <div class="nav-pill" role="navigation" aria-label="Main navigation">
+      <a href="/#home" class="nav-link">Home</a>
+      <a href="/#scripts" class="nav-link">Scripts</a>
+      <a href="/#games" class="nav-link">Games</a>
+      <a href="/leaderboard" class="nav-link active">Rankings</a>
+      <a href="/shop" class="nav-link">Shop</a>
+      <a href="/#executors" class="nav-link">Executors</a>
+    </div>
+    <div class="nav-actions">
+      <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="nav-login">
+        <i class="fab fa-discord"></i> Discord
+      </a>
+      <a href="/shop" class="btn-get-key">
+        <i class="fas fa-crown"></i> Get Premium
+      </a>
+      <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+<div class="mobile-overlay" id="mobile-overlay"></div>
+<div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+  <div class="mobile-menu-header">
+    <div class="mobile-menu-brand">
+      <img src="/media/logo.png" alt="Moondiety" width="28">
+      <span>Moondiety</span>
+    </div>
+    <button class="mobile-close" id="mobile-close" aria-label="Close menu">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+  <div class="mobile-menu-body">
+    <a href="/#home" class="mobile-link">
+      <span class="ml-icon"><i class="fas fa-home"></i></span>
+      <span>Home</span>
+    </a>
+    <a href="/#scripts" class="mobile-link">
+      <span class="ml-icon"><i class="fas fa-code"></i></span>
+      <span>Script Loader</span>
+    </a>
+    <a href="/#games" class="mobile-link">
+      <span class="ml-icon"><i class="fas fa-gamepad"></i></span>
+      <span>Games</span>
+    </a>
+    <a href="/leaderboard" class="mobile-link">
+      <span class="ml-icon"><i class="fas fa-trophy"></i></span>
+      <span>Global Rankings</span>
+    </a>
+    <a href="/dashboard" class="mobile-link">
+      <span class="ml-icon"><i class="fas fa-user"></i></span>
+      <span>My Dashboard</span>
+    </a>
+    <a href="/shop" class="mobile-link">
+      <span class="ml-icon"><i class="fas fa-crown"></i></span>
+      <span>Premium Shop</span>
+    </a>
+    <a href="/#executors" class="mobile-link">
+      <span class="ml-icon"><i class="fas fa-bolt"></i></span>
+      <span>Executors</span>
+    </a>
+    <div class="mobile-menu-separator"></div>
+    <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="mobile-link">
+      <span class="ml-icon"><i class="fab fa-discord"></i></span>
+      <span>Join Discord</span>
+    </a>
+  </div>
+  <div class="mobile-menu-footer">
+    <a href="/shop" class="btn-lg btn-primary">
+      <i class="fas fa-crown"></i> Get Premium
+    </a>
+  </div>
+</div>
+
+<main class="vmain">
+  <div class="vwrap vwrap-wide">
+    <header class="vhero">
+      <h1 class="vtitle">Global <span class="line-accent">Rankings</span></h1>
+      <p class="vhero-sub">Top 100 verified Moondiety players across playtime, games played, total runs, and daily streaks.</p>
+    </header>
+
+    <section class="vshell vlb-global-shell" id="lb-global"></section>
+    <section class="vshell vlb-stand-shell" id="lb-standing"></section>
+    <section class="vshell vd-lb" id="leaderboard"></section>
+  </div>
+</main>
+
+<footer class="footer vfooter">
+  <div class="footer-inner">
+    <div class="footer-brand-col">
+      <div class="footer-brand">
+        <img src="/media/logo.png" alt="Moondiety Logo" width="32" height="32">
+        <span class="footer-brand-name">MOONDIETY</span>
+      </div>
+      <p class="footer-tagline">PLAY TO WIN!</p>
+      <div class="footer-socials">
+        <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="footer-social" aria-label="Discord"><i class="fab fa-discord"></i></a>
+        <a href="https://youtube.com/@moondiety_script?si=3a6-FptuSGqq0xjt" target="_blank" rel="noopener" class="footer-social" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+        <a href="https://scriptblox.com/u/Moondiety" target="_blank" rel="noopener" class="footer-social" aria-label="ScriptBlox"><i class="fas fa-scroll"></i></a>
+      </div>
+    </div>
+    <div class="footer-links-col">
+      <h4 class="footer-heading">Product</h4>
+      <a href="/#scripts" class="footer-link">Script Loader</a>
+      <a href="/#games" class="footer-link">Supported Games</a>
+      <a href="/leaderboard" class="footer-link">Global Rankings</a>
+      <a href="/dashboard" class="footer-link">My Dashboard</a>
+      <a href="/shop" class="footer-link">Premium Plans</a>
+    </div>
+    <div class="footer-links-col">
+      <h4 class="footer-heading">Resources</h4>
+      <a href="/shop" class="footer-link">Premium Shop</a>
+      <a href="/shop#faq" class="footer-link">FAQ</a>
+      <a href="/tos" class="footer-link">Terms of Service</a>
+      <a href="https://discord.gg/moondiety" target="_blank" class="footer-link">Support Server</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">
+      <span>&copy; <span class="js-year">2026</span> Moondiety Scripts. All rights reserved.</span>
+    </div>
+    <div class="footer-legal">
+      <a href="/tos" class="footer-link" style="font-size:12px;">Terms of Service</a>
+      <span style="margin:0 8px;opacity:0.4;">&middot;</span>
+      <span>Not affiliated with or endorsed by Roblox Corporation.</span>
+    </div>
+  </div>
+</footer>
+<script src="/assets/js/main.js"></script>
+<script src="/assets/js/verify.js?v=7"></script>
+</body>
+</html>

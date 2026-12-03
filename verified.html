@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="/assets/css/main.css">
   <link rel="stylesheet" href="/assets/css/animations.css">
-  <link rel="stylesheet" href="/assets/css/verify.css?v=6">
+  <link rel="stylesheet" href="/assets/css/verify.css?v=7">
   <style id="scroll-background-fix">
     html {
       min-height: 100%;
@@ -63,9 +63,9 @@
       <a href="/#home" class="nav-link">Home</a>
       <a href="/#scripts" class="nav-link">Scripts</a>
       <a href="/#games" class="nav-link">Games</a>
+      <a href="/leaderboard" class="nav-link">Rankings</a>
       <a href="/shop" class="nav-link">Shop</a>
       <a href="/#executors" class="nav-link">Executors</a>
-      <a href="/#discord" class="nav-link">Discord</a>
     </div>
     <div class="nav-actions">
       <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="nav-login">
@@ -103,6 +103,14 @@
     <a href="/#games" class="mobile-link">
       <span class="ml-icon"><i class="fas fa-gamepad"></i></span>
       <span>Games</span>
+    </a>
+    <a href="/leaderboard" class="mobile-link">
+      <span class="ml-icon"><i class="fas fa-trophy"></i></span>
+      <span>Global Rankings</span>
+    </a>
+    <a href="/dashboard" class="mobile-link">
+      <span class="ml-icon"><i class="fas fa-user"></i></span>
+      <span>My Dashboard</span>
     </a>
     <a href="/shop" class="mobile-link">
       <span class="ml-icon"><i class="fas fa-crown"></i></span>
@@ -152,14 +160,15 @@
             <span class="vcta-in"><i class="fas fa-user"></i> Open Dashboard</span>
             <i class="fas fa-arrow-right vcta-arr"></i>
           </a>
+          <a href="/leaderboard" class="vcta-sec"><i class="fas fa-trophy"></i> Global Rankings</a>
           <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="vcta-sec"><i class="fab fa-discord"></i> Open Discord</a>
         </div>
       </div>
 
       <div class="vsplit-foot">
         <div class="vfoot-cell">
-          <h3><i class="fas fa-circle-check good"></i> Popup hidden</h3>
-          <p>Verifying adds you to our Discord and hides the popup for good.</p>
+          <h3><i class="fas fa-circle-check good"></i> Verified Perks</h3>
+          <p>Hides the popup for good and enters you into the Global Rankings.</p>
         </div>
         <div class="vfoot-cell">
           <h3><i class="fas fa-triangle-exclamation warn"></i> Stay in Discord</h3>
@@ -188,6 +197,7 @@
       <h4 class="footer-heading">Product</h4>
       <a href="/#scripts" class="footer-link">Script Loader</a>
       <a href="/#games" class="footer-link">Supported Games</a>
+      <a href="/leaderboard" class="footer-link">Global Rankings</a>
       <a href="/#executors" class="footer-link">Executors</a>
       <a href="/shop" class="footer-link">Premium Plans</a>
     </div>
@@ -211,6 +221,6 @@
   </div>
 </footer>
 <script src="/assets/js/main.js"></script>
-<script src="/assets/js/verify.js?v=6"></script>
+<script src="/assets/js/verify.js?v=7"></script>
 </body>
 </html>
