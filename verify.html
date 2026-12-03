@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="/assets/css/main.css">
   <link rel="stylesheet" href="/assets/css/animations.css">
-  <link rel="stylesheet" href="/assets/css/verify.css?v=2">
+  <link rel="stylesheet" href="/assets/css/verify.css?v=3">
   <style id="scroll-background-fix">
     html {
       min-height: 100%;
@@ -51,6 +51,7 @@
   </style>
 </head>
 <body class="dark-theme vpage" data-page="verify">
+<div class="vvoid" aria-hidden="true"><canvas id="void-canvas"></canvas></div>
 <div class="scroll-progress" id="scroll-progress"></div>
 <nav class="navbar" id="navbar">
   <div class="nav-inner">
@@ -125,84 +126,104 @@
 </div>
 
 <main class="vmain">
-  <div class="vwrap vwrap-wide">
-    <div class="vhero">
-      <div class="vpill"><span class="vdot"></span>Free &amp; Instant &middot; No Ads</div>
+  <div class="vwrap vwrap-split">
+    <header class="vhero">
+      <div class="veyebrow"><span class="vdot"></span>FREE ACCESS &middot; NO ADS</div>
       <h1 class="vtitle">Verify with <span class="line-accent">Discord</span></h1>
-      <p class="vhero-sub">Connect once to join our Discord and hide the popup for good.</p>
-    </div>
+      <p class="vhero-sub">One quick sign-in joins our server and hides the in-game popup for good.</p>
+    </header>
 
-    <div class="vgrid">
-      <section class="glass vcard-main">
-        <div class="vcard-top">
-          <div class="vicon"><i class="fab fa-discord"></i></div>
-          <div class="vcard-heading">
-            <h2>Link your device</h2>
-            <span class="vdevchip" id="vdevchip" hidden></span>
+    <section class="vshell vshell-split">
+      <div class="vshell-bar">
+        <div class="vshell-brand">
+          <img src="/media/logo.png" alt="" width="16" height="16">
+          <span>DISCORD LINK</span>
+        </div>
+        <div class="vshell-right">
+          <span class="vdevchip" id="vdevchip" hidden></span>
+        </div>
+      </div>
+
+      <div class="vsplit">
+        <div class="vstage">
+          <div class="vstage-head">
+            <div class="vglyph"><i class="fab fa-discord"></i></div>
+            <div>
+              <h2>Connect your account</h2>
+              <p>Authorize Discord once to link this device.</p>
+            </div>
+          </div>
+
+          <a href="#" class="vcta" id="signin" hidden>
+            <span class="vcta-in"><i class="fab fa-discord"></i> Sign in with Discord</span>
+            <i class="fas fa-arrow-right vcta-arr"></i>
+          </a>
+
+          <p class="vmsg" id="vmsg" hidden></p>
+          <div class="vacts-row" id="vfallback" hidden>
+            <a href="/dashboard" class="vcta-sec"><i class="fas fa-user"></i> Open Dashboard</a>
+            <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="vcta-sec"><i class="fab fa-discord"></i> Join Discord</a>
+          </div>
+          <noscript><p class="vmsg">Turn on JavaScript to continue.</p></noscript>
+
+          <div class="vrail" id="vsteps-row">
+            <div class="vrail-item"><span>01</span><b>Sign in</b></div>
+            <div class="vrail-sep"></div>
+            <div class="vrail-item"><span>02</span><b>Auto-join</b></div>
+            <div class="vrail-sep"></div>
+            <div class="vrail-item"><span>03</span><b>Tap I Verified</b></div>
+          </div>
+
+          <div class="vnotice">
+            <i class="fas fa-triangle-exclamation"></i>
+            <span>If you ever leave our Discord, you will get auto unverified and the popup comes back.</span>
           </div>
         </div>
 
-        <div class="vsteps-row" id="vsteps-row">
-          <div class="vstep"><span>1</span><b>Sign in</b></div>
-          <div class="vstep-line"></div>
-          <div class="vstep"><span>2</span><b>Auto-join Discord</b></div>
-          <div class="vstep-line"></div>
-          <div class="vstep"><span>3</span><b>Tap I Verified</b></div>
-        </div>
-
-        <a href="#" class="vcta" id="signin" hidden><i class="fab fa-discord"></i> Sign in with Discord</a>
-
-        <p class="vmsg" id="vmsg" hidden></p>
-        <div class="vacts-row" id="vfallback" hidden>
-          <a href="/dashboard" class="vcta-sec"><i class="fas fa-user"></i> Open Dashboard</a>
-          <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="vcta-sec"><i class="fab fa-discord"></i> Join Discord</a>
-        </div>
-        <noscript><p class="vmsg">Turn on JavaScript to continue.</p></noscript>
-
-        <div class="valert">
-          <i class="fas fa-triangle-exclamation"></i>
-          <span>If you ever leave our Discord, you will get auto unverified and the popup comes back.</span>
-        </div>
-      </section>
-
-      <aside class="vside">
-        <section class="glass vinfo-card">
-          <h3>What you get</h3>
-          <div class="vperks">
-            <div class="vperk">
-              <span class="vperk-ic"><i class="fab fa-discord"></i></span>
-              <span>Auto-joins the Moondiety Discord server</span>
-            </div>
-            <div class="vperk">
-              <span class="vperk-ic"><i class="fas fa-eye-slash"></i></span>
-              <span>Hides the in-game popup for good</span>
-            </div>
-            <div class="vperk">
-              <span class="vperk-ic"><i class="fas fa-laptop"></i></span>
-              <span>Link up to 8 PCs or emulators</span>
+        <aside class="vlist">
+          <div class="vrow">
+            <span class="vnum">01</span>
+            <div class="vrow-body">
+              <h3>Auto-Join Server</h3>
+              <p>Adds you to the Moondiety Discord right away.</p>
             </div>
           </div>
-        </section>
-
-        <section class="glass vinfo-card vaccent-card">
-          <div class="vinfo-top">
-            <h3>Cloud Saves</h3>
-            <span class="vsoon">Coming soon</span>
+          <div class="vrow">
+            <span class="vnum">02</span>
+            <div class="vrow-body">
+              <h3>No More Popups</h3>
+              <p>Hides the in-game verify screen for good.</p>
+            </div>
           </div>
-          <p>Save your settings online and use them on any device.</p>
-          <p class="vmute">Later, some scripts may need you to verify first.</p>
-        </section>
+          <div class="vrow">
+            <span class="vnum">03</span>
+            <div class="vrow-body">
+              <h3>Up to 8 Devices</h3>
+              <p>Works across your PCs, phones, and emulators.</p>
+            </div>
+          </div>
+          <div class="vrow vrow-accent">
+            <span class="vnum">04</span>
+            <div class="vrow-body">
+              <div class="vrow-top">
+                <h3>Cloud Saves</h3>
+                <span class="vsoon">SOON</span>
+              </div>
+              <p>Save settings online across devices. Later, some scripts may need you to verify first.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
 
-        <section class="glass vinfo-card vcompact">
-          <h3>Rejoining or new executor?</h3>
-          <p>Left the server or cleared your files? Sign in again and we add you back right away.</p>
-        </section>
-      </aside>
+    <div class="vbelow">
+      <span>Left the server or wiped your executor? Sign in again and we add you back right away.</span>
+      <a href="/dashboard" class="vbelow-link">Open Dashboard <i class="fas fa-arrow-right"></i></a>
     </div>
   </div>
 </main>
 
-<footer class="footer">
+<footer class="footer vfooter">
   <div class="footer-inner">
     <div class="footer-brand-col">
       <div class="footer-brand">
@@ -243,6 +264,6 @@
   </div>
 </footer>
 <script src="/assets/js/main.js"></script>
-<script src="/assets/js/verify.js?v=2"></script>
+<script src="/assets/js/verify.js?v=3"></script>
 </body>
 </html>

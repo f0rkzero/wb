@@ -44,12 +44,38 @@
     return a;
   };
 
-  const setCard = (card, icon, cls, title, text, acts) => {
+  const makeBar = (label, tagText, tagCls) => {
+    const bar = el("div", "vshell-bar");
+    const brand = el("div", "vshell-brand");
+    const img = el("img");
+    img.src = "/media/logo.png";
+    img.alt = "";
+    img.width = 16;
+    img.height = 16;
+    brand.append(img, el("span", "", label));
+    bar.appendChild(brand);
+    if (tagText) bar.appendChild(el("span", "vbartag " + (tagCls || ""), tagText));
+    return bar;
+  };
+
+  const setCard = (card, tagText, tagCls, icon, cls, title, text, acts) => {
     card.textContent = "";
-    const ic = el("div", "vicon vicon-lg " + cls);
+    const body = el("div", "vresult-body");
+    const ic = el("div", "vring " + cls);
     ic.appendChild(el("i", icon));
-    card.append(ic, el("h1", "vtitle-sm", title), el("p", "vsub", text));
-    if (acts) card.appendChild(acts);
+    body.append(ic, el("h1", "vtitle-sm", title), el("p", "vsub", text));
+    if (acts) body.appendChild(acts);
+    card.append(makeBar("MOONDIETY DASHBOARD", tagText, tagCls), body);
+  };
+
+  const bindGlow = () => {
+    document.addEventListener("mousemove", (e) => {
+      const sh = e.target.closest && e.target.closest(".vshell");
+      if (!sh) return;
+      const r = sh.getBoundingClientRect();
+      sh.style.setProperty("--mx", (e.clientX - r.left) + "px");
+      sh.style.setProperty("--my", (e.clientY - r.top) + "px");
+    });
   };
 
   const initVerify = () => {
@@ -82,8 +108,13 @@
       bad: ["That link did not work. Copy a new one from the popup in Roblox.", "fas fa-link-slash"]
     };
     const t = texts[err] || texts.bad;
+    const tag = byId("vbar-tag");
+    if (tag) {
+      tag.className = "vbartag bad";
+      tag.textContent = "ACTION NEEDED";
+    }
     const ic = byId("vicon");
-    ic.className = "vicon vicon-lg bad";
+    ic.className = "vring bad";
     ic.textContent = "";
     ic.appendChild(el("i", t[1]));
     byId("vtitle").textContent = "Not verified yet";
@@ -125,7 +156,7 @@
     }
     row.remove();
     const left = devs.querySelectorAll(".vdev").length;
-    count.textContent = left + " of " + MAX;
+    count.textContent = left + " of " + MAX + " slots";
     byId("devstat").textContent = left + " / " + MAX;
     const bar = byId("devbar");
     if (bar) bar.style.width = Math.min(100, Math.round((left / MAX) * 100)) + "%";
@@ -180,78 +211,91 @@
     const devices = Array.isArray(u.devices) ? u.devices : [];
     const since = toMs(u.verified_at || u.verifiedAt || u.created_at || u.createdAt);
     const days = since ? Math.max(0, Math.floor((Date.now() - since) / 86400000)) : 0;
+    const uid = u.discordId || u.id || "";
 
-    const banner = el("section", "glass vd-banner");
+    const shell = el("section", "vshell");
+    shell.appendChild(makeBar("MOONDIETY DASHBOARD", "VERIFIED", "good"));
+
+    const head = el("div", "vd-head");
     const prof = el("div", "vd-prof");
+    const avWrap = el("div", "vavatar-wrap");
     const av = el("img", "vavatar");
     av.src = avatarUrl(u);
     av.alt = "";
-    av.width = 60;
-    av.height = 60;
+    av.width = 58;
+    av.height = 58;
     av.onerror = () => { av.onerror = null; av.src = "/media/logo.png"; };
+    avWrap.append(av, el("span", "vavatar-dot"));
+
     const who = el("div");
     who.appendChild(el("div", "vname", u.username || u.name || u.global_name || "Discord user"));
+    const meta = el("div", "vd-meta");
+    if (uid) meta.appendChild(el("span", "vd-uid", "@" + uid));
     const badge = el("span", "vbadge");
     badge.appendChild(el("i", "fas fa-circle-check"));
     badge.append(" Verified");
-    who.appendChild(badge);
-    prof.append(av, who);
+    meta.appendChild(badge);
+    who.appendChild(meta);
+    prof.append(avWrap, who);
 
-    const lb = el("button", "vcta-sec vlogout-btn");
+    const acts = el("div", "vd-actions");
+    const dl = link("https://discord.gg/moondiety", "vcta-sec", "fab fa-discord", "Open Discord");
+    dl.target = "_blank";
+    dl.rel = "noopener";
+    const lb = el("button", "vcta-sec");
     lb.type = "button";
     lb.appendChild(el("i", "fas fa-right-from-bracket"));
     lb.append(" Log out");
     lb.onclick = logout;
-    banner.append(prof, lb);
+    acts.append(dl, lb);
+    head.append(prof, acts);
 
-    const stats = el("section", "vd-stats");
-    const s1 = el("div", "glass vstat");
-    s1.append(el("b", "", String(days)), el("span", "", "Days verified"));
-    const s2 = el("div", "glass vstat");
+    const metrics = el("div", "vd-metrics");
+    const m1 = el("div", "vd-metric");
+    m1.append(el("b", "", String(days)), el("span", "", "Days verified"));
+
+    const m2 = el("div", "vd-metric");
     const n2 = el("b", "", devices.length + " / " + MAX);
     n2.id = "devstat";
-    s2.append(n2, el("span", "", "Devices linked"));
-    const s3 = el("div", "glass vstat");
-    const soon = el("span", "vsoon", "Coming soon");
-    soon.style.alignSelf = "flex-start";
-    soon.style.marginBottom = "4px";
-    s3.append(soon, el("span", "", "Cloud Configs"));
-    stats.append(s1, s2, s3);
-
-    const grid = el("div", "vd-grid");
-    const box = el("section", "glass vbox");
-    const head = el("div", "vhead2");
-    const count = el("span", "vcount", devices.length + " of " + MAX);
-    head.append(el("h2", "", "Linked devices"), count);
     const bar = el("div", "vbar");
     const fill = el("div", "vbar-fill");
     fill.id = "devbar";
     fill.style.width = Math.min(100, Math.round((devices.length / MAX) * 100)) + "%";
     bar.appendChild(fill);
+    m2.append(n2, el("span", "", "Linked devices"), bar);
+
+    const m3 = el("div", "vd-metric");
+    const soon = el("span", "vsoon", "Coming soon");
+    soon.style.alignSelf = "flex-start";
+    m3.append(soon, el("span", "", "Cloud Configs"));
+    metrics.append(m1, m2, m3);
+
+    const body = el("div", "vd-body");
+    const devBox = el("div", "vd-devices");
+    const dHead = el("div", "vhead2");
+    const count = el("span", "vcount", devices.length + " of " + MAX + " slots");
+    dHead.append(el("h2", "", "Linked devices"), count);
     const devs = el("div");
-    box.append(head, bar, devs);
+    devBox.append(dHead, devs);
     if (!devices.length) devs.appendChild(el("p", "vempty", "No devices linked."));
     for (const d of devices) devs.appendChild(deviceRow(d, count, devs));
 
-    const side = el("aside", "vside");
-    const cloud = el("section", "glass vinfo-card vaccent-card");
-    const ctop = el("div", "vinfo-top");
-    ctop.append(el("h3", "", "Cloud Configs"), el("span", "vsoon", "Coming soon"));
-    cloud.append(ctop, el("p", "", "Save your settings online and use them on any device."));
+    const side = el("aside", "vd-side");
+    const c1 = el("div", "vd-cell vrow-accent");
+    const cTop = el("div", "vrow-top");
+    cTop.append(el("h3", "", "Cloud Configs"), el("span", "vsoon", "SOON"));
+    c1.append(cTop, el("p", "", "Save your settings online and use them on any device."));
 
-    const stay = el("section", "glass vinfo-card");
-    stay.append(
+    const c2 = el("div", "vd-cell");
+    c2.append(
       el("h3", "", "Stay Verified"),
       el("p", "", "Link up to 8 devices to this Discord account. If you leave our Discord, you will get auto unverified.")
     );
-    const dlink = link("https://discord.gg/moondiety", "vcta-sec", "fab fa-discord", "Open Discord");
-    dlink.target = "_blank";
-    dlink.rel = "noopener";
-    stay.appendChild(dlink);
+    side.append(c1, c2);
 
-    side.append(cloud, stay);
-    grid.append(box, side);
-    card.replaceWith(banner, stats, grid);
+    body.append(devBox, side);
+    shell.append(head, metrics, body);
+    card.replaceWith(shell);
   };
 
   const initDash = async () => {
@@ -262,7 +306,7 @@
       b.type = "button";
       b.onclick = () => location.reload();
       a.appendChild(b);
-      setCard(card, "fas fa-triangle-exclamation", "bad", "Something went wrong", "Could not load. Try again in a minute.", a);
+      setCard(card, "OFFLINE", "bad", "fas fa-triangle-exclamation", "bad", "Something went wrong", "Could not load. Try again in a minute.", a);
     };
     let r;
     try {
@@ -272,11 +316,16 @@
     }
     if (r.status === 401) {
       const a = el("div", "vacts-row");
-      a.append(
-        link("/", "vcta-sec", "fas fa-house", "Back to Home"),
-        link("https://discord.gg/moondiety", "vcta", "fab fa-discord", "Join our Discord")
-      );
-      setCard(card, "fab fa-discord", "", "Sign in with Discord", "Open the verify link from the Moondiety popup in Roblox first. Then come back here.", a);
+      const join = el("a", "vcta");
+      join.href = "https://discord.gg/moondiety";
+      join.target = "_blank";
+      join.rel = "noopener";
+      const jin = el("span", "vcta-in");
+      jin.appendChild(el("i", "fab fa-discord"));
+      jin.append(" Join our Discord");
+      join.append(jin, el("i", "fas fa-arrow-right vcta-arr"));
+      a.append(link("/", "vcta-sec", "fas fa-house", "Back to Home"), join);
+      setCard(card, "SIGN IN", "", "fab fa-discord", "", "Sign in with Discord", "Open the verify link from the Moondiety popup in Roblox first. Then come back here.", a);
       return;
     }
     if (!r.ok) return fail();
@@ -289,6 +338,7 @@
     showUser(card, u.user || u);
   };
 
+  bindGlow();
   if (page === "verify") initVerify();
   if (page === "verified") initVerified();
   if (page === "dashboard") initDash();
