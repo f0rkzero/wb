@@ -82,10 +82,17 @@ async function getSession(req, env) {
 }
 
 async function login(req, env, url) {
+  const next = url.searchParams.get("next") || "";
   const hwid = url.searchParams.get("hwid") || "";
-  if (!HWID_RE.test(hwid)) return fail(env, "bad");
+  let payload;
+  if (next === "dashboard") {
+    payload = { mode: "dash" };
+  } else {
+    if (!HWID_RE.test(hwid)) return fail(env, "bad");
+    payload = { hwid };
+  }
   const state = rand();
-  const tok = await sign(env, { state, hwid, exp: Date.now() + 10 * 60 * 1000 });
+  const tok = await sign(env, { state, ...payload, exp: Date.now() + 10 * 60 * 1000 });
   const q = new URLSearchParams({
     client_id: env.DISCORD_CLIENT_ID,
     redirect_uri: `${env.API_ORIGIN}/auth/callback`,
@@ -100,7 +107,8 @@ async function callback(req, env, url) {
   const clear = cookie("mv_state", "", 0);
   const st = await unsign(env, getCookie(req, "mv_state"));
   const state = url.searchParams.get("state");
-  if (!st || !state || st.state !== state || !HWID_RE.test(st.hwid || "")) return fail(env, "bad", [clear]);
+  const isDash = st && st.mode === "dash";
+  if (!st || !state || st.state !== state || (!isDash && !HWID_RE.test(st.hwid || ""))) return fail(env, "bad", [clear]);
   const code = url.searchParams.get("code");
   if (url.searchParams.get("error") || !code) return fail(env, "denied", [clear]);
 
@@ -125,10 +133,12 @@ async function callback(req, env, url) {
   const user = await mr.json();
   const uid = user.id;
 
-  const have = await env.DB.prepare("SELECT discord_id FROM devices WHERE hwid = ?").bind(st.hwid).first();
-  if (!have || have.discord_id !== uid) {
-    const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM devices WHERE discord_id = ?").bind(uid).first();
-    if (row && row.n >= MAX_DEVICES) return fail(env, "full", [clear]);
+  if (!isDash) {
+    const have = await env.DB.prepare("SELECT discord_id FROM devices WHERE hwid = ?").bind(st.hwid).first();
+    if (!have || have.discord_id !== uid) {
+      const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM devices WHERE discord_id = ?").bind(uid).first();
+      if (row && row.n >= MAX_DEVICES) return fail(env, "full", [clear]);
+    }
   }
 
   const jr = await fetch(`${DISCORD}/guilds/${env.GUILD_ID}/members/${uid}`, {
@@ -140,20 +150,26 @@ async function callback(req, env, url) {
   if (jr.status !== 201 && jr.status !== 204) return fail(env, "bad", [clear]);
 
   const now = Date.now();
-  await env.DB.batch([
+  const stmts = [
     env.DB.prepare(
       "INSERT INTO users (discord_id, username, avatar, created_at, last_seen) VALUES (?, ?, ?, ?, ?) " +
         "ON CONFLICT(discord_id) DO UPDATE SET username = excluded.username, avatar = excluded.avatar, last_seen = excluded.last_seen"
     ).bind(uid, user.username || "", user.avatar || null, now, now),
-    env.DB.prepare(
-      "INSERT INTO devices (hwid, discord_id, linked_at, last_seen) VALUES (?, ?, ?, ?) " +
-        "ON CONFLICT(hwid) DO UPDATE SET discord_id = excluded.discord_id, linked_at = CASE WHEN devices.discord_id = excluded.discord_id THEN devices.linked_at ELSE excluded.linked_at END, last_seen = excluded.last_seen"
-    ).bind(st.hwid, uid, now, now),
-  ]);
+  ];
+  if (!isDash) {
+    stmts.push(
+      env.DB.prepare(
+        "INSERT INTO devices (hwid, discord_id, linked_at, last_seen) VALUES (?, ?, ?, ?) " +
+          "ON CONFLICT(hwid) DO UPDATE SET discord_id = excluded.discord_id, linked_at = CASE WHEN devices.discord_id = excluded.discord_id THEN devices.linked_at ELSE excluded.linked_at END, last_seen = excluded.last_seen"
+      ).bind(st.hwid, uid, now, now)
+    );
+  }
+  await env.DB.batch(stmts);
 
   const age = 30 * 24 * 60 * 60;
   const ses = await sign(env, { discordId: uid, exp: now + age * 1000 });
-  return go(`${env.SITE_ORIGIN}/verified`, [cookie("mv_session", ses, age), clear]);
+  const dest = isDash ? `${env.SITE_ORIGIN}/dashboard` : `${env.SITE_ORIGIN}/verified`;
+  return go(dest, [cookie("mv_session", ses, age), clear]);
 }
 
 async function status(req, env, url) {
