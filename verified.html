@@ -2,6 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <style>
+    html {
+      min-height: 100%;
+      background: #030014;
+      overscroll-behavior-y: none;
+    }
+    body.dark-theme {
+      min-height: 100vh;
+      background-color: #030014;
+      overflow-x: clip;
+    }
+  </style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
   <title>Verified | Moondiety</title>
@@ -18,28 +30,179 @@
   <link rel="stylesheet" href="/assets/css/main.css">
   <link rel="stylesheet" href="/assets/css/animations.css">
   <link rel="stylesheet" href="/assets/css/verify.css">
+  <style id="scroll-background-fix">
+    html {
+      min-height: 100%;
+      background-color: #030014 !important;
+      overscroll-behavior: none;
+    }
+    body,
+    body.dark-theme {
+      min-height: 100%;
+      background-color: #030014 !important;
+      background-attachment: fixed;
+      overscroll-behavior: none;
+      overflow-x: clip;
+    }
+    body.dark-theme > footer,
+    body.dark-theme .footer {
+      background-color: #030014;
+    }
+  </style>
 </head>
-<body class="dark-theme" data-page="verified">
-  <header class="vhead">
-    <a href="/" class="nav-logo" aria-label="Moondiety Home">
+<body class="dark-theme vpage" data-page="verified">
+<div class="scroll-progress" id="scroll-progress"></div>
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="/#home" class="nav-logo" aria-label="Moondiety Home">
       <img src="/media/logo.png" alt="Moondiety Logo" width="36" height="36">
       <span class="nav-logo-name">MOONDIETY</span>
     </a>
-  </header>
-  <main class="vwrap">
-    <section class="glass vcard">
-      <div class="vicon good" id="vicon"><i class="fas fa-check"></i></div>
-      <h1 class="vtitle" id="vtitle">You are verified</h1>
-      <p class="vsub" id="vsub">Go back to Roblox and tap I Verified.</p>
-      <div class="vacts" id="vacts">
-        <a href="/dashboard" class="btn-lg btn-primary vbtn" id="vmain"><i class="fas fa-user"></i> Open Dashboard</a>
+    <div class="nav-pill" role="navigation" aria-label="Main navigation">
+      <a href="/#home" class="nav-link">Home</a>
+      <a href="/#scripts" class="nav-link">Scripts</a>
+      <a href="/#games" class="nav-link">Games</a>
+      <a href="/shop" class="nav-link">Shop</a>
+      <a href="/#executors" class="nav-link">Executors</a>
+      <a href="/#discord" class="nav-link">Discord</a>
+    </div>
+    <div class="nav-actions">
+      <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="nav-login">
+        <i class="fab fa-discord"></i> Discord
+      </a>
+      <a href="/shop" class="btn-get-key">
+        <i class="fas fa-crown"></i> Get Premium
+      </a>
+      <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+<div class="mobile-overlay" id="mobile-overlay"></div>
+<div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+  <div class="mobile-menu-header">
+    <div class="mobile-menu-brand">
+      <img src="/media/logo.png" alt="Moondiety" width="28">
+      <span>Moondiety</span>
+    </div>
+    <button class="mobile-close" id="mobile-close" aria-label="Close menu">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+  <div class="mobile-menu-body">
+    <a href="/#home" class="mobile-link">
+      <span class="ml-icon"><i class="fas fa-home"></i></span>
+      <span>Home</span>
+    </a>
+    <a href="/#scripts" class="mobile-link">
+      <span class="ml-icon"><i class="fas fa-code"></i></span>
+      <span>Script Loader</span>
+    </a>
+    <a href="/#games" class="mobile-link">
+      <span class="ml-icon"><i class="fas fa-gamepad"></i></span>
+      <span>Games</span>
+    </a>
+    <a href="/shop" class="mobile-link">
+      <span class="ml-icon"><i class="fas fa-crown"></i></span>
+      <span>Premium Shop</span>
+    </a>
+    <a href="/#executors" class="mobile-link">
+      <span class="ml-icon"><i class="fas fa-bolt"></i></span>
+      <span>Executors</span>
+    </a>
+    <div class="mobile-menu-separator"></div>
+    <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="mobile-link">
+      <span class="ml-icon"><i class="fab fa-discord"></i></span>
+      <span>Join Discord</span>
+    </a>
+  </div>
+  <div class="mobile-menu-footer">
+    <a href="/shop" class="btn-lg btn-primary">
+      <i class="fas fa-crown"></i> Get Premium
+    </a>
+  </div>
+</div>
+
+<main class="vmain">
+  <div class="vwrap vwrap-mid">
+    <section class="glass vresult-card">
+      <div class="vicon good vicon-lg" id="vicon"><i class="fas fa-check"></i></div>
+      <h1 class="vtitle-sm" id="vtitle">You are verified</h1>
+      <p class="vsub" id="vsub">Go back to Roblox and tap I Verified in the popup.</p>
+
+      <div class="vnext-steps" id="vsteps">
+        <div class="vnext-item"><span>1</span><b>Switch back to Roblox</b></div>
+        <i class="fas fa-arrow-right vnext-arrow"></i>
+        <div class="vnext-item"><span>2</span><b>Tap I Verified</b></div>
       </div>
-      <div class="vnotes">
-        <p>Verifying adds you to our Discord and hides the popup for good.</p>
-        <p>If you ever leave our Discord, you will get auto unverified and the popup comes back. Sign in again and we add you back right away.</p>
+
+      <div class="vacts-row" id="vacts">
+        <a href="/dashboard" class="vcta" id="vmain"><i class="fas fa-user"></i> Open Dashboard</a>
+        <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="vcta-sec"><i class="fab fa-discord"></i> Open Discord</a>
       </div>
     </section>
-  </main>
-  <script src="/assets/js/verify.js"></script>
+
+    <div class="vmini-grid">
+      <div class="glass vmini">
+        <span class="vmini-ic good"><i class="fas fa-check-circle"></i></span>
+        <div>
+          <h3>Popup hidden</h3>
+          <p>Verifying adds you to our Discord and hides the popup for good.</p>
+        </div>
+      </div>
+      <div class="glass vmini">
+        <span class="vmini-ic warn"><i class="fas fa-triangle-exclamation"></i></span>
+        <div>
+          <h3>Stay in Discord</h3>
+          <p>If you ever leave our Discord, you will get auto unverified and the popup comes back.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand-col">
+      <div class="footer-brand">
+        <img src="/media/logo.png" alt="Moondiety Logo" width="32" height="32">
+        <span class="footer-brand-name">MOONDIETY</span>
+      </div>
+      <p class="footer-tagline">PLAY TO WIN!</p>
+      <div class="footer-socials">
+        <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="footer-social" aria-label="Discord"><i class="fab fa-discord"></i></a>
+        <a href="https://youtube.com/@moondiety_script?si=3a6-FptuSGqq0xjt" target="_blank" rel="noopener" class="footer-social" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+        <a href="https://scriptblox.com/u/Moondiety" target="_blank" rel="noopener" class="footer-social" aria-label="ScriptBlox"><i class="fas fa-scroll"></i></a>
+      </div>
+    </div>
+    <div class="footer-links-col">
+      <h4 class="footer-heading">Product</h4>
+      <a href="/#scripts" class="footer-link">Script Loader</a>
+      <a href="/#games" class="footer-link">Supported Games</a>
+      <a href="/#executors" class="footer-link">Executors</a>
+      <a href="/shop" class="footer-link">Premium Plans</a>
+    </div>
+    <div class="footer-links-col">
+      <h4 class="footer-heading">Resources</h4>
+      <a href="/shop" class="footer-link">Premium Shop</a>
+      <a href="/shop#faq" class="footer-link">FAQ</a>
+      <a href="/tos" class="footer-link">Terms of Service</a>
+      <a href="https://discord.gg/moondiety" target="_blank" class="footer-link">Support Server</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">
+      <span>&copy; <span class="js-year">2026</span> Moondiety Scripts. All rights reserved.</span>
+    </div>
+    <div class="footer-legal">
+      <a href="/tos" class="footer-link" style="font-size:12px;">Terms of Service</a>
+      <span style="margin:0 8px;opacity:0.4;">&middot;</span>
+      <span>Not affiliated with or endorsed by Roblox Corporation.</span>
+    </div>
+  </div>
+</footer>
+<script src="/assets/js/main.js"></script>
+<script src="/assets/js/verify.js"></script>
 </body>
 </html>
