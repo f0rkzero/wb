@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="/assets/css/main.css">
   <link rel="stylesheet" href="/assets/css/animations.css">
-  <link rel="stylesheet" href="/assets/css/verify.css?v=6">
+  <link rel="stylesheet" href="/assets/css/verify.css?v=7">
   <style id="scroll-background-fix">
     html {
       min-height: 100%;
@@ -63,9 +63,9 @@
       <a href="/#home" class="nav-link">Home</a>
       <a href="/#scripts" class="nav-link">Scripts</a>
       <a href="/#games" class="nav-link">Games</a>
+      <a href="/leaderboard" class="nav-link">Rankings</a>
       <a href="/shop" class="nav-link">Shop</a>
       <a href="/#executors" class="nav-link">Executors</a>
-      <a href="/#discord" class="nav-link">Discord</a>
     </div>
     <div class="nav-actions">
       <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="nav-login">
@@ -103,6 +103,14 @@
     <a href="/#games" class="mobile-link">
       <span class="ml-icon"><i class="fas fa-gamepad"></i></span>
       <span>Games</span>
+    </a>
+    <a href="/leaderboard" class="mobile-link">
+      <span class="ml-icon"><i class="fas fa-trophy"></i></span>
+      <span>Global Rankings</span>
+    </a>
+    <a href="/dashboard" class="mobile-link">
+      <span class="ml-icon"><i class="fas fa-user"></i></span>
+      <span>My Dashboard</span>
     </a>
     <a href="/shop" class="mobile-link">
       <span class="ml-icon"><i class="fas fa-crown"></i></span>
@@ -197,8 +205,8 @@
           <div class="vrow">
             <span class="vnum">03</span>
             <div class="vrow-body">
-              <h3>Up to 8 Devices</h3>
-              <p>Works across your PCs, phones, and emulators.</p>
+              <h3>Global Rankings & Stats</h3>
+              <p>Record your playtime, games played, and streaks to enter the Top 100.</p>
             </div>
           </div>
           <div class="vrow vrow-accent">
@@ -208,16 +216,32 @@
                 <h3>Cloud Saves</h3>
                 <span class="vsoon">SOON</span>
               </div>
-              <p>Save settings online across devices. Later, some scripts may need you to verify first.</p>
+              <p>Save settings online across up to 8 devices. Later, some scripts may need you to verify first.</p>
             </div>
           </div>
         </aside>
       </div>
     </section>
 
+    <section class="vshell vguide" id="vguide">
+      <div class="vshell-bar">
+        <div class="vshell-brand">
+          <img src="/media/logo.png" alt="" width="16" height="16">
+          <span>HOW TO VERIFY</span>
+        </div>
+        <span class="vbartag">VIDEO GUIDE</span>
+      </div>
+      <div class="vguide-body">
+        <video class="vguide-vid" controls playsinline preload="metadata" src="/media/verify-guide.mp4"></video>
+      </div>
+    </section>
+
     <div class="vbelow">
       <span>Left the server or wiped your executor? Sign in again and we add you back right away.</span>
-      <a href="/dashboard" class="vbelow-link">Open Dashboard <i class="fas fa-arrow-right"></i></a>
+      <div class="vbelow-links">
+        <a href="/leaderboard" class="vbelow-link">Global Rankings <i class="fas fa-arrow-right"></i></a>
+        <a href="/dashboard" class="vbelow-link">Open Dashboard <i class="fas fa-arrow-right"></i></a>
+      </div>
     </div>
   </div>
 </main>
@@ -240,6 +264,7 @@
       <h4 class="footer-heading">Product</h4>
       <a href="/#scripts" class="footer-link">Script Loader</a>
       <a href="/#games" class="footer-link">Supported Games</a>
+      <a href="/leaderboard" class="footer-link">Global Rankings</a>
       <a href="/#executors" class="footer-link">Executors</a>
       <a href="/shop" class="footer-link">Premium Plans</a>
     </div>
@@ -263,6 +288,6 @@
   </div>
 </footer>
 <script src="/assets/js/main.js"></script>
-<script src="/assets/js/verify.js?v=6"></script>
+<script src="/assets/js/verify.js?v=7"></script>
 </body>
 </html>

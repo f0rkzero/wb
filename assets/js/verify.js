@@ -307,6 +307,24 @@
 
     const body = el("div", "vd-body");
     const devBox = el("div", "vd-devices");
+
+    const det = el("div", "vd-detail");
+    const detHead = el("div", "vhead2");
+    detHead.append(el("h2", "", "Personal Stats"), link("/leaderboard", "vbelow-link", "fas fa-trophy", "Global Rankings"));
+    const detGrid = el("div", "vd-detail-grid");
+    const detCell = (label, valText, isSoon) => {
+      const c = el("div", "vd-statbox");
+      c.appendChild(el("span", "vd-statlbl", label));
+      c.appendChild(isSoon ? el("span", "vsoon", valText) : el("b", "vd-statval", valText));
+      return c;
+    };
+    detGrid.append(
+      detCell("Daily Streak", st ? fmtNum(st.streakDays) + " days" : "Coming soon", !st),
+      detCell("Favorite Game", st ? (st.topGame || "None yet") : "Coming soon", !st),
+      detCell("Global Standing", st ? "Active · Top 100" : "Ready on launch", !st)
+    );
+    det.append(detHead, detGrid);
+
     const dHead = el("div", "vhead2");
     const count = el("span", "vcount", devices.length + " of " + MAX + " slots");
     dHead.append(el("h2", "", "Linked devices"), count);
@@ -316,7 +334,7 @@
     fill.style.width = Math.min(100, Math.round((devices.length / MAX) * 100)) + "%";
     bar.appendChild(fill);
     const devs = el("div");
-    devBox.append(dHead, bar, devs);
+    devBox.append(det, dHead, bar, devs);
     if (!devices.length) devs.appendChild(el("p", "vempty", "No devices linked."));
     for (const d of devices) devs.appendChild(deviceRow(d, count, devs));
 
@@ -349,7 +367,6 @@
             pBtn.className = "vlb-priv-btn" + (hidden ? " is-hidden" : "");
             pBtn.textContent = hidden ? "Hidden from Ranking" : "Shown on Ranking";
             pText.textContent = hidden ? "You are hidden from the public global ranking." : "Your Discord name and stats show on the global ranking.";
-            initLeaderboard();
           }
         } catch (e) {}
         pBtn.disabled = false;
@@ -360,12 +377,19 @@
       cPriv.append(pTop, el("p", "", "Hide yourself from the global ranking anytime once stats go live."));
     }
 
+    const cRank = el("div", "vd-cell");
+    cRank.append(
+      el("h3", "", "Global Rankings"),
+      el("p", "", "Compare your playtime, games played, and streaks with the Top 100 players."),
+      link("/leaderboard", "vcta-sec vd-rank-btn", "fas fa-trophy", "View Global Rankings")
+    );
+
     const c2 = el("div", "vd-cell");
     c2.append(
       el("h3", "", "Stay Verified"),
       el("p", "", "Link up to 8 devices to this Discord account. If you leave our Discord, you will get auto unverified.")
     );
-    side.append(c1, cPriv, c2);
+    side.append(c1, cPriv, cRank, c2);
 
     body.append(devBox, side);
     shell.append(head, metrics, body);
@@ -373,6 +397,7 @@
   };
 
   let lbSort = "playtime";
+  let lbQuery = "";
   let lbSeq = 0;
 
   const mkPodAvatar = (entry) => {
@@ -385,18 +410,135 @@
     return img;
   };
 
+  const renderLbGlobal = (box, data) => {
+    if (!box) return;
+    const ready = Boolean(data && data.ready);
+    const g = (data && data.global) || {};
+    box.textContent = "";
+    box.appendChild(makeBar("GLOBAL STATS", ready ? "LIVE" : "TRACKING", ready ? "good" : ""));
+    const grid = el("div", "vd-metrics");
+
+    const addLive = (val, lbl) => {
+      const m = el("div", "vd-metric");
+      m.append(el("b", "", val), el("span", "", lbl));
+      grid.appendChild(m);
+    };
+    const addSoon = (lbl) => {
+      const m = el("div", "vd-metric");
+      const pill = el("span", "vsoon", "Coming soon");
+      pill.style.alignSelf = "flex-start";
+      m.append(pill, el("span", "", lbl));
+      grid.appendChild(m);
+    };
+
+    addLive(typeof g.verifiedUsers === "number" ? fmtNum(g.verifiedUsers) : "--", "Verified Players");
+    if (ready && g.totalPlaytimeSec > 0) addLive(fmtTime(g.totalPlaytimeSec), "Total Playtime");
+    else addSoon("Total Playtime");
+    if (ready && g.totalRuns > 0) addLive(fmtNum(g.totalRuns), "Total Runs");
+    else addSoon("Total Runs");
+    addLive(ready && g.gamesTracked > 0 ? fmtNum(g.gamesTracked) : "22+", "Games Supported");
+
+    box.appendChild(grid);
+  };
+
+  const renderLbStanding = (box, data) => {
+    if (!box) return;
+    const ready = Boolean(data && data.ready);
+    const user = data && data.user ? data.user : null;
+    const me = data && data.me ? data.me : null;
+    box.textContent = "";
+
+    if (user) {
+      box.appendChild(makeBar("YOUR STANDING", me ? "RANK #" + me.rank : "VERIFIED", "good"));
+      const wrap = el("div", "vlb-stand");
+      const prof = el("div", "vd-prof");
+      const avWrap = el("div", "vavatar-wrap");
+      const av = el("img", "vavatar");
+      av.src = avatarUrl(user);
+      av.alt = "";
+      av.width = 58;
+      av.height = 58;
+      av.onerror = () => { av.onerror = null; av.src = "/media/logo.png"; };
+      avWrap.append(av, el("span", "vavatar-dot"));
+      const who = el("div");
+      who.appendChild(el("div", "vname", user.username || "Discord user"));
+      const subTxt = me
+        ? "Ranked #" + me.rank + " · " + sortVal(me, lbSort) + " · " + fmtNum(me.gamesPlayed) + " games"
+        : ready
+          ? "Run any supported game with Moondiety to enter the Top 100."
+          : "Verified! Your stats will count here as soon as rankings go live.";
+      who.appendChild(el("p", "vlb-stand-sub", subTxt));
+      prof.append(avWrap, who);
+
+      const acts = el("div", "vd-actions");
+      acts.appendChild(link("/dashboard", "vcta", "fas fa-chart-simple", "View Detailed Stats"));
+      wrap.append(prof, acts);
+      box.appendChild(wrap);
+      return;
+    }
+
+    box.appendChild(makeBar("YOUR STANDING", "ENTER RANKINGS", ""));
+    const wrap = el("div", "vlb-stand");
+    const left = el("div", "vd-prof");
+    const ring = el("div", "vring vlb-stand-ic");
+    ring.appendChild(el("i", "fab fa-discord"));
+    const info = el("div");
+    info.append(
+      el("div", "vname", "Sign in to enter the rankings"),
+      el("p", "vlb-stand-sub", "Verify with Discord to record your playtime, games played, and streaks.")
+    );
+    left.append(ring, info);
+
+    const acts = el("div", "vd-actions vlb-stand-acts");
+    const login = el("a", "vcta");
+    login.href = API + "/auth/login?next=leaderboard";
+    const lin = el("span", "vcta-in");
+    lin.appendChild(el("i", "fab fa-discord"));
+    lin.append(" Sign in with Discord");
+    login.append(lin, el("i", "fas fa-arrow-right vcta-arr"));
+    acts.append(login, link("/dashboard", "vcta-sec", "fas fa-user", "My Dashboard"));
+    wrap.append(left, acts);
+    box.appendChild(wrap);
+  };
+
+  const renderLbRows = (listEl, rest) => {
+    listEl.textContent = "";
+    const q = lbQuery.trim().toLowerCase();
+    const filtered = q ? rest.filter((e) => (e.username || "").toLowerCase().includes(q)) : rest;
+    if (!filtered.length) {
+      listEl.appendChild(el("p", "vempty", "No matching players found."));
+      return;
+    }
+    for (const entry of filtered) {
+      const row = el("div", "vlb-row");
+      const rLeft = el("div", "vlb-row-left");
+      const av = mkPodAvatar(entry);
+      av.className = "vlb-row-av";
+      av.width = 34;
+      av.height = 34;
+      const info = el("div", "vlb-row-info");
+      info.append(
+        el("div", "vlb-row-name", entry.username || "Discord user"),
+        el("div", "vlb-row-sub", (entry.topGame ? entry.topGame + " · " : "") + fmtNum(entry.gamesPlayed) + " games · " + fmtNum(entry.runs) + " runs · " + fmtNum(entry.streakDays) + "d streak")
+      );
+      rLeft.append(el("span", "vlb-row-rank", "#" + entry.rank), av, info);
+      row.append(rLeft, el("div", "vlb-row-val", sortVal(entry, lbSort)));
+      listEl.appendChild(row);
+    }
+  };
+
   const renderLeaderboard = (box, data) => {
     const ready = Boolean(data && data.ready);
     const entries = Array.isArray(data && data.entries) ? data.entries : [];
     const me = data && data.me ? data.me : null;
     box.textContent = "";
-    box.appendChild(makeBar("GLOBAL RANKING", ready ? "TOP 50" : "COMING SOON", ready ? "good" : ""));
+    box.appendChild(makeBar("GLOBAL RANKING", ready ? "TOP 100" : "COMING SOON", ready ? "good" : ""));
 
     const wrap = el("div", "vlb-wrap");
     const top = el("div", "vlb-head");
     const titleBox = el("div", "vlb-titlebox");
-    const h2 = el("h2", "", "Global Ranking");
-    const sub = el("p", "", ready ? "Top verified Moondiety players." : "Playtime, games played, and global rankings are coming soon.");
+    const h2 = el("h2", "", "Top 100 Leaderboard");
+    const sub = el("p", "", ready ? "Verified players ranked across Moondiety." : "Playtime, games played, and Top 100 rankings are coming soon.");
     titleBox.append(h2, sub);
 
     const tabs = el("div", "vlb-tabs");
@@ -439,7 +581,7 @@
         podium.appendChild(pod);
       }
 
-      const note = el("p", "vlb-soon-note", "Verify now so your stats count on launch. Stats track how long and how many games you play with Moondiety.");
+      const note = el("p", "vlb-soon-note", "Verify with Discord to enter the rankings and record your stats. Your Top 100 spot unlocks right on launch.");
       const chips = el("div", "vlb-chips");
       for (const [icon, lbl] of [
         ["fas fa-clock", "Playtime"],
@@ -490,24 +632,17 @@
 
     const rest = entries.slice(3);
     if (rest.length) {
+      const search = el("input", "vlb-search");
+      search.type = "search";
+      search.placeholder = "Search players #4 to #" + entries.length + "...";
+      search.value = lbQuery;
       const list = el("div", "vlb-list");
-      for (const entry of rest) {
-        const row = el("div", "vlb-row");
-        const rLeft = el("div", "vlb-row-left");
-        const av = mkPodAvatar(entry);
-        av.className = "vlb-row-av";
-        av.width = 34;
-        av.height = 34;
-        const info = el("div", "vlb-row-info");
-        info.append(
-          el("div", "vlb-row-name", entry.username || "Discord user"),
-          el("div", "vlb-row-sub", (entry.topGame ? entry.topGame + " · " : "") + fmtNum(entry.gamesPlayed) + " games · " + fmtNum(entry.runs) + " runs")
-        );
-        rLeft.append(el("span", "vlb-row-rank", "#" + entry.rank), av, info);
-        row.append(rLeft, el("div", "vlb-row-val", sortVal(entry, lbSort)));
-        list.appendChild(row);
-      }
-      wrap.appendChild(list);
+      search.oninput = () => {
+        lbQuery = search.value;
+        renderLbRows(list, rest);
+      };
+      renderLbRows(list, rest);
+      wrap.append(search, list);
     }
 
     box.appendChild(wrap);
@@ -516,8 +651,10 @@
   const initLeaderboard = async () => {
     const box = byId("leaderboard");
     if (!box) return;
+    const gBox = byId("lb-global");
+    const sBox = byId("lb-standing");
     const seq = ++lbSeq;
-    let data = { ready: false, sort: lbSort, entries: [], me: null };
+    let data = { ready: false, sort: lbSort, entries: [], me: null, user: null, global: {} };
     try {
       const r = await fetch(API + "/api/leaderboard?sort=" + encodeURIComponent(lbSort), { credentials: "include" });
       if (r.ok) {
@@ -526,6 +663,8 @@
       }
     } catch (e) {}
     if (seq !== lbSeq) return;
+    renderLbGlobal(gBox, data);
+    renderLbStanding(sBox, data);
     renderLeaderboard(box, data);
   };
 
@@ -553,8 +692,8 @@
       lin.appendChild(el("i", "fab fa-discord"));
       lin.append(" Sign in with Discord");
       login.append(lin, el("i", "fas fa-arrow-right vcta-arr"));
-      a.append(link("/", "vcta-sec", "fas fa-house", "Back to Home"), login);
-      setCard(card, "SIGN IN", "", "fab fa-discord", "", "Sign in with Discord", "Sign in with Discord to view your linked devices and manage your account.", a);
+      a.append(login, link("/leaderboard", "vcta-sec", "fas fa-trophy", "Global Rankings"), link("/", "vcta-sec", "fas fa-house", "Home"));
+      setCard(card, "SIGN IN", "", "fab fa-discord", "", "Sign in with Discord", "Sign in with Discord to view your personal stats, linked devices, and manage your account.", a);
       return;
     }
     if (!r.ok) return fail();
@@ -570,8 +709,6 @@
   bindGlow();
   if (page === "verify") initVerify();
   if (page === "verified") initVerified();
-  if (page === "dashboard") {
-    initDash();
-    initLeaderboard();
-  }
+  if (page === "dashboard") initDash();
+  if (page === "leaderboard") initLeaderboard();
 })();
