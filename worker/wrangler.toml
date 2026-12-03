@@ -1,0 +1,16 @@
+name = "moondiety-verify"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+routes = [
+  { pattern = "api.moondiety.com/*", zone_name = "moondiety.com" }
+]
+
+[vars]
+SITE_ORIGIN = "https://moondiety.com"
+API_ORIGIN = "https://api.moondiety.com"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "moondiety-verify"
+database_id = "REPLACE_WITH_YOUR_DATABASE_ID"

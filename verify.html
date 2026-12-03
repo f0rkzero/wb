@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Verify | Moondiety</title>
+  <meta name="theme-color" content="#030014">
+  <link rel="apple-touch-icon" sizes="180x180" href="/media/apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="/media/favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/media/favicon-96x96.png">
+  <link rel="shortcut icon" href="/media/favicon.ico">
+  <link rel="manifest" href="/media/site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Michroma&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/animations.css">
+  <link rel="stylesheet" href="/assets/css/verify.css">
+</head>
+<body class="dark-theme" data-page="verify">
+  <header class="vhead">
+    <a href="/" class="nav-logo" aria-label="Moondiety Home">
+      <img src="/media/logo.png" alt="Moondiety Logo" width="36" height="36">
+      <span class="nav-logo-name">MOONDIETY</span>
+    </a>
+  </header>
+  <main class="vwrap">
+    <section class="glass vcard">
+      <div class="vicon"><i class="fab fa-discord"></i></div>
+      <h1 class="vtitle">Verify with Discord</h1>
+      <p class="vsub" id="vsub">Sign in with Discord to finish. It only takes a few seconds.</p>
+      <a href="#" class="btn-lg btn-primary vbtn" id="signin" hidden><i class="fab fa-discord"></i> Sign in with Discord</a>
+      <p class="vmsg" id="vmsg" hidden></p>
+      <noscript><p class="vmsg">Turn on JavaScript to continue.</p></noscript>
+      <div class="vnotes">
+        <p>Verifying adds you to our Discord and hides the popup for good.</p>
+        <p>If you ever leave our Discord, you will get auto unverified and the popup comes back. Sign in again and we add you back right away.</p>
+        <p>Cloud Saves are coming soon. Later, some scripts may need you to verify first.</p>
+      </div>
+    </section>
+  </main>
+  <script src="/assets/js/verify.js"></script>
+</body>
+</html>

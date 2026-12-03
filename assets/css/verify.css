@@ -1,0 +1,266 @@
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(60% 40% at 50% 0%, rgba(232,0,58,0.16) 0%, transparent 70%),
+    radial-gradient(50% 40% at 90% 100%, rgba(88,101,242,0.12) 0%, transparent 70%);
+  background-attachment: fixed;
+}
+.vhead {
+  display: flex;
+  justify-content: center;
+  padding: 22px 16px 0;
+}
+.vwrap {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 28px 16px 56px;
+}
+.vwrap.wide { max-width: 640px; }
+.glass {
+  background: var(--glass-bg-md);
+  border: 1px solid var(--glass-border-md);
+  border-radius: var(--radius-lg);
+  backdrop-filter: var(--blur-md);
+  -webkit-backdrop-filter: var(--blur-md);
+  box-shadow: var(--shadow-card);
+}
+.vcard {
+  padding: 32px 22px;
+  text-align: center;
+  animation: hero-fade-in 0.6s ease both;
+}
+.vicon {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  color: #fff;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #5865F2 0%, #4752C4 100%);
+  box-shadow: 0 8px 32px rgba(88,101,242,0.4);
+}
+.vicon.good {
+  background: linear-gradient(135deg, #16a34a, #22c55e);
+  box-shadow: 0 8px 32px rgba(34,197,94,0.35);
+}
+.vicon.bad {
+  background: linear-gradient(135deg, var(--red-accent), var(--rose));
+  box-shadow: 0 8px 32px rgba(232,0,58,0.35);
+}
+.vtitle {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(1.6rem, 6vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text-white);
+  margin-bottom: 10px;
+}
+.vsub {
+  color: var(--text-muted);
+  font-size: 1rem;
+  margin-bottom: 22px;
+}
+.vbtn {
+  justify-content: center;
+  width: 100%;
+  max-width: 320px;
+}
+.vbtn[hidden], .vmsg[hidden] { display: none; }
+.vacts {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.vmsg {
+  color: var(--text-light);
+  font-size: 1rem;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border-red);
+}
+.vnotes {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--glass-border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.vnotes p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+.vprofile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  text-align: left;
+  margin-bottom: 14px;
+  animation: hero-fade-in 0.6s ease both;
+}
+.vavatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--bg-2);
+  flex-shrink: 0;
+}
+.vname {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-white);
+  word-break: break-word;
+}
+.vbadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #22c55e;
+  background: rgba(34,197,94,0.12);
+  border: 1px solid rgba(34,197,94,0.35);
+}
+.vstats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.vstat {
+  padding: 16px;
+  text-align: center;
+}
+.vstat b {
+  display: block;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.8rem;
+  color: var(--text-white);
+}
+.vstat span {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+.vbox {
+  padding: 18px;
+  margin-bottom: 14px;
+  text-align: left;
+}
+.vbox h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-white);
+  margin-bottom: 4px;
+}
+.vbox p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+.vhead2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.vcount {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.vdev {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--glass-border);
+}
+.vdev:first-of-type { border-top: 0; }
+.vdev-info { min-width: 0; }
+.vdev-id {
+  font-family: 'Space Grotesk', monospace;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-white);
+  word-break: break-all;
+}
+.vdev-meta {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+.vdev-act {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.vsmall {
+  padding: 8px 14px;
+  min-height: 38px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-light);
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  transition: background 0.25s ease, color 0.25s ease;
+}
+.vsmall:hover { background: rgba(255,255,255,0.1); color: #fff; }
+.vsmall.danger {
+  color: #fff;
+  background: linear-gradient(135deg, var(--red-accent), var(--rose));
+  border-color: transparent;
+}
+.vsure {
+  color: var(--text-light);
+  font-size: 13px;
+  font-weight: 600;
+}
+.vempty {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  padding: 8px 0;
+}
+.verr {
+  color: var(--pink);
+  font-size: 0.85rem;
+  margin-top: 6px;
+}
+.vsoon {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pink-light);
+  background: rgba(232,0,58,0.1);
+  border: 1px solid var(--glass-border-red);
+}
+.vlogout {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+@media (max-width: 480px) {
+  .vwrap { padding: 20px 12px 40px; }
+  .vcard { padding: 26px 16px; }
+  .vdev { flex-wrap: wrap; }
+  .vdev-act { width: 100%; justify-content: flex-end; }
+}
