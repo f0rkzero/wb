@@ -316,16 +316,14 @@
     }
     if (r.status === 401) {
       const a = el("div", "vacts-row");
-      const join = el("a", "vcta");
-      join.href = "https://discord.gg/moondiety";
-      join.target = "_blank";
-      join.rel = "noopener";
-      const jin = el("span", "vcta-in");
-      jin.appendChild(el("i", "fab fa-discord"));
-      jin.append(" Join our Discord");
-      join.append(jin, el("i", "fas fa-arrow-right vcta-arr"));
-      a.append(link("/", "vcta-sec", "fas fa-house", "Back to Home"), join);
-      setCard(card, "SIGN IN", "", "fab fa-discord", "", "Sign in with Discord", "Open the verify link from the Moondiety popup in Roblox first. Then come back here.", a);
+      const login = el("a", "vcta");
+      login.href = API + "/auth/login?next=dashboard";
+      const lin = el("span", "vcta-in");
+      lin.appendChild(el("i", "fab fa-discord"));
+      lin.append(" Sign in with Discord");
+      login.append(lin, el("i", "fas fa-arrow-right vcta-arr"));
+      a.append(link("/", "vcta-sec", "fas fa-house", "Back to Home"), login);
+      setCard(card, "SIGN IN", "", "fab fa-discord", "", "Sign in with Discord", "Sign in with Discord to view your linked devices and manage your account.", a);
       return;
     }
     if (!r.ok) return fail();
