@@ -3,7 +3,8 @@ CREATE TABLE IF NOT EXISTS users (
   username TEXT,
   avatar TEXT,
   created_at INTEGER,
-  last_seen INTEGER
+  last_seen INTEGER,
+  hide_lb INTEGER DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS devices (
