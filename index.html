@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="/assets/css/main.css?v=19">
+  <link rel="stylesheet" href="/assets/css/main.css?v=21">
   <link rel="stylesheet" href="/assets/css/animations.css?v=19">
 </head>
 <body class="dark-theme">
@@ -37,12 +37,12 @@
 
 <nav class="navbar" id="navbar">
   <div class="nav-inner">
-    <a href="/#home" class="nav-logo" aria-label="Moondiety Home">
+    <a href="/" class="nav-logo" aria-label="Moondiety Home">
       <img class="nav-mark-img" src="/media/logo.png" alt="Moondiety Logo" width="24" height="24">
       <span class="nav-logo-name">Moondiety</span>
     </a>
     <div class="nav-links" role="navigation" aria-label="Main navigation">
-      <a href="/#home" class="nav-link active">Home</a>
+      <a href="/" class="nav-link active">Home</a>
       <a href="/games" class="nav-link">Games</a>
       <a href="/leaderboard" class="nav-link">Rankings</a>
       <a href="/#executors" class="nav-link">Executors</a>
@@ -70,7 +70,7 @@
     <button class="mobile-close" id="mobile-close" aria-label="Close menu"><i class="fas fa-times"></i></button>
   </div>
   <div class="mobile-menu-body">
-    <a href="/#home" class="mobile-link active"><span>Home</span><i class="fas fa-chevron-right mobile-link-arrow"></i></a>
+    <a href="/" class="mobile-link active"><span>Home</span><i class="fas fa-chevron-right mobile-link-arrow"></i></a>
     <a href="/games" class="mobile-link"><span>Games</span><i class="fas fa-chevron-right mobile-link-arrow"></i></a>
     <a href="/leaderboard" class="mobile-link"><span>Rankings</span><i class="fas fa-chevron-right mobile-link-arrow"></i></a>
     <a href="/#executors" class="mobile-link"><span>Executors</span><i class="fas fa-chevron-right mobile-link-arrow"></i></a>
@@ -714,7 +714,7 @@
       <div class="preview-shell">
         <div class="ps-bar">
           <span class="ps-brand"><img src="/media/logo.png" alt="" width="16" height="16"><span>GLOBAL RANKINGS</span></span>
-          <span class="ps-tag">TOP 100</span>
+          <span class="ps-tag" id="home-lb-tag">TOP 100</span>
         </div>
 
         <div class="ps-lb-head">
@@ -727,35 +727,35 @@
           </div>
         </div>
 
-        <div class="ps-lb-list">
+        <div class="ps-lb-list" id="home-lb-list">
           <div class="ps-lb-row r1">
             <div class="ps-lb-left">
               <span class="ps-lb-rank">#1</span>
-              <span class="ps-lb-av">K</span>
-              <div><div class="ps-lb-name">kaito_rblx</div><div class="ps-lb-sub">Top game: Grow a Garden</div></div>
+              <span class="ps-lb-av"></span>
+              <div class="ps-lb-info"><div class="ps-lb-name">Loading...</div><div class="ps-lb-sub">Checking live rankings</div></div>
             </div>
-            <span class="ps-lb-val" data-lb-row-val>142h 30m</span>
+            <span class="ps-lb-val">--</span>
           </div>
           <div class="ps-lb-row r2">
             <div class="ps-lb-left">
               <span class="ps-lb-rank">#2</span>
-              <span class="ps-lb-av">M</span>
-              <div><div class="ps-lb-name">moonwalker</div><div class="ps-lb-sub">Top game: Dead Rails</div></div>
+              <span class="ps-lb-av"></span>
+              <div class="ps-lb-info"><div class="ps-lb-name">Loading...</div><div class="ps-lb-sub">Checking live rankings</div></div>
             </div>
-            <span class="ps-lb-val" data-lb-row-val>118h 15m</span>
+            <span class="ps-lb-val">--</span>
           </div>
           <div class="ps-lb-row r3">
             <div class="ps-lb-left">
               <span class="ps-lb-rank">#3</span>
-              <span class="ps-lb-av">V</span>
-              <div><div class="ps-lb-name">vex_dev</div><div class="ps-lb-sub">Top game: Rivals</div></div>
+              <span class="ps-lb-av"></span>
+              <div class="ps-lb-info"><div class="ps-lb-name">Loading...</div><div class="ps-lb-sub">Checking live rankings</div></div>
             </div>
-            <span class="ps-lb-val" data-lb-row-val>96h 40m</span>
+            <span class="ps-lb-val">--</span>
           </div>
         </div>
 
         <div class="ps-lb-me">
-          <span>Your standing: <b>#14</b> &middot; Top 1%</span>
+          <span id="home-lb-me">Loading live rankings...</span>
           <a href="/leaderboard" class="hero-text-link"><span>Open Top 100</span><i class="fas fa-chevron-right"></i></a>
         </div>
       </div>
@@ -1038,6 +1038,6 @@
     </div>
   </div>
 </footer>
-<script src="/assets/js/main.js?v=19"></script>
+<script src="/assets/js/main.js?v=21"></script>
 </body>
 </html>

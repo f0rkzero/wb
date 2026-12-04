@@ -492,6 +492,36 @@
   let lbSort = "playtime";
   let lbQuery = "";
   let lbSeq = 0;
+  let lbPlaytimeCache = null;
+
+  const sortMetric = (entry, sort) => {
+    if (sort === "games") return Number(entry.gamesPlayed) || 0;
+    if (sort === "runs") return Number(entry.runs) || 0;
+    if (sort === "streak") return Number(entry.streakDays) || 0;
+    return Number(entry.playtimeSec) || 0;
+  };
+
+  const sortLbFallback = (baseData, sort) => {
+    const list = Array.isArray(baseData && baseData.entries) ? baseData.entries.slice() : [];
+    list.sort((a, b) => (sortMetric(b, sort) - sortMetric(a, sort)) || ((Number(b.playtimeSec) || 0) - (Number(a.playtimeSec) || 0)));
+    const ranked = list.map((entry, idx) => Object.assign({}, entry, { rank: idx + 1 }));
+    let nextMe = null;
+    if (baseData.me) {
+      const found = ranked.find((e) =>
+        (baseData.me.discordId && e.discordId === baseData.me.discordId) ||
+        (!baseData.me.discordId && baseData.me.username && e.username === baseData.me.username)
+      );
+      nextMe = found ? Object.assign({}, baseData.me, { rank: found.rank }) : baseData.me;
+    }
+    return {
+      ready: true,
+      sort,
+      entries: ranked,
+      me: nextMe,
+      user: baseData.user || null,
+      global: baseData.global || {}
+    };
+  };
 
   const mkPodAvatar = (entry) => {
     const u = entry || {};
@@ -757,6 +787,10 @@
       }
     } catch (e) {}
     if (seq !== lbSeq) return;
+    if (lbSort === "playtime" && data && data.ready) lbPlaytimeCache = data;
+    else if (lbSort !== "playtime" && (!data || !data.ready) && lbPlaytimeCache && lbPlaytimeCache.ready) {
+      data = sortLbFallback(lbPlaytimeCache, lbSort);
+    }
     renderLbGlobal(gBox, data);
     renderLbStanding(sBox, data);
     renderLeaderboard(box, data);

@@ -1,4 +1,7 @@
 (function () {
+  if (window.location.hash === '#home' && window.history && window.history.replaceState) {
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
   var LOADER_SCRIPT = 'loadstring(game:HttpGet("https://moondiety.com/loader"))()';
 
   var toastEl = document.getElementById('toast');
@@ -96,54 +99,58 @@
     });
   }
 
+  function defaultAvatar(u) {
+    var uid = u && (u.discordId || u.id);
+    if (uid && /^\d+$/.test(String(uid))) {
+      try {
+        return 'https://cdn.discordapp.com/embed/avatars/' + Number((BigInt(String(uid)) >> 22n) % 6n) + '.png';
+      } catch (e) {}
+    }
+    return '/media/logo.png';
+  }
+
+  function resolveAvatar(u, size) {
+    var a = u && (u.avatar_url || u.avatarUrl || u.avatar);
+    if (!a) return defaultAvatar(u);
+    if (/^https?:\/\//.test(a) || a.charAt(0) === '/') return a;
+    if (u.id || u.discordId) {
+      return 'https://cdn.discordapp.com/avatars/' + (u.id || u.discordId) + '/' + a + '.png?size=' + (size || 64);
+    }
+    return defaultAvatar(u);
+  }
+
+  function bindAvatarFallback(img, u) {
+    var def = defaultAvatar(u);
+    img.onerror = function () {
+      if (img.src !== def && def !== '/media/logo.png') {
+        img.onerror = function () {
+          img.onerror = null;
+          img.src = '/media/logo.png';
+        };
+        img.src = def;
+        return;
+      }
+      img.onerror = null;
+      img.src = '/media/logo.png';
+    };
+  }
+
   function initNavAccount() {
     var btn = document.getElementById('nav-account-btn');
     var avBox = document.getElementById('nav-acc-avatar');
     var lbl = document.getElementById('nav-acc-label');
     if (!btn || !avBox || !lbl) return;
 
-    function defaultAvatar(u) {
-      var uid = u && (u.discordId || u.id);
-      if (uid && /^\d+$/.test(String(uid))) {
-        try {
-          return 'https://cdn.discordapp.com/embed/avatars/' + Number((BigInt(String(uid)) >> 22n) % 6n) + '.png';
-        } catch (e) {}
-      }
-      return '/media/logo.png';
-    }
-
-    function resolveAvatar(u) {
-      var a = u && (u.avatar_url || u.avatarUrl || u.avatar);
-      if (!a) return defaultAvatar(u);
-      if (/^https?:\/\//.test(a) || a.charAt(0) === '/') return a;
-      if (u.id || u.discordId) {
-        return 'https://cdn.discordapp.com/avatars/' + (u.id || u.discordId) + '/' + a + '.png?size=64';
-      }
-      return defaultAvatar(u);
-    }
-
     function renderNavAccount(user) {
       while (avBox.firstChild) avBox.removeChild(avBox.firstChild);
       if (user && (user.username || user.name || user.global_name || user.avatar)) {
         var name = user.username || user.name || user.global_name || 'Dashboard';
-        var def = defaultAvatar(user);
         btn.classList.add('is-signed-in');
         btn.setAttribute('title', 'Dashboard (' + name + ')');
         var img = document.createElement('img');
-        img.src = resolveAvatar(user);
+        img.src = resolveAvatar(user, 64);
         img.alt = name;
-        img.onerror = function () {
-          if (img.src !== def && def !== '/media/logo.png') {
-            img.onerror = function () {
-              img.onerror = null;
-              img.src = '/media/logo.png';
-            };
-            img.src = def;
-            return;
-          }
-          img.onerror = null;
-          img.src = '/media/logo.png';
-        };
+        bindAvatarFallback(img, user);
         var dot = document.createElement('span');
         dot.className = 'nav-acc-dot';
         avBox.appendChild(img);
@@ -1228,30 +1235,188 @@
     });
   }
 
-  var LB_SAMPLES = {
-    playtime: ['142h 30m', '118h 15m', '96h 40m'],
-    games: ['31 games', '28 games', '24 games'],
-    runs: ['1,480 runs', '1,210 runs', '980 runs'],
-    streak: ['29d streak', '21d streak', '17d streak']
-  };
+  function initHomeLeaderboard() {
+    var listEl = document.getElementById('home-lb-list');
+    var meEl = document.getElementById('home-lb-me');
+    var tagEl = document.getElementById('home-lb-tag');
+    var sortTabs = document.querySelectorAll('[data-lb-sort]');
+    if (!listEl) return;
 
-  var sortTabs = document.querySelectorAll('[data-lb-sort]');
-  var lbVals = document.querySelectorAll('[data-lb-row-val]');
-  if (sortTabs.length && lbVals.length) {
+    var activeSort = 'playtime';
+    var lbCache = {};
+    var lbSeq = 0;
+
+    function fmtNum(n) {
+      return Math.max(0, Math.floor(Number(n) || 0)).toLocaleString();
+    }
+
+    function plural(n, one, many) {
+      return fmtNum(n) + ' ' + (Number(n) === 1 ? one : many);
+    }
+
+    function fmtTime(sec) {
+      var s = Math.max(0, Math.floor(Number(sec) || 0));
+      var h = Math.floor(s / 3600);
+      var m = Math.floor((s % 3600) / 60);
+      if (h >= 100) return h.toLocaleString() + 'h';
+      if (h > 0) return m > 0 ? h + 'h ' + m + 'm' : h + 'h';
+      return m + 'm';
+    }
+
+    function sortVal(entry, sort) {
+      if (sort === 'games') return plural(entry.gamesPlayed, 'game', 'games');
+      if (sort === 'runs') return plural(entry.runs, 'run', 'runs');
+      if (sort === 'streak') return fmtNum(entry.streakDays) + 'd streak';
+      return fmtTime(entry.playtimeSec);
+    }
+
+    function makeEl(tag, cls, text) {
+      var node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function renderError() {
+      listEl.textContent = '';
+      listEl.appendChild(makeEl('div', 'ps-lb-empty', 'Live rankings load on moondiety.com'));
+      if (meEl) meEl.textContent = 'Open Top 100 to view live players';
+    }
+
+    function renderBoard(data, sort) {
+      var ready = Boolean(data && data.ready);
+      var entries = Array.isArray(data && data.entries) ? data.entries.slice(0, 3) : [];
+      if (tagEl) {
+        tagEl.className = ready ? 'ps-tag good' : 'ps-tag';
+        tagEl.textContent = ready ? 'LIVE' : 'TOP 100';
+      }
+
+      listEl.textContent = '';
+      if (!entries.length) {
+        listEl.appendChild(
+          makeEl('div', 'ps-lb-empty', ready ? 'No ranked players yet. Run Moondiety to be first.' : 'Rankings are currently updating.')
+        );
+      } else {
+        entries.forEach(function (entry, idx) {
+          var row = makeEl('div', 'ps-lb-row r' + (idx + 1));
+          var left = makeEl('div', 'ps-lb-left');
+          var av = makeEl('span', 'ps-lb-av');
+          var img = document.createElement('img');
+          img.src = resolveAvatar(entry, 64);
+          img.alt = '';
+          img.width = 28;
+          img.height = 28;
+          bindAvatarFallback(img, entry);
+          av.appendChild(img);
+
+          var info = makeEl('div', 'ps-lb-info');
+          var sub = entry.topGame ? 'Top game: ' + entry.topGame : plural(entry.gamesPlayed, 'game', 'games');
+          info.append(makeEl('div', 'ps-lb-name', entry.username || 'Discord user'), makeEl('div', 'ps-lb-sub', sub));
+          left.append(makeEl('span', 'ps-lb-rank', '#' + (entry.rank || (idx + 1))), av, info);
+          row.append(left, makeEl('span', 'ps-lb-val', sortVal(entry, sort)));
+          listEl.appendChild(row);
+        });
+      }
+
+      if (meEl) {
+        meEl.textContent = '';
+        if (data && data.me) {
+          meEl.append('Your standing: ', makeEl('b', '', '#' + data.me.rank), ' \u00b7 ' + sortVal(data.me, sort));
+        } else if (data && data.user) {
+          meEl.textContent = 'Verified \u00b7 Run any game to enter Top 100';
+        } else if (data && data.global && typeof data.global.verifiedUsers === 'number') {
+          meEl.append(makeEl('b', '', fmtNum(data.global.verifiedUsers)), ' verified players tracked');
+        } else {
+          meEl.textContent = 'Verify with Discord to enter the Top 100';
+        }
+      }
+    }
+
+    function sortMetric(entry, sort) {
+      if (sort === 'games') return Number(entry.gamesPlayed) || 0;
+      if (sort === 'runs') return Number(entry.runs) || 0;
+      if (sort === 'streak') return Number(entry.streakDays) || 0;
+      return Number(entry.playtimeSec) || 0;
+    }
+
+    function sortFallback(baseData, sort) {
+      var list = Array.isArray(baseData && baseData.entries) ? baseData.entries.slice() : [];
+      list.sort(function (a, b) {
+        return (sortMetric(b, sort) - sortMetric(a, sort)) || ((Number(b.playtimeSec) || 0) - (Number(a.playtimeSec) || 0));
+      });
+      var ranked = list.map(function (entry, idx) {
+        return Object.assign({}, entry, { rank: idx + 1 });
+      });
+      var nextMe = null;
+      if (baseData.me) {
+        var found = null;
+        for (var i = 0; i < ranked.length; i++) {
+          if ((baseData.me.discordId && ranked[i].discordId === baseData.me.discordId) ||
+              (!baseData.me.discordId && baseData.me.username && ranked[i].username === baseData.me.username)) {
+            found = ranked[i];
+            break;
+          }
+        }
+        nextMe = found ? Object.assign({}, baseData.me, { rank: found.rank }) : baseData.me;
+      }
+      return {
+        ready: true,
+        sort: sort,
+        entries: ranked,
+        me: nextMe,
+        user: baseData.user || null,
+        global: baseData.global || {}
+      };
+    }
+
+    function loadSort(sort) {
+      activeSort = sort;
+      if (lbCache[sort]) {
+        renderBoard(lbCache[sort], sort);
+        return;
+      }
+      var seq = ++lbSeq;
+      fetch('https://api.moondiety.com/api/leaderboard?sort=' + encodeURIComponent(sort), { credentials: 'include' })
+        .then(function (r) {
+          return r.ok ? r.json() : null;
+        })
+        .then(function (data) {
+          if (!data || typeof data !== 'object') throw new Error('bad');
+          if (data.ready) {
+            lbCache[sort] = data;
+            if (seq === lbSeq && activeSort === sort) renderBoard(data, sort);
+            return;
+          }
+          if (sort !== 'playtime' && lbCache.playtime && lbCache.playtime.ready) {
+            if (seq === lbSeq && activeSort === sort) renderBoard(sortFallback(lbCache.playtime, sort), sort);
+            return;
+          }
+          if (seq === lbSeq && activeSort === sort) renderBoard(data, sort);
+        })
+        .catch(function () {
+          if (sort !== 'playtime' && lbCache.playtime && lbCache.playtime.ready) {
+            if (seq === lbSeq && activeSort === sort) renderBoard(sortFallback(lbCache.playtime, sort), sort);
+            return;
+          }
+          if (seq === lbSeq) renderError();
+        });
+    }
+
     sortTabs.forEach(function (tab) {
       tab.addEventListener('click', function () {
         var key = tab.getAttribute('data-lb-sort');
-        var vals = LB_SAMPLES[key];
-        if (!vals) return;
+        if (!key || key === activeSort) return;
         sortTabs.forEach(function (t) {
           t.classList.toggle('active', t === tab);
         });
-        lbVals.forEach(function (el, idx) {
-          if (vals[idx]) el.textContent = vals[idx];
-        });
+        loadSort(key);
       });
     });
+
+    loadSort('playtime');
   }
+
+  initHomeLeaderboard();
 
   var execToggle = document.getElementById('exec-toggle');
   var execMarquee = document.getElementById('exec-marquee');
