@@ -274,15 +274,16 @@ async function me(req, env) {
   const ses = await getSession(req, env);
   if (!ses) return json({ error: "login" }, 401);
   const uid = ses.discordId;
-  const user = await env.DB.prepare("SELECT discord_id, username, avatar, created_at FROM users WHERE discord_id = ?").bind(uid).first();
+  let user;
+  try {
+    user = await env.DB.prepare("SELECT discord_id, username, avatar, created_at, hide_lb FROM users WHERE discord_id = ?").bind(uid).first();
+  } catch {
+    user = await env.DB.prepare("SELECT discord_id, username, avatar, created_at FROM users WHERE discord_id = ?").bind(uid).first();
+  }
   if (!user) return json({ error: "login" }, 401);
   const { results } = await env.DB.prepare("SELECT hwid, linked_at, last_seen FROM devices WHERE discord_id = ? ORDER BY linked_at").bind(uid).all();
   const list = results || [];
-  let hideLb = false;
-  try {
-    const hr = await env.DB.prepare("SELECT hide_lb FROM users WHERE discord_id = ?").bind(uid).first();
-    hideLb = Boolean(hr && hr.hide_lb);
-  } catch {}
+  const hideLb = Boolean(user.hide_lb);
   let stats = null;
   let statsReady = false;
   if (env.STATS_API_URL) {
@@ -313,30 +314,52 @@ async function me(req, env) {
   });
 }
 
-async function leaderboard(req, env, url) {
-  const q = url.searchParams.get("sort") || "playtime";
-  const sort = STATS_SORTS.has(q) ? q : "playtime";
-
-  const countRow = await env.DB.prepare("SELECT COUNT(*) AS n FROM users").first();
-  const verifiedUsers = countRow && typeof countRow.n === "number" ? countRow.n : 0;
-
-  const ses = await getSession(req, env);
-  let meUser = null;
-  if (ses) {
-    const ur = await env.DB.prepare("SELECT discord_id, username, avatar FROM users WHERE discord_id = ?").bind(ses.discordId).first();
-    if (ur) {
-      meUser = {
-        discordId: ur.discord_id,
-        username: ur.username || "Discord user",
-        avatar: ur.avatar ? `https://cdn.discordapp.com/avatars/${ur.discord_id}/${ur.avatar}.png` : null,
-      };
+async function getVerifiedUsersCount(env) {
+  const cacheKey = new Request("https://api.moondiety.com/_cache/users-count");
+  try {
+    if (typeof caches !== "undefined" && caches.default) {
+      const hit = await caches.default.match(cacheKey);
+      if (hit) {
+        const parsed = await hit.json();
+        if (parsed && typeof parsed.n === "number") return parsed.n;
+      }
     }
+  } catch {}
+  let countRow = null;
+  try {
+    countRow = await env.DB.prepare("SELECT v AS n FROM meta WHERE k = 'users_count'").first();
+  } catch {}
+  if (!countRow || typeof countRow.n !== "number") {
+    countRow = await env.DB.prepare("SELECT COUNT(*) AS n FROM users").first();
   }
+  const n = countRow && typeof countRow.n === "number" ? countRow.n : 0;
+  try {
+    if (typeof caches !== "undefined" && caches.default) {
+      await caches.default.put(
+        cacheKey,
+        new Response(JSON.stringify({ n }), {
+          headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=900" },
+        })
+      );
+    }
+  } catch {}
+  return n;
+}
 
+async function getLeaderboardData(env, sort) {
+  const cacheKey = new Request(`https://api.moondiety.com/_cache/lb-v2/${sort}`);
+  try {
+    if (typeof caches !== "undefined" && caches.default) {
+      const hit = await caches.default.match(cacheKey);
+      if (hit) return await hit.json();
+    }
+  } catch {}
+
+  const verifiedUsers = await getVerifiedUsersCount(env);
   const baseGlobal = { verifiedUsers, totalPlaytimeSec: 0, totalRuns: 0, gamesTracked: 0 };
-  if (!env.STATS_API_URL) return json({ ready: false, sort, entries: [], me: null, user: meUser, global: baseGlobal });
+  if (!env.STATS_API_URL) return { ready: false, sort, entries: [], ranked: [], global: baseGlobal };
   const raw = await getLbUpstream(env, sort);
-  if (!raw) return json({ ready: false, sort, entries: [], me: null, user: meUser, global: baseGlobal });
+  if (!raw) return { ready: false, sort, entries: [], ranked: [], global: baseGlobal };
 
   const statsMap = new Map();
   const hwids = [];
@@ -345,7 +368,20 @@ async function leaderboard(req, env, url) {
     statsMap.set(e.hwid, e);
     hwids.push(e.hwid);
   }
-  if (!hwids.length) return json({ ready: true, sort, entries: [], me: null, user: meUser, global: baseGlobal });
+  if (!hwids.length) {
+    const emptyData = { ready: true, sort, entries: [], ranked: [], global: baseGlobal };
+    try {
+      if (typeof caches !== "undefined" && caches.default) {
+        await caches.default.put(
+          cacheKey,
+          new Response(JSON.stringify(emptyData), {
+            headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=60" },
+          })
+        );
+      }
+    } catch {}
+    return emptyData;
+  }
 
   const rows = [];
   for (let i = 0; i < hwids.length; i += 80) {
@@ -417,8 +453,39 @@ async function leaderboard(req, env, url) {
     gamesTracked: ug && typeof ug.gamesTracked === "number" ? ug.gamesTracked : 0,
   };
 
-  const meRow = meUser ? ranked.find((x) => x.discordId === meUser.discordId) || null : null;
-  return json({ ready: true, sort, entries: ranked.slice(0, 100), me: meRow, user: meUser, global: globalStats });
+  const result = { ready: true, sort, entries: ranked.slice(0, 100), ranked, global: globalStats };
+  try {
+    if (typeof caches !== "undefined" && caches.default) {
+      await caches.default.put(
+        cacheKey,
+        new Response(JSON.stringify(result), {
+          headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=180" },
+        })
+      );
+    }
+  } catch {}
+  return result;
+}
+
+async function leaderboard(req, env, url) {
+  const q = url.searchParams.get("sort") || "playtime";
+  const sort = STATS_SORTS.has(q) ? q : "playtime";
+
+  const [data, ses] = await Promise.all([getLeaderboardData(env, sort), getSession(req, env)]);
+  let meUser = null;
+  if (ses) {
+    const ur = await env.DB.prepare("SELECT discord_id, username, avatar FROM users WHERE discord_id = ?").bind(ses.discordId).first();
+    if (ur) {
+      meUser = {
+        discordId: ur.discord_id,
+        username: ur.username || "Discord user",
+        avatar: ur.avatar ? `https://cdn.discordapp.com/avatars/${ur.discord_id}/${ur.avatar}.png` : null,
+      };
+    }
+  }
+
+  const meRow = meUser && Array.isArray(data.ranked) ? data.ranked.find((x) => x.discordId === meUser.discordId) || null : null;
+  return json({ ready: data.ready, sort: data.sort, entries: data.entries, me: meRow, user: meUser, global: data.global });
 }
 
 async function privacy(req, env) {
@@ -428,6 +495,11 @@ async function privacy(req, env) {
   const hide = Boolean(body && body.hideLeaderboard);
   try {
     await env.DB.prepare("UPDATE users SET hide_lb = ? WHERE discord_id = ?").bind(hide ? 1 : 0, ses.discordId).run();
+    try {
+      if (typeof caches !== "undefined" && caches.default) {
+        await Promise.all([...STATS_SORTS].map((s) => caches.default.delete(new Request(`https://api.moondiety.com/_cache/lb-v2/${s}`))));
+      }
+    } catch {}
     return json({ ok: true, hideLeaderboard: hide });
   } catch {
     return json({ error: "soon" }, 503);
