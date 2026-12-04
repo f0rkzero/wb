@@ -347,7 +347,7 @@
       badge: 'AUTO',
       liveListPending: true,
       img: '/media/games/100-days-at-sea.webp',
-      summary: 'Loads right away inside Roblox with dedicated survival tools tools.',
+      summary: 'Loads right away inside Roblox with dedicated survival tools.',
       tabs: [
         { name: 'Loader & Hub', items: ['Auto detected by Loader', 'Keyless & Free', '10 Built in Themes & Custom Accent', 'Save, Load & Share Configs', 'Dynamic Island & Watermark HUD', 'Active Keybinds Overlay', 'Auto Reload on Server Hop'] }
       ]
@@ -359,7 +359,7 @@
       badge: 'AUTO',
       liveListPending: true,
       img: '/media/games/ability-arena.webp',
-      summary: 'Loads right away inside Roblox with dedicated arena tools tools.',
+      summary: 'Loads right away inside Roblox with dedicated arena tools.',
       tabs: [
         { name: 'Loader & Hub', items: ['Auto detected by Loader', 'Keyless & Free', '10 Built in Themes & Custom Accent', 'Save, Load & Share Configs', 'Dynamic Island & Watermark HUD', 'Active Keybinds Overlay', 'Auto Reload on Server Hop'] }
       ]
@@ -371,7 +371,7 @@
       badge: 'AUTO',
       liveListPending: true,
       img: '/media/games/bloxstrike.webp',
-      summary: 'Loads right away inside Roblox with dedicated shooter tools tools.',
+      summary: 'Loads right away inside Roblox with dedicated shooter tools.',
       tabs: [
         { name: 'Loader & Hub', items: ['Auto detected by Loader', 'Keyless & Free', '10 Built in Themes & Custom Accent', 'Save, Load & Share Configs', 'Dynamic Island & Watermark HUD', 'Active Keybinds Overlay', 'Auto Reload on Server Hop'] }
       ]
@@ -383,7 +383,7 @@
       badge: 'AUTO',
       liveListPending: true,
       img: '/media/games/doors.webp',
-      summary: 'Loads right away inside Roblox with dedicated Doors script tools tools.',
+      summary: 'Loads right away inside Roblox with dedicated Doors script tools.',
       tabs: [
         { name: 'Loader & Hub', items: ['Auto detected by Loader', 'Keyless & Free', '10 Built in Themes & Custom Accent', 'Save, Load & Share Configs', 'Dynamic Island & Watermark HUD', 'Active Keybinds Overlay', 'Auto Reload on Server Hop'] }
       ]
@@ -395,7 +395,7 @@
       badge: 'AUTO',
       liveListPending: true,
       img: '/media/games/escape-tsunami-for-brainrots.webp',
-      summary: 'Loads right away inside Roblox with dedicated survival tools tools.',
+      summary: 'Loads right away inside Roblox with dedicated survival tools.',
       tabs: [
         { name: 'Loader & Hub', items: ['Auto detected by Loader', 'Keyless & Free', '10 Built in Themes & Custom Accent', 'Save, Load & Share Configs', 'Dynamic Island & Watermark HUD', 'Active Keybinds Overlay', 'Auto Reload on Server Hop'] }
       ]
@@ -407,7 +407,7 @@
       badge: 'AUTO',
       liveListPending: true,
       img: '/media/games/fling-things-and-people.webp',
-      summary: 'Loads right away inside Roblox with dedicated grab and fling defense tools tools.',
+      summary: 'Loads right away inside Roblox with dedicated grab and fling defense tools.',
       tabs: [
         { name: 'Loader & Hub', items: ['Auto detected by Loader', 'Keyless & Free', '10 Built in Themes & Custom Accent', 'Save, Load & Share Configs', 'Dynamic Island & Watermark HUD', 'Active Keybinds Overlay', 'Auto Reload on Server Hop'] }
       ]
@@ -419,7 +419,7 @@
       badge: 'AUTO',
       liveListPending: true,
       img: '/media/games/kit-pvp-ffa.webp',
-      summary: 'Loads right away inside Roblox with dedicated PvP tools tools.',
+      summary: 'Loads right away inside Roblox with dedicated PvP tools.',
       tabs: [
         { name: 'Loader & Hub', items: ['Auto detected by Loader', 'Keyless & Free', '10 Built in Themes & Custom Accent', 'Save, Load & Share Configs', 'Dynamic Island & Watermark HUD', 'Active Keybinds Overlay', 'Auto Reload on Server Hop'] }
       ]
@@ -431,7 +431,7 @@
       badge: 'AUTO',
       liveListPending: true,
       img: '/media/games/land-or-die.webp',
-      summary: 'Loads right away inside Roblox with dedicated round survival tools tools.',
+      summary: 'Loads right away inside Roblox with dedicated round survival tools.',
       tabs: [
         { name: 'Loader & Hub', items: ['Auto detected by Loader', 'Keyless & Free', '10 Built in Themes & Custom Accent', 'Save, Load & Share Configs', 'Dynamic Island & Watermark HUD', 'Active Keybinds Overlay', 'Auto Reload on Server Hop'] }
       ]
@@ -443,7 +443,7 @@
       badge: 'AUTO',
       liveListPending: true,
       img: '/media/games/sniper-arena.webp',
-      summary: 'Loads right away inside Roblox with dedicated sniper combat tools tools.',
+      summary: 'Loads right away inside Roblox with dedicated sniper combat tools.',
       tabs: [
         { name: 'Loader & Hub', items: ['Auto detected by Loader', 'Keyless & Free', '10 Built in Themes & Custom Accent', 'Save, Load & Share Configs', 'Dynamic Island & Watermark HUD', 'Active Keybinds Overlay', 'Auto Reload on Server Hop'] }
       ]
@@ -455,7 +455,7 @@
       badge: 'AUTO',
       liveListPending: true,
       img: '/media/games/unstable-smp-ffa.webp',
-      summary: 'Loads right away inside Roblox with dedicated PvP combat tools tools.',
+      summary: 'Loads right away inside Roblox with dedicated PvP combat tools.',
       tabs: [
         { name: 'Loader & Hub', items: ['Auto detected by Loader', 'Keyless & Free', '10 Built in Themes & Custom Accent', 'Save, Load & Share Configs', 'Dynamic Island & Watermark HUD', 'Active Keybinds Overlay', 'Auto Reload on Server Hop'] }
       ]
@@ -467,7 +467,7 @@
       badge: 'AUTO',
       liveListPending: true,
       img: '/media/games/voxel-wars.webp',
-      summary: 'Loads right away inside Roblox with dedicated arena tools tools.',
+      summary: 'Loads right away inside Roblox with dedicated arena tools.',
       tabs: [
         { name: 'Loader & Hub', items: ['Auto detected by Loader', 'Keyless & Free', '10 Built in Themes & Custom Accent', 'Save, Load & Share Configs', 'Dynamic Island & Watermark HUD', 'Active Keybinds Overlay', 'Auto Reload on Server Hop'] }
       ]

@@ -492,7 +492,8 @@
   let lbSort = "playtime";
   let lbQuery = "";
   let lbSeq = 0;
-  let lbPlaytimeCache = null;
+  const lbCache = {};
+  const lbTried = {};
 
   const sortMetric = (entry, sort) => {
     if (sort === "games") return Number(entry.gamesPlayed) || 0;
@@ -777,23 +778,44 @@
     if (!box) return;
     const gBox = byId("lb-global");
     const sBox = byId("lb-standing");
+    const sort = lbSort;
     const seq = ++lbSeq;
-    let data = { ready: false, sort: lbSort, entries: [], me: null, user: null, global: {} };
+
+    const draw = (payload) => {
+      renderLbGlobal(gBox, payload);
+      renderLbStanding(sBox, payload);
+      renderLeaderboard(box, payload);
+    };
+
+    if (lbCache[sort]) {
+      draw(lbCache[sort]);
+      return;
+    }
+
+    let renderedInstant = false;
+    if (sort !== "playtime" && lbCache.playtime && lbCache.playtime.ready) {
+      draw(sortLbFallback(lbCache.playtime, sort));
+      renderedInstant = true;
+    }
+
+    if (lbTried[sort] && renderedInstant) return;
+    lbTried[sort] = true;
+
+    let data = { ready: false, sort, entries: [], me: null, user: null, global: {} };
     try {
-      const r = await fetch(API + "/api/leaderboard?sort=" + encodeURIComponent(lbSort), { credentials: "include" });
+      const r = await fetch(API + "/api/leaderboard?sort=" + encodeURIComponent(sort), { credentials: "include" });
       if (r.ok) {
         const parsed = await r.json();
         if (parsed && typeof parsed === "object") data = parsed;
       }
     } catch (e) {}
     if (seq !== lbSeq) return;
-    if (lbSort === "playtime" && data && data.ready) lbPlaytimeCache = data;
-    else if (lbSort !== "playtime" && (!data || !data.ready) && lbPlaytimeCache && lbPlaytimeCache.ready) {
-      data = sortLbFallback(lbPlaytimeCache, lbSort);
+    if (data && data.ready) {
+      lbCache[sort] = data;
+      draw(data);
+    } else if (!renderedInstant) {
+      draw(data);
     }
-    renderLbGlobal(gBox, data);
-    renderLbStanding(sBox, data);
-    renderLeaderboard(box, data);
   };
 
   const initDash = async () => {

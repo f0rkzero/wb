@@ -1244,6 +1244,7 @@
 
     var activeSort = 'playtime';
     var lbCache = {};
+    var lbTried = {};
     var lbSeq = 0;
 
     function fmtNum(n) {
@@ -1371,11 +1372,21 @@
 
     function loadSort(sort) {
       activeSort = sort;
+      var seq = ++lbSeq;
       if (lbCache[sort]) {
         renderBoard(lbCache[sort], sort);
         return;
       }
-      var seq = ++lbSeq;
+
+      var renderedInstant = false;
+      if (sort !== 'playtime' && lbCache.playtime && lbCache.playtime.ready) {
+        renderBoard(sortFallback(lbCache.playtime, sort), sort);
+        renderedInstant = true;
+      }
+
+      if (lbTried[sort] && renderedInstant) return;
+      lbTried[sort] = true;
+
       fetch('https://api.moondiety.com/api/leaderboard?sort=' + encodeURIComponent(sort), { credentials: 'include' })
         .then(function (r) {
           return r.ok ? r.json() : null;
@@ -1387,18 +1398,12 @@
             if (seq === lbSeq && activeSort === sort) renderBoard(data, sort);
             return;
           }
-          if (sort !== 'playtime' && lbCache.playtime && lbCache.playtime.ready) {
-            if (seq === lbSeq && activeSort === sort) renderBoard(sortFallback(lbCache.playtime, sort), sort);
-            return;
+          if (!renderedInstant && seq === lbSeq && activeSort === sort) {
+            renderBoard(data, sort);
           }
-          if (seq === lbSeq && activeSort === sort) renderBoard(data, sort);
         })
         .catch(function () {
-          if (sort !== 'playtime' && lbCache.playtime && lbCache.playtime.ready) {
-            if (seq === lbSeq && activeSort === sort) renderBoard(sortFallback(lbCache.playtime, sort), sort);
-            return;
-          }
-          if (seq === lbSeq) renderError();
+          if (!renderedInstant && seq === lbSeq) renderError();
         });
     }
 
