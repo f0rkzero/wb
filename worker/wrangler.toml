@@ -9,6 +9,10 @@ routes = [
 [vars]
 SITE_ORIGIN = "https://moondiety.com"
 API_ORIGIN = "https://api.moondiety.com"
+REJOIN_DAYS = "7"
+
+[triggers]
+crons = ["*/5 * * * *"]
 
 [[d1_databases]]
 binding = "DB"

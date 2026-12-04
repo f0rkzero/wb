@@ -3,13 +3,39 @@ const MAX_DEVICES = 8;
 const DISCORD = "https://discord.com/api/v10";
 const STATS_SORTS = new Set(["playtime", "games", "runs", "streak"]);
 const SORT_FIELD = { playtime: "playtimeSec", games: "gamesPlayed", runs: "runs", streak: "streakDays" };
+const PULL_BATCH = 4;
 const enc = new TextEncoder();
+const sleep = (ms) => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : Promise.resolve());
 
 const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const unb64 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
 
 async function hmacKey(env) {
   return crypto.subtle.importKey("raw", enc.encode(env.SESSION_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
+}
+
+async function aesKey(env) {
+  const hash = await crypto.subtle.digest("SHA-256", enc.encode(env.TOKEN_SECRET || env.SESSION_SECRET));
+  return crypto.subtle.importKey("raw", hash, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+}
+
+async function encryptTok(env, plain) {
+  if (!plain) return null;
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await aesKey(env), enc.encode(plain));
+  return "v1." + b64(iv) + "." + b64(ct);
+}
+
+async function decryptTok(env, tok) {
+  if (!tok || typeof tok !== "string" || !tok.startsWith("v1.")) return null;
+  const parts = tok.split(".");
+  if (parts.length !== 3) return null;
+  try {
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(parts[1]) }, await aesKey(env), unb64(parts[2]));
+    return new TextDecoder().decode(pt);
+  } catch {
+    return null;
+  }
 }
 
 async function sign(env, data) {
@@ -127,7 +153,7 @@ async function callback(req, env, url) {
   });
   if (tr.status === 429) return fail(env, "busy", [clear]);
   if (!tr.ok) return fail(env, "bad", [clear]);
-  const { access_token: tok } = await tr.json();
+  const { access_token: tok, refresh_token: rtok } = await tr.json();
 
   const mr = await fetch(`${DISCORD}/users/@me`, { headers: { Authorization: `Bearer ${tok}` } });
   if (mr.status === 429) return fail(env, "busy", [clear]);
@@ -152,21 +178,25 @@ async function callback(req, env, url) {
   if (jr.status !== 201 && jr.status !== 204) return fail(env, "bad", [clear]);
 
   const now = Date.now();
-  const stmts = [
-    env.DB.prepare(
+  const encTok = rtok ? await encryptTok(env, rtok) : null;
+  try {
+    await env.DB.prepare(
+      "INSERT INTO users (discord_id, username, avatar, created_at, last_seen, refresh_tok, left_at) VALUES (?, ?, ?, ?, ?, ?, NULL) " +
+        "ON CONFLICT(discord_id) DO UPDATE SET username = excluded.username, avatar = excluded.avatar, last_seen = excluded.last_seen, " +
+        "refresh_tok = COALESCE(excluded.refresh_tok, users.refresh_tok), left_at = NULL"
+    ).bind(uid, user.username || "", user.avatar || null, now, now, encTok).run();
+  } catch {
+    await env.DB.prepare(
       "INSERT INTO users (discord_id, username, avatar, created_at, last_seen) VALUES (?, ?, ?, ?, ?) " +
         "ON CONFLICT(discord_id) DO UPDATE SET username = excluded.username, avatar = excluded.avatar, last_seen = excluded.last_seen"
-    ).bind(uid, user.username || "", user.avatar || null, now, now),
-  ];
-  if (!isWeb) {
-    stmts.push(
-      env.DB.prepare(
-        "INSERT INTO devices (hwid, discord_id, linked_at, last_seen) VALUES (?, ?, ?, ?) " +
-          "ON CONFLICT(hwid) DO UPDATE SET discord_id = excluded.discord_id, linked_at = CASE WHEN devices.discord_id = excluded.discord_id THEN devices.linked_at ELSE excluded.linked_at END, last_seen = excluded.last_seen"
-      ).bind(st.hwid, uid, now, now)
-    );
+    ).bind(uid, user.username || "", user.avatar || null, now, now).run();
   }
-  await env.DB.batch(stmts);
+  if (!isWeb) {
+    await env.DB.prepare(
+      "INSERT INTO devices (hwid, discord_id, linked_at, last_seen) VALUES (?, ?, ?, ?) " +
+        "ON CONFLICT(hwid) DO UPDATE SET discord_id = excluded.discord_id, linked_at = CASE WHEN devices.discord_id = excluded.discord_id THEN devices.linked_at ELSE excluded.linked_at END, last_seen = excluded.last_seen"
+    ).bind(st.hwid, uid, now, now).run();
+  }
 
   const age = 30 * 24 * 60 * 60;
   const ses = await sign(env, { discordId: uid, exp: now + age * 1000 });
@@ -185,12 +215,19 @@ async function status(req, env, url) {
     });
     if (r.status === 404) {
       await env.DB.prepare("DELETE FROM devices WHERE discord_id = ?").bind(dev.discord_id).run();
+      try {
+        await env.DB.prepare("UPDATE users SET left_at = COALESCE(left_at, ?) WHERE discord_id = ?").bind(Date.now(), dev.discord_id).run();
+      } catch {}
       return json({ verified: false, left: true });
     }
   } catch {
     return json({ verified: true });
   }
-  await env.DB.prepare("UPDATE devices SET last_seen = ? WHERE hwid = ?").bind(Date.now(), hwid).run();
+  const now = Date.now();
+  await env.DB.prepare("UPDATE devices SET last_seen = ? WHERE hwid = ?").bind(now, hwid).run();
+  try {
+    await env.DB.prepare("UPDATE users SET left_at = NULL WHERE discord_id = ? AND left_at IS NOT NULL").bind(dev.discord_id).run();
+  } catch {}
   return json({ verified: true });
 }
 
@@ -420,6 +457,79 @@ async function route(req, env) {
   return json({ error: "not found" }, 404);
 }
 
+async function pullLeavers(env) {
+  if (env.AUTO_REJOIN === "0") return;
+  const days = Math.max(1, Number(env.REJOIN_DAYS) || 7);
+  const cutoff = Date.now() - days * 86400 * 1000;
+  const delayMs = env.PULL_DELAY_MS !== undefined ? Number(env.PULL_DELAY_MS) : 4000;
+  let rows;
+  try {
+    const res = await env.DB.prepare(
+      "SELECT discord_id, refresh_tok FROM users WHERE left_at IS NOT NULL AND left_at <= ? AND refresh_tok IS NOT NULL ORDER BY left_at ASC LIMIT ?"
+    ).bind(cutoff, PULL_BATCH).all();
+    rows = res && res.results ? res.results : [];
+  } catch {
+    return;
+  }
+  for (let i = 0; i < rows.length; i++) {
+    if (i > 0) await sleep(delayMs);
+    const { discord_id: uid, refresh_tok: encTok } = rows[i];
+    try {
+      const mr = await fetch(`${DISCORD}/guilds/${env.GUILD_ID}/members/${uid}`, {
+        headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}` },
+      });
+      if (mr.status === 429) break;
+      if (mr.ok) {
+        await env.DB.prepare("UPDATE users SET left_at = NULL WHERE discord_id = ?").bind(uid).run();
+        continue;
+      }
+      if (mr.status !== 404) break;
+
+      const rtok = await decryptTok(env, encTok);
+      if (!rtok) {
+        await env.DB.prepare("UPDATE users SET refresh_tok = NULL, left_at = NULL WHERE discord_id = ?").bind(uid).run();
+        continue;
+      }
+
+      const tr = await fetch(`${DISCORD}/oauth2/token`, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          client_id: env.DISCORD_CLIENT_ID,
+          client_secret: env.DISCORD_CLIENT_SECRET,
+          grant_type: "refresh_token",
+          refresh_token: rtok,
+        }),
+      });
+      if (tr.status === 429) break;
+      if (tr.status === 400 || tr.status === 401) {
+        await env.DB.prepare("UPDATE users SET refresh_tok = NULL, left_at = NULL WHERE discord_id = ?").bind(uid).run();
+        continue;
+      }
+      if (!tr.ok) break;
+
+      const tdata = await tr.json();
+      const nextEnc = tdata.refresh_token ? await encryptTok(env, tdata.refresh_token) : null;
+      if (nextEnc) {
+        await env.DB.prepare("UPDATE users SET refresh_tok = ? WHERE discord_id = ?").bind(nextEnc, uid).run();
+      }
+      if (!tdata.access_token) continue;
+
+      const jr = await fetch(`${DISCORD}/guilds/${env.GUILD_ID}/members/${uid}`, {
+        method: "PUT",
+        headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ access_token: tdata.access_token }),
+      });
+      if (jr.status === 429) break;
+      if (jr.status === 201 || jr.status === 204) {
+        await env.DB.prepare("UPDATE users SET left_at = NULL, last_seen = ? WHERE discord_id = ?").bind(Date.now(), uid).run();
+      } else if (jr.status === 400 || jr.status === 403) {
+        await env.DB.prepare("UPDATE users SET left_at = NULL WHERE discord_id = ?").bind(uid).run();
+      }
+    } catch {}
+  }
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === "OPTIONS") return cors(req, env, new Response(null, { status: 204 }));
@@ -430,5 +540,8 @@ export default {
       res = json({ error: "server" }, 500);
     }
     return cors(req, env, res);
+  },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(pullLeavers(env));
   },
 };

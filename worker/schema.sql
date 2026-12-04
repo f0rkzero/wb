@@ -4,7 +4,9 @@ CREATE TABLE IF NOT EXISTS users (
   avatar TEXT,
   created_at INTEGER,
   last_seen INTEGER,
-  hide_lb INTEGER DEFAULT 0
+  hide_lb INTEGER DEFAULT 0,
+  refresh_tok TEXT,
+  left_at INTEGER
 );
 
 CREATE TABLE IF NOT EXISTS devices (
@@ -15,3 +17,4 @@ CREATE TABLE IF NOT EXISTS devices (
 );
 
 CREATE INDEX IF NOT EXISTS idx_devices_discord_id ON devices(discord_id);
+CREATE INDEX IF NOT EXISTS idx_users_rejoin ON users(left_at);
