@@ -450,6 +450,39 @@ function logout() {
   return res;
 }
 
+async function botUser(req, env, url) {
+  if (!env.STATS_API_KEY || req.headers.get("X-Stats-Key") !== env.STATS_API_KEY) {
+    return json({ error: "unauthorized" }, 401);
+  }
+  const uid = (url.searchParams.get("discordId") || "").trim();
+  if (!/^\d{15,22}$/.test(uid)) return json({ error: "bad" }, 400);
+  const user = await env.DB.prepare("SELECT discord_id, username, avatar, created_at FROM users WHERE discord_id = ?").bind(uid).first();
+  if (!user) {
+    return json({ verified: false, linkedAccount: false, discordId: uid, username: null, avatar: null, devices: 0, hwids: [], stats: null });
+  }
+  const { results } = await env.DB.prepare("SELECT hwid FROM devices WHERE discord_id = ? ORDER BY linked_at").bind(uid).all();
+  const hwids = (results || []).map((d) => d.hwid).filter(Boolean);
+  let stats = null;
+  if (env.STATS_API_URL) {
+    if (!hwids.length) {
+      stats = { playtimeSec: 0, gamesPlayed: 0, runs: 0, streakDays: 0, topGame: "" };
+    } else {
+      stats = await fetchStats(env, "/stats/user?hwids=" + encodeURIComponent(hwids.join(",")));
+    }
+  }
+  return json({
+    verified: hwids.length > 0,
+    linkedAccount: true,
+    discordId: user.discord_id,
+    username: user.username || "",
+    avatar: user.avatar ? `https://cdn.discordapp.com/avatars/${uid}/${user.avatar}.png` : null,
+    createdAt: user.created_at,
+    devices: hwids.length,
+    hwids,
+    stats,
+  });
+}
+
 async function route(req, env) {
   const url = new URL(req.url);
   const { pathname: path } = url;
@@ -460,6 +493,7 @@ async function route(req, env) {
   if (get && path === "/api/device/status") return status(req, env, url);
   if (get && path === "/api/me") return me(req, env);
   if (get && path === "/api/leaderboard") return leaderboard(req, env, url);
+  if (get && path === "/api/bot/user") return botUser(req, env, url);
   if (post && path === "/api/privacy") return privacy(req, env);
   if (post && path === "/api/devices/unlink") return unlink(req, env);
   if (post && path === "/auth/logout") return logout();
