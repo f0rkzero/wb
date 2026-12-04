@@ -248,14 +248,14 @@ async function fetchStats(env, path) {
 }
 
 async function getLbUpstream(env, sort) {
-  const cacheKey = new Request(`https://api.moondiety.com/_cache/stats-lb-100/${sort}`);
+  const cacheKey = new Request(`https://api.moondiety.com/_cache/stats-lb-1000/${sort}`);
   try {
     if (typeof caches !== "undefined" && caches.default) {
       const hit = await caches.default.match(cacheKey);
       if (hit) return await hit.json();
     }
   } catch {}
-  const raw = await fetchStats(env, `/stats/leaderboard?sort=${sort}&limit=200`);
+  const raw = await fetchStats(env, `/stats/leaderboard?sort=${sort}&limit=1000`);
   if (!raw || !Array.isArray(raw.entries)) return null;
   try {
     if (typeof caches !== "undefined" && caches.default) {
@@ -284,11 +284,20 @@ async function me(req, env) {
     hideLb = Boolean(hr && hr.hide_lb);
   } catch {}
   let stats = null;
-  if (env.STATS_API_URL && list.length) {
-    const hwids = list.map((d) => d.hwid).filter(Boolean);
-    if (hwids.length) {
-      const st = await fetchStats(env, "/stats/user?hwids=" + encodeURIComponent(hwids.join(",")));
-      if (st && typeof st.playtimeSec === "number") stats = st;
+  let statsReady = false;
+  if (env.STATS_API_URL) {
+    if (!list.length) {
+      statsReady = true;
+      stats = { playtimeSec: 0, gamesPlayed: 0, runs: 0, streakDays: 0, topGame: "" };
+    } else {
+      const hwids = list.map((d) => d.hwid).filter(Boolean);
+      if (hwids.length) {
+        const st = await fetchStats(env, "/stats/user?hwids=" + encodeURIComponent(hwids.join(",")));
+        if (st && typeof st.playtimeSec === "number") {
+          statsReady = true;
+          stats = st;
+        }
+      }
     }
   }
   return json({
@@ -298,7 +307,7 @@ async function me(req, env) {
     createdAt: user.created_at,
     max: MAX_DEVICES,
     hideLeaderboard: hideLb,
-    statsReady: Boolean(stats),
+    statsReady,
     stats: stats || null,
     devices: list.map((d) => ({ hwid: d.hwid, linkedAt: d.linked_at, lastSeen: d.last_seen })),
   });
