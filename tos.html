@@ -1,17 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
+  <style>
+    html, body {
+      min-height: 100%;
+      background-color: #000000 !important;
+      overscroll-behavior: none;
+    }
+  </style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Moondiety | Terms of Service</title>
-  <meta name="description"
-    content="Terms of Service for Moondiety Scripts and Lifetime Premium licenses. Read our license rules, payment terms, refund policy, and usage guidelines.">
-  <meta name="theme-color" content="#030014">
-  <meta property="og:title" content="Moondiety | Terms of Service">
-  <meta property="og:description" content="Terms of Service for Moondiety Scripts and Lifetime Premium licenses.">
-  <meta property="og:image" content="/media/banner.jpg">
-  <meta property="og:type" content="website">
+  <title>Terms of Service | Moondiety</title>
+  <meta name="description" content="Terms of Service and Lifetime license rules for Moondiety Scripts.">
+  <meta name="theme-color" content="#000000">
   <link rel="apple-touch-icon" sizes="180x180" href="/media/apple-touch-icon.png">
   <link rel="icon" type="image/svg+xml" href="/media/favicon.svg">
   <link rel="icon" type="image/png" sizes="96x96" href="/media/favicon-96x96.png">
@@ -19,870 +20,487 @@
   <link rel="manifest" href="/media/site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Michroma&display=swap"
-    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="/assets/css/main.css">
-  <link rel="stylesheet" href="/assets/css/animations.css">
+  <link rel="stylesheet" href="/assets/css/main.css?v=19">
+  <link rel="stylesheet" href="/assets/css/animations.css?v=19">
   <style>
     .tos-hero-wrap {
-      position: relative;
-      overflow: hidden;
-      padding: calc(var(--nav-h) + 4.25rem) 1.5rem 3.5rem;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding: calc(var(--nav-h) + 56px) 28px 34px;
+      background: radial-gradient(ellipse 56% 36% at 50% 0%, rgba(235, 30, 85, 0.1), transparent 68%), #000000;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
-
-    .tos-hero-grid {
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-      background-size: 52px 52px;
-      mask-image: radial-gradient(ellipse 75% 75% at 50% 35%, #000 35%, transparent 100%);
-      -webkit-mask-image: radial-gradient(ellipse 75% 75% at 50% 35%, #000 35%, transparent 100%);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .tos-hero-orb {
-      position: absolute;
-      width: 520px;
-      height: 520px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(232, 0, 58, 0.16) 0%, rgba(255, 45, 85, 0.04) 45%, transparent 70%);
-      top: -180px;
-      left: 50%;
-      transform: translateX(-50%);
-      pointer-events: none;
-      z-index: 0;
-      filter: blur(18px);
-    }
-
     .tos-hero {
-      position: relative;
-      z-index: 2;
-      max-width: 760px;
+      max-width: 720px;
       margin: 0 auto;
       text-align: center;
     }
-
     .tos-title {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(2.4rem, 5.5vw, 3.85rem);
-      font-weight: 700;
-      letter-spacing: -0.04em;
-      line-height: 1.06;
-      margin-bottom: 1.15rem;
-      color: var(--text-white);
+      font-size: clamp(44px, 5.4vw, 64px);
+      margin-bottom: 12px;
     }
-
-    .tos-sub {
-      color: var(--text-muted);
-      font-size: 1.05rem;
-      max-width: 580px;
-      margin: 0 auto 2rem;
-      line-height: 1.65;
-    }
-
     .tos-meta-row {
       display: flex;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 0.75rem;
+      gap: 8px;
+      margin-top: 22px;
     }
-
     .tos-meta-pill {
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
-      padding: 0.45rem 0.95rem;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      backdrop-filter: var(--blur-sm);
-      -webkit-backdrop-filter: var(--blur-sm);
-      font-size: 0.8rem;
-      color: var(--text-light);
+      gap: 7px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      background: #07080b;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: var(--text-muted);
     }
-
-    .tos-meta-pill i {
-      color: var(--rose);
-      font-size: 0.78rem;
-    }
-
+    .tos-meta-pill i { color: var(--brand); }
     .tos-shell {
-      max-width: 1140px;
-      margin: 3.5rem auto 5.5rem;
-      padding: 0 1.5rem;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 44px 28px 72px;
       display: grid;
-      grid-template-columns: 270px 1fr;
-      gap: 2.25rem;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 32px;
       align-items: start;
-      position: relative;
     }
-
     .tos-sidebar {
       position: sticky;
-      top: calc(var(--nav-h) + 1.5rem);
+      top: calc(var(--nav-h) + 20px);
       display: flex;
       flex-direction: column;
-      gap: 1rem;
+      gap: 14px;
     }
-
-    .tos-nav-box {
-      background: rgba(255, 255, 255, 0.025);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      border-radius: var(--radius-lg);
-      padding: 1.15rem;
-      backdrop-filter: var(--blur-md);
-      -webkit-backdrop-filter: var(--blur-md);
+    .tos-nav-box, .tos-help-box {
+      background: #07080b;
+      border: 1px solid rgba(255, 255, 255, 0.085);
+      border-radius: 14px;
+      padding: 16px;
     }
-
     .tos-nav-label {
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.1em;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
       text-transform: uppercase;
+      letter-spacing: 0.08em;
       color: var(--text-dim);
-      padding: 0 0.5rem 0.75rem;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      margin-bottom: 0.6rem;
+      padding: 0 6px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      margin-bottom: 8px;
     }
-
-    .tos-toc {
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-    }
-
+    .tos-toc { display: flex; flex-direction: column; gap: 3px; }
     .tos-toc-link {
       display: flex;
       align-items: center;
-      gap: 0.65rem;
-      padding: 0.52rem 0.65rem;
-      border-radius: var(--radius-sm);
-      font-size: 0.84rem;
+      gap: 9px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      font-size: 13px;
       font-weight: 500;
       color: var(--text-muted);
-      text-decoration: none;
       border: 1px solid transparent;
-      transition: all 0.2s ease;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
     }
-
-    .tos-toc-link span.toc-idx {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 0.74rem;
-      font-weight: 700;
+    .tos-toc-link .toc-idx {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
       color: var(--text-dim);
       min-width: 18px;
     }
-
-    .tos-toc-link:hover {
-      color: var(--text-white);
-      background: rgba(255, 255, 255, 0.04);
-    }
-
+    .tos-toc-link:hover { color: var(--text-white); background: rgba(255, 255, 255, 0.04); }
     .tos-toc-link.active {
       color: var(--text-white);
-      background: rgba(232, 0, 58, 0.1);
-      border-color: rgba(232, 0, 58, 0.28);
-    }
-
-    .tos-toc-link.active span.toc-idx {
-      color: var(--rose);
-    }
-
-    .tos-help-box {
-      background: linear-gradient(155deg, rgba(232, 0, 58, 0.08), rgba(255, 255, 255, 0.02));
-      border: 1px solid rgba(232, 0, 58, 0.22);
-      border-radius: var(--radius-lg);
-      padding: 1.25rem;
-      backdrop-filter: var(--blur-md);
-      -webkit-backdrop-filter: var(--blur-md);
-    }
-
-    .tos-help-title {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--text-white);
-      margin-bottom: 0.4rem;
-    }
-
-    .tos-help-desc {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      line-height: 1.55;
-      margin-bottom: 1rem;
-    }
-
-    .tos-help-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      width: 100%;
-      padding: 0.65rem 1rem;
-      border-radius: var(--radius-sm);
       background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: var(--text-white);
-      font-size: 0.83rem;
+      border-color: rgba(235, 30, 85, 0.35);
+    }
+    .tos-toc-link.active .toc-idx { color: var(--brand); }
+    .tos-help-title {
+      font-size: 14.5px;
       font-weight: 600;
-      text-decoration: none;
-      transition: all 0.25s ease;
+      color: var(--text-white);
+      margin-bottom: 6px;
     }
-
-    .tos-help-btn:hover {
-      background: rgba(232, 0, 58, 0.16);
-      border-color: rgba(232, 0, 58, 0.4);
-      transform: translateY(-1px);
+    .tos-help-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 12px;
     }
-
-    .tos-main {
-      display: flex;
-      flex-direction: column;
-      gap: 1.35rem;
-      min-width: 0;
-    }
-
+    .tos-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     .tos-card {
-      position: relative;
-      background: rgba(255, 255, 255, 0.028);
-      border: 1px solid rgba(255, 255, 255, 0.075);
-      border-radius: var(--radius-xl);
-      padding: 1.85rem 2rem;
-      backdrop-filter: var(--blur-md);
-      -webkit-backdrop-filter: var(--blur-md);
-      overflow: hidden;
-      scroll-margin-top: calc(var(--nav-h) + 1.5rem);
-      transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+      background: #07080b;
+      border: 1px solid rgba(255, 255, 255, 0.085);
+      border-radius: 14px;
+      padding: 22px 24px;
     }
-
-    .tos-card::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background: radial-gradient(ellipse at top left, rgba(232, 0, 58, 0.07), transparent 60%);
-      pointer-events: none;
-      opacity: 0.7;
-      transition: opacity 0.3s ease;
-    }
-
-    .tos-card:hover {
-      border-color: rgba(232, 0, 58, 0.3);
-      background: rgba(255, 255, 255, 0.038);
-      transform: translateY(-2px);
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.38), 0 0 32px rgba(232, 0, 58, 0.08);
-    }
-
-    .tos-card:hover::before {
-      opacity: 1;
-    }
-
     .tos-card-top {
-      position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
-      padding-bottom: 1.1rem;
-      margin-bottom: 1.15rem;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      margin-bottom: 14px;
+      flex-wrap: wrap;
     }
-
-    .tos-card-heading {
-      display: flex;
-      align-items: center;
-      gap: 0.9rem;
-    }
-
+    .tos-card-heading { display: flex; align-items: center; gap: 12px; }
     .tos-icon-box {
-      width: 42px;
-      height: 42px;
-      border-radius: var(--radius-md);
-      background: linear-gradient(135deg, rgba(232, 0, 58, 0.16), rgba(255, 45, 85, 0.05));
-      border: 1px solid rgba(255, 45, 85, 0.3);
-      color: var(--rose);
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 1rem;
+      color: var(--brand);
+      font-size: 14px;
       flex-shrink: 0;
-      box-shadow: 0 4px 18px rgba(232, 0, 58, 0.14);
     }
-
     .tos-step-label {
       display: block;
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--text-dim);
       text-transform: uppercase;
-      color: var(--rose);
-      margin-bottom: 0.15rem;
+      letter-spacing: 0.06em;
     }
-
     .tos-card-title {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.25rem;
+      font-size: 17px;
       font-weight: 600;
       color: var(--text-white);
-      letter-spacing: -0.01em;
     }
-
     .tos-tag {
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 0.28rem 0.7rem;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.09);
       color: var(--text-muted);
-      white-space: nowrap;
-      flex-shrink: 0;
     }
-
     .tos-tag--strict {
-      color: var(--pink);
-      background: rgba(232, 0, 58, 0.1);
-      border-color: rgba(232, 0, 58, 0.26);
+      color: var(--pink-light);
+      border-color: rgba(235, 30, 85, 0.34);
+      background: rgba(235, 30, 85, 0.1);
     }
-
-    .tos-list {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
-    }
-
+    .tos-list { display: flex; flex-direction: column; gap: 10px; }
     .tos-list li {
       display: flex;
       align-items: flex-start;
-      gap: 0.75rem;
-      padding: 0.7rem 0.9rem;
-      border-radius: var(--radius-md);
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(255, 255, 255, 0.035);
-      font-size: 0.94rem;
+      gap: 10px;
+      font-size: 14px;
       color: var(--text-light);
-      line-height: 1.6;
-      transition: background 0.2s ease, border-color 0.2s ease;
+      line-height: 1.55;
     }
-
-    .tos-list li:hover {
-      background: rgba(255, 255, 255, 0.04);
-      border-color: rgba(255, 255, 255, 0.07);
-    }
-
     .tos-bullet {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: rgba(255, 45, 85, 0.12);
-      color: var(--rose);
-      font-size: 0.62rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      color: var(--brand);
+      font-size: 11px;
+      margin-top: 5px;
       flex-shrink: 0;
-      margin-top: 0.22rem;
     }
-
     .tos-notice {
-      position: relative;
-      background: linear-gradient(135deg, rgba(232, 0, 58, 0.11), rgba(255, 45, 85, 0.03) 65%, rgba(255, 255, 255, 0.02));
-      border: 1px solid rgba(232, 0, 58, 0.42);
-      border-radius: var(--radius-xl);
-      padding: 2rem;
-      box-shadow: var(--shadow-red);
-      backdrop-filter: var(--blur-md);
-      -webkit-backdrop-filter: var(--blur-md);
-      scroll-margin-top: calc(var(--nav-h) + 1.5rem);
-      overflow: hidden;
+      background: #0c090d;
+      border: 1px solid rgba(235, 30, 85, 0.32);
+      border-radius: 14px;
+      padding: 24px;
     }
-
     .tos-notice-head {
       display: flex;
       align-items: center;
-      gap: 0.85rem;
-      margin-bottom: 0.85rem;
+      gap: 10px;
+      margin-bottom: 10px;
     }
-
-    .tos-notice-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: var(--radius-md);
-      background: linear-gradient(135deg, var(--red-accent), var(--rose));
-      color: white;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1rem;
-      box-shadow: 0 6px 20px rgba(232, 0, 58, 0.4);
-      flex-shrink: 0;
-    }
-
+    .tos-notice-icon { color: var(--brand); font-size: 16px; }
     .tos-notice-title {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.25rem;
-      font-weight: 700;
+      font-size: 17px;
+      font-weight: 600;
       color: var(--text-white);
     }
-
     .tos-notice p {
-      font-size: 0.96rem;
-      color: var(--text-light);
-      line-height: 1.7;
-      margin-bottom: 1.5rem;
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 18px;
     }
-
-    .tos-actions {
-      display: flex;
-      gap: 0.9rem;
-      flex-wrap: wrap;
+    .tos-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    @media (max-width: 900px) {
+      .tos-shell { grid-template-columns: 1fr; padding: 32px 18px 56px; }
+      .tos-sidebar { position: static; }
     }
-
-    @media (max-width: 920px) {
-      .tos-shell {
-        grid-template-columns: 1fr;
-        gap: 1.5rem;
-        margin-top: 2.25rem;
-      }
-
-      .tos-sidebar {
-        position: static;
-      }
-
-      .tos-toc {
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: 0.4rem;
-      }
-
-      .tos-toc-link {
-        padding: 0.42rem 0.72rem;
-        font-size: 0.8rem;
-        background: rgba(255, 255, 255, 0.03);
-        border-color: rgba(255, 255, 255, 0.06);
-      }
-
-      .tos-help-box {
-        display: none;
-      }
-    }
-
-    @media (max-width: 640px) {
-      .tos-card,
-      .tos-notice {
-        padding: 1.35rem 1.2rem;
-      }
-
-      .tos-card-top {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.65rem;
-      }
-
-      .tos-list li {
-        padding: 0.65rem 0.75rem;
-        font-size: 0.9rem;
-      }
+    @media (max-width: 540px) {
+      .tos-hero-wrap { padding: calc(var(--nav-h) + 32px) 16px 26px; }
+      .tos-shell { padding: 24px 16px 48px; gap: 20px; }
+      .tos-card, .tos-notice { padding: 18px 16px; }
     }
   </style>
 </head>
-
 <body class="dark-theme">
-  <div class="scroll-progress" id="scroll-progress"></div>
+<div class="toast" id="toast" role="alert">
+  <i class="toast-icon fas fa-check-circle toast-icon-success"></i>
+  <span class="toast-text">Loader copied</span>
+</div>
 
-  <nav class="navbar" id="navbar">
-    <div class="nav-inner">
-      <a href="/#home" class="nav-logo" aria-label="Moondiety Home">
-        <img src="/media/logo.png" alt="Moondiety Logo" width="36" height="36">
-        <span class="nav-logo-name">MOONDIETY</span>
-      </a>
-      <div class="nav-pill" role="navigation" aria-label="Main navigation">
-        <a href="/#home" class="nav-link">Home</a>
-        <a href="/#scripts" class="nav-link">Scripts</a>
-        <a href="/#games" class="nav-link">Games</a>
-        <a href="/shop" class="nav-link">Shop</a>
-        <a href="/#executors" class="nav-link">Executors</a>
-        <a href="/#discord" class="nav-link">Discord</a>
-      </div>
-      <div class="nav-actions">
-        <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="nav-login">
-          <i class="fab fa-discord"></i> Discord
-        </a>
-        <a href="/shop" class="btn-get-key">
-          <i class="fas fa-crown"></i> Get Premium
-        </a>
-        <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
-          <span></span><span></span><span></span>
-        </button>
-      </div>
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="/#home" class="nav-logo" aria-label="Moondiety Home">
+      <img class="nav-mark-img" src="/media/logo.png" alt="Moondiety Logo" width="24" height="24">
+      <span class="nav-logo-name">Moondiety</span>
+    </a>
+    <div class="nav-links" role="navigation" aria-label="Main navigation">
+      <a href="/#home" class="nav-link">Home</a>
+      <a href="/games" class="nav-link">Games</a>
+      <a href="/leaderboard" class="nav-link">Rankings</a>
+      <a href="/#executors" class="nav-link">Executors</a>
+      <a href="/shop" class="nav-link">Shop</a>
     </div>
-  </nav>
-
-  <div class="mobile-overlay" id="mobile-overlay"></div>
-  <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
-    <div class="mobile-menu-header">
-      <div class="mobile-menu-brand">
-        <img src="/media/logo.png" alt="Moondiety" width="28">
-        <span>Moondiety</span>
-      </div>
-      <button class="mobile-close" id="mobile-close" aria-label="Close menu">
-        <i class="fas fa-times"></i>
+    <div class="nav-actions">
+      <a href="/dashboard" class="nav-account-pill" id="nav-account-btn">
+        <span class="nav-acc-avatar" id="nav-acc-avatar"><i class="fas fa-user"></i></span>
+        <span class="nav-acc-label" id="nav-acc-label">Dashboard</span>
+      </a>
+      <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
       </button>
     </div>
-    <div class="mobile-menu-body">
-      <a href="/#home" class="mobile-link">
-        <span class="ml-icon"><i class="fas fa-home"></i></span>
-        <span>Home</span>
-      </a>
-      <a href="/#scripts" class="mobile-link">
-        <span class="ml-icon"><i class="fas fa-code"></i></span>
-        <span>Script Loader</span>
-      </a>
-      <a href="/#games" class="mobile-link">
-        <span class="ml-icon"><i class="fas fa-gamepad"></i></span>
-        <span>Games</span>
-      </a>
-      <a href="/shop" class="mobile-link">
-        <span class="ml-icon"><i class="fas fa-crown"></i></span>
-        <span>Premium Shop</span>
-      </a>
-      <a href="/#executors" class="mobile-link">
-        <span class="ml-icon"><i class="fas fa-bolt"></i></span>
-        <span>Executors</span>
-      </a>
-      <div class="mobile-menu-separator"></div>
-      <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="mobile-link">
-        <span class="ml-icon"><i class="fab fa-discord"></i></span>
-        <span>Join Discord</span>
+  </div>
+</nav>
+
+<div class="mobile-overlay" id="mobile-overlay"></div>
+<div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+  <div class="mobile-menu-header">
+    <div class="mobile-menu-brand">
+      <img src="/media/logo.png" alt="Moondiety" width="24" height="24">
+      <span>Moondiety</span>
+    </div>
+    <button class="mobile-close" id="mobile-close" aria-label="Close menu"><i class="fas fa-times"></i></button>
+  </div>
+  <div class="mobile-menu-body">
+    <a href="/#home" class="mobile-link"><span>Home</span><i class="fas fa-chevron-right mobile-link-arrow"></i></a>
+    <a href="/games" class="mobile-link"><span>Games</span><i class="fas fa-chevron-right mobile-link-arrow"></i></a>
+    <a href="/leaderboard" class="mobile-link"><span>Rankings</span><i class="fas fa-chevron-right mobile-link-arrow"></i></a>
+    <a href="/#executors" class="mobile-link"><span>Executors</span><i class="fas fa-chevron-right mobile-link-arrow"></i></a>
+    <a href="/shop" class="mobile-link"><span>Shop</span><i class="fas fa-chevron-right mobile-link-arrow"></i></a>
+  </div>
+  <div class="mobile-menu-footer">
+    <a href="/dashboard" class="btn-glass-pill btn-glass-pill-lg" style="width:100%;"><span>Dashboard</span><i class="fas fa-chevron-right pill-chev"></i></a>
+  </div>
+</div>
+
+<section class="tos-hero-wrap">
+  <header class="tos-hero">
+    <h1 class="tos-title serif-display">Terms of Service</h1>
+    <p class="hero-sub" style="margin:0 auto;">By running Moondiety scripts or buying a Lifetime license, you agree to follow every rule on this page.</p>
+    <div class="tos-meta-row">
+      <span class="tos-meta-pill"><i class="fas fa-calendar-check"></i> Updated December 2026</span>
+      <span class="tos-meta-pill"><i class="fas fa-shield-halved"></i> Free &amp; Lifetime</span>
+      <span class="tos-meta-pill"><i class="fas fa-list-ol"></i> 7 Core Rules</span>
+    </div>
+  </header>
+</section>
+
+<main class="tos-shell">
+  <aside class="tos-sidebar" aria-label="Terms sections">
+    <div class="tos-nav-box">
+      <div class="tos-nav-label">Quick Jump</div>
+      <nav class="tos-toc" id="tos-toc">
+        <a href="#rule-1" class="tos-toc-link active"><span class="toc-idx">01</span> Key Usage</a>
+        <a href="#rule-2" class="tos-toc-link"><span class="toc-idx">02</span> Payment Terms</a>
+        <a href="#rule-3" class="tos-toc-link"><span class="toc-idx">03</span> Refund Policy</a>
+        <a href="#rule-4" class="tos-toc-link"><span class="toc-idx">04</span> Access Removal</a>
+        <a href="#rule-5" class="tos-toc-link"><span class="toc-idx">05</span> As Is Disclaimer</a>
+        <a href="#rule-6" class="tos-toc-link"><span class="toc-idx">06</span> No Tampering</a>
+        <a href="#rule-7" class="tos-toc-link"><span class="toc-idx">07</span> Rule Updates</a>
+        <a href="#notice" class="tos-toc-link"><span class="toc-idx">!</span> Important Notice</a>
+      </nav>
+    </div>
+
+    <div class="tos-help-box">
+      <div class="tos-help-title">Got a question?</div>
+      <p class="tos-help-desc">Need help with an order, manual payment, or license issue? Open a ticket in Discord.</p>
+      <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="btn-lg btn-ghost" style="width:100%;height:38px;font-size:13px;">
+        <i class="fab fa-discord"></i> Open Support Server
       </a>
     </div>
-    <div class="mobile-menu-footer">
-      <a href="/shop" class="btn-lg btn-primary">
-        <i class="fas fa-crown"></i> Get Premium
-      </a>
+  </aside>
+
+  <div class="tos-main">
+    <section class="tos-card" id="rule-1">
+      <div class="tos-card-top">
+        <div class="tos-card-heading">
+          <span class="tos-icon-box"><i class="fas fa-key"></i></span>
+          <div><span class="tos-step-label">Section 01</span><h2 class="tos-card-title">License Usage &amp; Restrictions</h2></div>
+        </div>
+        <span class="tos-tag tos-tag--strict">Personal Use Only</span>
+      </div>
+      <ul class="tos-list">
+        <li><span class="tos-bullet"><i class="fas fa-check"></i></span><span>Sharing access is strictly prohibited. Your Lifetime license is meant for your personal use only.</span></li>
+        <li><span class="tos-bullet"><i class="fas fa-check"></i></span><span>Access cannot be transferred, resold, traded, gifted, or given out to anyone else under any circumstances.</span></li>
+        <li><span class="tos-bullet"><i class="fas fa-check"></i></span><span>Trying to share or let other people use your access will lead to an instant ban.</span></li>
+        <li><span class="tos-bullet"><i class="fas fa-check"></i></span><span>We can turn off access at any time if we notice misuse, abuse, or suspicious activity.</span></li>
+      </ul>
+    </section>
+
+    <section class="tos-card" id="rule-2">
+      <div class="tos-card-top">
+        <div class="tos-card-heading">
+          <span class="tos-icon-box"><i class="fas fa-wallet"></i></span>
+          <div><span class="tos-step-label">Section 02</span><h2 class="tos-card-title">Payment Terms</h2></div>
+        </div>
+        <span class="tos-tag">Exact Amount</span>
+      </div>
+      <ul class="tos-list">
+        <li><span class="tos-bullet"><i class="fas fa-check"></i></span><span>Overpayments and underpayments will not be refunded, credited, or adjusted.</span></li>
+        <li><span class="tos-bullet"><i class="fas fa-check"></i></span><span>It is your responsibility to double check the exact amount and payment details before sending anything.</span></li>
+        <li><span class="tos-bullet"><i class="fas fa-check"></i></span><span>We are not responsible for lost funds caused by sending to the wrong address, user errors, or blockchain delays.</span></li>
+      </ul>
+    </section>
+
+    <section class="tos-card" id="rule-3">
+      <div class="tos-card-top">
+        <div class="tos-card-heading">
+          <span class="tos-icon-box"><i class="fas fa-ban"></i></span>
+          <div><span class="tos-step-label">Section 03</span><h2 class="tos-card-title">Refund Policy</h2></div>
+        </div>
+        <span class="tos-tag tos-tag--strict">All Sales Final</span>
+      </div>
+      <ul class="tos-list">
+        <li><span class="tos-bullet"><i class="fas fa-check"></i></span><span>All sales are final. No refunds will be issued under any circumstances.</span></li>
+        <li><span class="tos-bullet"><i class="fas fa-check"></i></span><span>This applies to every situation, including changing your mind, executor issues, game updates, inactivity, or not being happy with script speed.</span></li>
+      </ul>
+    </section>
+
+    <section class="tos-card" id="rule-4">
+      <div class="tos-card-top">
+        <div class="tos-card-heading">
+          <span class="tos-icon-box"><i class="fas fa-user-slash"></i></span>
+          <div><span class="tos-step-label">Section 04</span><h2 class="tos-card-title">Access Removal</h2></div>
+        </div>
+        <span class="tos-tag">Account Access</span>
+      </div>
+      <ul class="tos-list">
+        <li><span class="tos-bullet"><i class="fas fa-check"></i></span><span>We keep the right to suspend or permanently remove any license at our discretion, with or without prior notice.</span></li>
+        <li><span class="tos-bullet"><i class="fas fa-check"></i></span><span>Access can be revoked if you break these rules, abuse our loader or Discord support, or cause trouble for the community.</span></li>
+      </ul>
+    </section>
+
+    <section class="tos-card" id="rule-5">
+      <div class="tos-card-top">
+        <div class="tos-card-heading">
+          <span class="tos-icon-box"><i class="fas fa-bolt"></i></span>
+          <div><span class="tos-step-label">Section 05</span><h2 class="tos-card-title">As Is Disclaimer</h2></div>
+        </div>
+        <span class="tos-tag">As Is</span>
+      </div>
+      <ul class="tos-list">
+        <li><span class="tos-bullet"><i class="fas fa-check"></i></span><span>Everything in Moondiety is provided "as is" without warranties of any kind.</span></li>
+        <li><span class="tos-bullet"><i class="fas fa-check"></i></span><span>Roblox updates and game patches happen out of our control, so we cannot guarantee 100% uptime or nonstop access for every feature.</span></li>
+      </ul>
+    </section>
+
+    <section class="tos-card" id="rule-6">
+      <div class="tos-card-top">
+        <div class="tos-card-heading">
+          <span class="tos-icon-box"><i class="fas fa-code"></i></span>
+          <div><span class="tos-step-label">Section 06</span><h2 class="tos-card-title">No Tampering</h2></div>
+        </div>
+        <span class="tos-tag tos-tag--strict">Zero Tolerance</span>
+      </div>
+      <ul class="tos-list">
+        <li><span class="tos-bullet"><i class="fas fa-check"></i></span><span>Decompiling, dumping, cracking, or modifying our scripts or loader is strictly forbidden.</span></li>
+        <li><span class="tos-bullet"><i class="fas fa-check"></i></span><span>Anyone caught trying to tamper with or bypass our scripts will lose access right away and be permanently blacklisted.</span></li>
+      </ul>
+    </section>
+
+    <section class="tos-card" id="rule-7">
+      <div class="tos-card-top">
+        <div class="tos-card-heading">
+          <span class="tos-icon-box"><i class="fas fa-sync-alt"></i></span>
+          <div><span class="tos-step-label">Section 07</span><h2 class="tos-card-title">Rule Updates</h2></div>
+        </div>
+        <span class="tos-tag">Updates</span>
+      </div>
+      <ul class="tos-list">
+        <li><span class="tos-bullet"><i class="fas fa-check"></i></span><span>We can edit or update these rules whenever needed without sending out prior notice.</span></li>
+        <li><span class="tos-bullet"><i class="fas fa-check"></i></span><span>Continuing to use Moondiety scripts or your Lifetime license after changes go live means you accept the updated rules.</span></li>
+      </ul>
+    </section>
+
+    <div class="tos-notice" id="notice">
+      <div class="tos-notice-head">
+        <span class="tos-notice-icon"><i class="fas fa-triangle-exclamation"></i></span>
+        <div class="tos-notice-title">Important Notice</div>
+      </div>
+      <p>By buying Moondiety Lifetime or running any of our scripts, you confirm that you have read and agreed to follow these Terms of Service. If you do not agree with any part of these rules, please do not buy access or use our scripts.</p>
+      <div class="tos-actions">
+        <a href="/shop" class="btn-lg btn-white"><span>Go to Shop</span><i class="fas fa-chevron-right pill-chev"></i></a>
+        <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="btn-lg btn-ghost"><i class="fab fa-discord"></i><span>Ask on Discord</span></a>
+      </div>
     </div>
   </div>
+</main>
 
-  <section class="tos-hero-wrap">
-    <canvas id="void-canvas" aria-hidden="true"></canvas>
-    <div class="tos-hero-grid" aria-hidden="true"></div>
-    <div class="tos-hero-orb" aria-hidden="true"></div>
-    <div class="hero-horizon" aria-hidden="true"></div>
+<div class="footer-watermark-stage">
+  <div class="footer-watermark-inner" aria-hidden="true">
+    <div class="footer-watermark-word">MOONDIETY</div>
+  </div>
+  <div class="footer-watermark-shine"></div>
+</div>
+<div class="footer-horizon"></div>
 
-    <header class="tos-hero">
-      <div class="announce-badge">
-        <span class="dot"></span>
-        Official Rules &amp; Policies
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand-col">
+      <div class="footer-brand">
+        <img src="/media/logo.png" alt="Moondiety Logo" width="24" height="24">
+        <span class="footer-brand-name">Moondiety</span>
       </div>
-      <h1 class="tos-title">Terms of <span class="line-accent">Service</span></h1>
-      <p class="tos-sub">By running Moondiety scripts or buying a Lifetime Premium key, you agree to follow every rule on this page.</p>
-      <div class="tos-meta-row">
-        <span class="tos-meta-pill"><i class="fas fa-calendar-check"></i> Updated November 2026</span>
-        <span class="tos-meta-pill"><i class="fas fa-shield-alt"></i> Free &amp; Lifetime Premium</span>
-        <span class="tos-meta-pill"><i class="fas fa-list-ol"></i> 7 Core Rules</span>
-      </div>
-    </header>
-  </section>
-
-  <main class="tos-shell">
-    <aside class="tos-sidebar" aria-label="Terms sections">
-      <div class="tos-nav-box">
-        <div class="tos-nav-label">Quick Jump</div>
-        <nav class="tos-toc" id="tos-toc">
-          <a href="#rule-1" class="tos-toc-link active"><span class="toc-idx">01</span> License Usage</a>
-          <a href="#rule-2" class="tos-toc-link"><span class="toc-idx">02</span> Payment Terms</a>
-          <a href="#rule-3" class="tos-toc-link"><span class="toc-idx">03</span> Refund Policy</a>
-          <a href="#rule-4" class="tos-toc-link"><span class="toc-idx">04</span> Termination</a>
-          <a href="#rule-5" class="tos-toc-link"><span class="toc-idx">05</span> Service Disclaimer</a>
-          <a href="#rule-6" class="tos-toc-link"><span class="toc-idx">06</span> Anti-Reverse Eng.</a>
-          <a href="#rule-7" class="tos-toc-link"><span class="toc-idx">07</span> Terms Updates</a>
-          <a href="#notice" class="tos-toc-link"><span class="toc-idx">!</span> Important Notice</a>
-        </nav>
-      </div>
-
-      <div class="tos-help-box">
-        <div class="tos-help-title">Got a question?</div>
-        <p class="tos-help-desc">Need help with an order, manual payment, or license issue? Open a ticket in Discord.</p>
-        <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="tos-help-btn">
-          <i class="fab fa-discord"></i> Open Support Server
-        </a>
-      </div>
-    </aside>
-
-    <div class="tos-main">
-      <section class="tos-card" id="rule-1" data-anim="fade-up">
-        <div class="tos-card-top">
-          <div class="tos-card-heading">
-            <span class="tos-icon-box"><i class="fas fa-key"></i></span>
-            <div>
-              <span class="tos-step-label">Section 01</span>
-              <h2 class="tos-card-title">License Usage &amp; Restrictions</h2>
-            </div>
-          </div>
-          <span class="tos-tag tos-tag--strict">Personal Use Only</span>
-        </div>
-        <ul class="tos-list">
-          <li>
-            <span class="tos-bullet"><i class="fas fa-check"></i></span>
-            <span>License sharing is strictly prohibited. Your key is meant for your personal use only.</span>
-          </li>
-          <li>
-            <span class="tos-bullet"><i class="fas fa-check"></i></span>
-            <span>Licenses cannot be transferred, resold, traded, gifted, or given out to anyone else under any circumstances.</span>
-          </li>
-          <li>
-            <span class="tos-bullet"><i class="fas fa-check"></i></span>
-            <span>Trying to share your key or let other people use your access will lead to an instant ban on that license.</span>
-          </li>
-          <li>
-            <span class="tos-bullet"><i class="fas fa-check"></i></span>
-            <span>We can deactivate a license at any time if we notice misuse, abuse, or suspicious activity.</span>
-          </li>
-        </ul>
-      </section>
-
-      <section class="tos-card" id="rule-2" data-anim="fade-up" data-delay="50">
-        <div class="tos-card-top">
-          <div class="tos-card-heading">
-            <span class="tos-icon-box"><i class="fas fa-wallet"></i></span>
-            <div>
-              <span class="tos-step-label">Section 02</span>
-              <h2 class="tos-card-title">Payment Terms</h2>
-            </div>
-          </div>
-          <span class="tos-tag">Exact Amount</span>
-        </div>
-        <ul class="tos-list">
-          <li>
-            <span class="tos-bullet"><i class="fas fa-check"></i></span>
-            <span>Overpayments and underpayments will not be refunded, credited, or adjusted.</span>
-          </li>
-          <li>
-            <span class="tos-bullet"><i class="fas fa-check"></i></span>
-            <span>It is your responsibility to double-check the exact amount and payment details before sending anything.</span>
-          </li>
-          <li>
-            <span class="tos-bullet"><i class="fas fa-check"></i></span>
-            <span>We are not responsible for any lost funds caused by sending to the wrong address, user errors, or blockchain delays.</span>
-          </li>
-        </ul>
-      </section>
-
-      <section class="tos-card" id="rule-3" data-anim="fade-up" data-delay="100">
-        <div class="tos-card-top">
-          <div class="tos-card-heading">
-            <span class="tos-icon-box"><i class="fas fa-ban"></i></span>
-            <div>
-              <span class="tos-step-label">Section 03</span>
-              <h2 class="tos-card-title">Refund Policy</h2>
-            </div>
-          </div>
-          <span class="tos-tag tos-tag--strict">All Sales Final</span>
-        </div>
-        <ul class="tos-list">
-          <li>
-            <span class="tos-bullet"><i class="fas fa-check"></i></span>
-            <span>All purchases are final. No refunds will be issued under any circumstances.</span>
-          </li>
-          <li>
-            <span class="tos-bullet"><i class="fas fa-check"></i></span>
-            <span>This applies to every situation, including changing your mind, executor compatibility issues, game updates, inactivity, or not being happy with script performance.</span>
-          </li>
-        </ul>
-      </section>
-
-      <section class="tos-card" id="rule-4" data-anim="fade-up" data-delay="150">
-        <div class="tos-card-top">
-          <div class="tos-card-heading">
-            <span class="tos-icon-box"><i class="fas fa-user-slash"></i></span>
-            <div>
-              <span class="tos-step-label">Section 04</span>
-              <h2 class="tos-card-title">Service Termination</h2>
-            </div>
-          </div>
-          <span class="tos-tag">Account Access</span>
-        </div>
-        <ul class="tos-list">
-          <li>
-            <span class="tos-bullet"><i class="fas fa-check"></i></span>
-            <span>We keep the right to suspend or permanently terminate any license at our discretion, with or without prior notice.</span>
-          </li>
-          <li>
-            <span class="tos-bullet"><i class="fas fa-check"></i></span>
-            <span>Access can be revoked if you break these rules, abuse our loader or Discord support, or cause trouble for the community.</span>
-          </li>
-        </ul>
-      </section>
-
-      <section class="tos-card" id="rule-5" data-anim="fade-up" data-delay="200">
-        <div class="tos-card-top">
-          <div class="tos-card-heading">
-            <span class="tos-icon-box"><i class="fas fa-bolt"></i></span>
-            <div>
-              <span class="tos-step-label">Section 05</span>
-              <h2 class="tos-card-title">Service Disclaimer</h2>
-            </div>
-          </div>
-          <span class="tos-tag">As-Is Service</span>
-        </div>
-        <ul class="tos-list">
-          <li>
-            <span class="tos-bullet"><i class="fas fa-check"></i></span>
-            <span>Everything in Moondiety is provided "as is" without warranties of any kind.</span>
-          </li>
-          <li>
-            <span class="tos-bullet"><i class="fas fa-check"></i></span>
-            <span>Roblox updates and game patches happen out of our control, so we cannot guarantee 100% uptime, continuous access, or constant technical support for every feature.</span>
-          </li>
-        </ul>
-      </section>
-
-      <section class="tos-card" id="rule-6" data-anim="fade-up" data-delay="250">
-        <div class="tos-card-top">
-          <div class="tos-card-heading">
-            <span class="tos-icon-box"><i class="fas fa-code"></i></span>
-            <div>
-              <span class="tos-step-label">Section 06</span>
-              <h2 class="tos-card-title">Reverse Engineering Prohibition</h2>
-            </div>
-          </div>
-          <span class="tos-tag tos-tag--strict">Zero Tolerance</span>
-        </div>
-        <ul class="tos-list">
-          <li>
-            <span class="tos-bullet"><i class="fas fa-check"></i></span>
-            <span>Reverse engineering, decompiling, dumping, cracking, or modifying our scripts, loader, or systems is strictly forbidden.</span>
-          </li>
-          <li>
-            <span class="tos-bullet"><i class="fas fa-check"></i></span>
-            <span>Anyone caught trying to tamper with or bypass our software will lose access immediately and be permanently blacklisted.</span>
-          </li>
-        </ul>
-      </section>
-
-      <section class="tos-card" id="rule-7" data-anim="fade-up" data-delay="300">
-        <div class="tos-card-top">
-          <div class="tos-card-heading">
-            <span class="tos-icon-box"><i class="fas fa-sync-alt"></i></span>
-            <div>
-              <span class="tos-step-label">Section 07</span>
-              <h2 class="tos-card-title">Terms Updates</h2>
-            </div>
-          </div>
-          <span class="tos-tag">Policy Updates</span>
-        </div>
-        <ul class="tos-list">
-          <li>
-            <span class="tos-bullet"><i class="fas fa-check"></i></span>
-            <span>We can edit or update these terms whenever needed without sending out prior notice.</span>
-          </li>
-          <li>
-            <span class="tos-bullet"><i class="fas fa-check"></i></span>
-            <span>Continuing to use Moondiety scripts or your Lifetime Premium key after changes go live means you accept the updated terms.</span>
-          </li>
-        </ul>
-      </section>
-
-      <div class="tos-notice" id="notice" data-anim="fade-up" data-delay="350">
-        <div class="tos-notice-head">
-          <span class="tos-notice-icon"><i class="fas fa-exclamation-triangle"></i></span>
-          <div class="tos-notice-title">Important Notice</div>
-        </div>
-        <p>By buying a Moondiety Lifetime Premium key or running any of our scripts, you confirm that you have read, understood, and agreed to follow these Terms of Service. If you do not agree with any part of these rules, please do not purchase a license or use our scripts.</p>
-        <div class="tos-actions">
-          <a href="/shop" class="btn-lg btn-primary">
-            <i class="fas fa-crown"></i> Go to Shop
-          </a>
-          <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="btn-lg btn-secondary">
-            <i class="fab fa-discord"></i> Ask on Discord
-          </a>
-        </div>
+      <p class="footer-tagline">One keyless script for 35+ Roblox games and Universal Hub.</p>
+      <div class="footer-status"><span class="footer-status-dot"></span><span>Loader online &middot; Keyless</span></div>
+      <div class="footer-socials">
+        <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="footer-social" aria-label="Discord"><i class="fab fa-discord"></i></a>
+        <a href="https://youtube.com/@moondiety_script?si=3a6-FptuSGqq0xjt" target="_blank" rel="noopener" class="footer-social" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+        <a href="https://scriptblox.com/u/Moondiety" target="_blank" rel="noopener" class="footer-social" aria-label="ScriptBlox"><i class="fas fa-scroll"></i></a>
       </div>
     </div>
-  </main>
-
-  <footer class="footer">
-    <div class="footer-inner">
-      <div class="footer-brand-col">
-        <div class="footer-brand">
-          <img src="/media/logo.png" alt="Moondiety Logo" width="32" height="32">
-          <span class="footer-brand-name">MOONDIETY</span>
-        </div>
-        <p class="footer-tagline">PLAY TO WIN!</p>
-        <div class="footer-socials">
-          <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="footer-social"
-            aria-label="Discord"><i class="fab fa-discord"></i></a>
-          <a href="https://youtube.com/@moondiety_script?si=3a6-FptuSGqq0xjt" target="_blank" rel="noopener"
-            class="footer-social" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
-          <a href="https://scriptblox.com/u/Moondiety" target="_blank" rel="noopener" class="footer-social"
-            aria-label="ScriptBlox"><i class="fas fa-scroll"></i></a>
-        </div>
-      </div>
-      <div class="footer-links-col">
-        <h4 class="footer-heading">Product</h4>
-        <a href="/#scripts" class="footer-link">Script Loader</a>
-        <a href="/#games" class="footer-link">Supported Games</a>
-        <a href="/#executors" class="footer-link">Executors</a>
-        <a href="/shop" class="footer-link">Premium Plans</a>
-      </div>
-      <div class="footer-links-col">
-        <h4 class="footer-heading">Resources</h4>
-        <a href="/shop" class="footer-link">Premium Shop</a>
-        <a href="/shop#faq" class="footer-link">FAQ</a>
-        <a href="/tos" class="footer-link">Terms of Service</a>
-        <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="footer-link">Support Server</a>
-      </div>
+    <div class="footer-links-col">
+      <h4 class="footer-heading">Product</h4>
+      <a href="/#scripts" class="footer-link">Loader Script</a>
+      <a href="/#studio" class="footer-link">V2.4 Menu</a>
+      <a href="/games" class="footer-link">Supported Games</a>
+      <a href="/#executors" class="footer-link">Executors</a>
     </div>
-    <div class="footer-bottom">
-      <div class="footer-copy">
-        <span>&copy; <span class="js-year">2026</span> Moondiety Scripts. All rights reserved.</span>
-      </div>
-      <div class="footer-legal">
-        <a href="/tos" class="footer-link" style="font-size:12px;">Terms of Service</a>
-        <span style="margin:0 8px;opacity:0.4;">&middot;</span>
-        <span>Not affiliated with or endorsed by Roblox Corporation.</span>
-      </div>
+    <div class="footer-links-col">
+      <h4 class="footer-heading">Account</h4>
+      <a href="/dashboard" class="footer-link">My Dashboard</a>
+      <a href="/leaderboard" class="footer-link">Global Rankings</a>
+      <a href="/verify" class="footer-link">Discord Verify</a>
     </div>
-  </footer>
-
-  <script src="/assets/js/main.js" defer></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const tocLinks = [...document.querySelectorAll('.tos-toc-link')];
-      const targets = tocLinks
-        .map(l => document.querySelector(l.getAttribute('href')))
-        .filter(Boolean);
-
-      tocLinks.forEach(link => {
-        link.addEventListener('click', e => {
-          const el = document.querySelector(link.getAttribute('href'));
-          if (!el) return;
-          e.preventDefault();
-          window.scrollTo({ top: el.offsetTop - 96, behavior: 'smooth' });
-        });
-      });
-
-      if (targets.length) {
-        const obs = new IntersectionObserver(entries => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) {
-              const id = '#' + entry.target.id;
-              tocLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === id));
-            }
-          });
-        }, { rootMargin: '-25% 0px -60% 0px' });
-        targets.forEach(t => obs.observe(t));
-      }
-    });
-  </script>
+    <div class="footer-links-col">
+      <h4 class="footer-heading">Resources</h4>
+      <a href="/shop" class="footer-link">Premium</a>
+      <a href="/shop#faq" class="footer-link">FAQ</a>
+      <a href="/tos" class="footer-link">Terms of Service</a>
+    </div>
+    <div class="footer-links-col">
+      <h4 class="footer-heading">Community</h4>
+      <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="footer-link">Discord Server</a>
+      <a href="https://youtube.com/@moondiety_script?si=3a6-FptuSGqq0xjt" target="_blank" rel="noopener" class="footer-link">YouTube</a>
+      <a href="https://scriptblox.com/u/Moondiety" target="_blank" rel="noopener" class="footer-link">ScriptBlox</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy"><span>&copy; <span class="js-year">2026</span> Moondiety Scripts. All rights reserved.</span></div>
+    <div class="footer-legal">
+      <a href="/tos" class="footer-link" style="font-size:12px;">Terms of Service</a>
+      <span style="margin:0 8px;opacity:0.4;">&middot;</span>
+      <span>Not affiliated with or endorsed by Roblox Corporation.</span>
+    </div>
+  </div>
+</footer>
+<script src="/assets/js/main.js?v=19" defer></script>
 </body>
-
 </html>

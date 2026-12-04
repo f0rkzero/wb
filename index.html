@@ -3,25 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <style>
-    html {
+    html, body {
       min-height: 100%;
-      background: #030014;
-      overscroll-behavior-y: none;
-    }
-    body.dark-theme {
-      min-height: 100vh;
-      background-color: #030014;
-      overflow-x: clip;
+      background-color: #000000 !important;
+      overscroll-behavior: none;
     }
   </style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Moondiety | 100% Keyless Roblox Scripts & Hub</title>
-  <meta name="description" content="Moondiety is 100% keyless! Execute the best free Roblox scripts with zero ads, zero checkpoints, and instant execution across 22+ games.">
-  <meta name="keywords" content="moondiety, keyless roblox script, keyless script hub, free roblox scripts, roblox executor, no key script, murder mystery 2 script, grow a garden script, dead rails script">
-  <meta name="theme-color" content="#030014">
-  <meta property="og:title" content="Moondiety | 100% Keyless Roblox Scripts">
-  <meta property="og:description" content="100% keyless Roblox script hub. Zero keys, zero ads, instant execution across 22+ games.">
-  <meta property="og:image" content="/media/banner.jpg">
+  <title>Moondiety | Free Keyless Roblox Scripts (35+ Games &amp; Universal)</title>
+  <meta name="description" content="One keyless loader for 35+ Roblox games plus a full Universal hub. Detects your game, loads your saved configs, and works across PC and mobile.">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:title" content="Moondiety | Free Keyless Roblox Scripts">
+  <meta property="og:description" content="One line to paste. Zero keys, 35+ games, 10 themes, and Universal fallback.">
+  <meta property="og:image" content="https://moondiety.com/media/banner.jpg">
   <meta property="og:type" content="website">
   <link rel="apple-touch-icon" sizes="180x180" href="/media/apple-touch-icon.png">
   <link rel="icon" type="image/svg+xml" href="/media/favicon.svg">
@@ -30,116 +24,34 @@
   <link rel="manifest" href="/media/site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Michroma&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="/assets/css/main.css">
-  <link rel="stylesheet" href="/assets/css/animations.css">
-
-  <style id="scroll-background-fix">
-    html {
-      min-height: 100%;
-      background-color: #030014 !important;
-      overscroll-behavior: none;
-    }
-    body,
-    body.dark-theme {
-      min-height: 100%;
-      background-color: #030014 !important;
-      background-attachment: fixed;
-      overscroll-behavior: none;
-      overflow-x: clip;
-    }
-    body.dark-theme > footer,
-    body.dark-theme .footer {
-      background-color: #030014;
-    }
-    .rank-home-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-      margin: 28px 0 26px;
-    }
-    .rank-home-card {
-      padding: 22px;
-      border-radius: var(--radius-lg);
-      background: rgba(255,255,255,0.03);
-      border: 1px solid rgba(255,255,255,0.08);
-      transition: border-color 0.25s ease, transform 0.25s ease;
-    }
-    .rank-home-card:hover {
-      border-color: rgba(232,0,58,0.38);
-      transform: translateY(-2px);
-    }
-    .rank-home-ic {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 14px;
-      color: var(--pink-light);
-      background: rgba(232,0,58,0.12);
-      border: 1px solid rgba(232,0,58,0.3);
-      font-size: 16px;
-    }
-    .rank-home-card h3 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.04rem;
-      font-weight: 700;
-      color: var(--text-white);
-      margin-bottom: 6px;
-    }
-    .rank-home-card p {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      line-height: 1.55;
-    }
-    .rank-home-acts {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .rank-home-sec {
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.12);
-      color: var(--text-light);
-    }
-    .rank-home-sec:hover {
-      background: rgba(255,255,255,0.1);
-      color: #fff;
-    }
-    @media (max-width: 780px) {
-      .rank-home-grid { grid-template-columns: 1fr; }
-    }
-  </style>
+  <link rel="stylesheet" href="/assets/css/main.css?v=19">
+  <link rel="stylesheet" href="/assets/css/animations.css?v=19">
 </head>
 <body class="dark-theme">
-<div class="scroll-progress" id="scroll-progress"></div>
 <div class="toast" id="toast" role="alert">
   <i class="toast-icon fas fa-check-circle toast-icon-success"></i>
-  <span class="toast-text">Script copied!</span>
+  <span class="toast-text">Loader copied</span>
 </div>
+
 <nav class="navbar" id="navbar">
   <div class="nav-inner">
     <a href="/#home" class="nav-logo" aria-label="Moondiety Home">
-      <img src="/media/logo.png" alt="Moondiety Logo" width="36" height="36">
-      <span class="nav-logo-name">MOONDIETY</span>
+      <img class="nav-mark-img" src="/media/logo.png" alt="Moondiety Logo" width="24" height="24">
+      <span class="nav-logo-name">Moondiety</span>
     </a>
-    <div class="nav-pill" role="navigation" aria-label="Main navigation">
-      <a href="/#home"      class="nav-link active">Home</a>
-      <a href="/#scripts"   class="nav-link">Scripts</a>
-      <a href="/#games"     class="nav-link">Games</a>
+    <div class="nav-links" role="navigation" aria-label="Main navigation">
+      <a href="/#home" class="nav-link active">Home</a>
+      <a href="/games" class="nav-link">Games</a>
       <a href="/leaderboard" class="nav-link">Rankings</a>
-      <a href="/shop"       class="nav-link">Shop</a>
       <a href="/#executors" class="nav-link">Executors</a>
+      <a href="/shop" class="nav-link">Shop</a>
     </div>
     <div class="nav-actions">
-      <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="nav-login">
-        <i class="fab fa-discord"></i> Discord
-      </a>
-      <a href="/shop" class="btn-get-key">
-        <i class="fas fa-crown"></i> Get Premium
+      <a href="/dashboard" class="nav-account-pill" id="nav-account-btn">
+        <span class="nav-acc-avatar" id="nav-acc-avatar"><i class="fas fa-user"></i></span>
+        <span class="nav-acc-label" id="nav-acc-label">Dashboard</span>
       </a>
       <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
         <span></span><span></span><span></span>
@@ -147,462 +59,942 @@
     </div>
   </div>
 </nav>
+
 <div class="mobile-overlay" id="mobile-overlay"></div>
 <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
   <div class="mobile-menu-header">
     <div class="mobile-menu-brand">
-      <img src="/media/logo.png" alt="Moondiety" width="28">
+      <img src="/media/logo.png" alt="Moondiety" width="24" height="24">
       <span>Moondiety</span>
     </div>
-    <button class="mobile-close" id="mobile-close" aria-label="Close menu">
-      <i class="fas fa-times"></i>
-    </button>
+    <button class="mobile-close" id="mobile-close" aria-label="Close menu"><i class="fas fa-times"></i></button>
   </div>
   <div class="mobile-menu-body">
-    <a href="/#home" class="mobile-link">
-      <span class="ml-icon"><i class="fas fa-home"></i></span>
-      <span>Home</span>
-    </a>
-    <a href="/#scripts" class="mobile-link">
-      <span class="ml-icon"><i class="fas fa-code"></i></span>
-      <span>Script Loader</span>
-    </a>
-    <a href="/#games" class="mobile-link">
-      <span class="ml-icon"><i class="fas fa-gamepad"></i></span>
-      <span>Games</span>
-    </a>
-    <a href="/leaderboard" class="mobile-link">
-      <span class="ml-icon"><i class="fas fa-trophy"></i></span>
-      <span>Global Rankings</span>
-    </a>
-    <a href="/dashboard" class="mobile-link">
-      <span class="ml-icon"><i class="fas fa-user"></i></span>
-      <span>My Dashboard</span>
-    </a>
-    <a href="/shop" class="mobile-link">
-      <span class="ml-icon"><i class="fas fa-crown"></i></span>
-      <span>Premium Shop</span>
-    </a>
-    <a href="/#executors" class="mobile-link">
-      <span class="ml-icon"><i class="fas fa-bolt"></i></span>
-      <span>Executors</span>
-    </a>
-    <div class="mobile-menu-separator"></div>
-    <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="mobile-link">
-      <span class="ml-icon"><i class="fab fa-discord"></i></span>
-      <span>Join Discord</span>
-    </a>
+    <a href="/#home" class="mobile-link active"><span>Home</span><i class="fas fa-chevron-right mobile-link-arrow"></i></a>
+    <a href="/games" class="mobile-link"><span>Games</span><i class="fas fa-chevron-right mobile-link-arrow"></i></a>
+    <a href="/leaderboard" class="mobile-link"><span>Rankings</span><i class="fas fa-chevron-right mobile-link-arrow"></i></a>
+    <a href="/#executors" class="mobile-link"><span>Executors</span><i class="fas fa-chevron-right mobile-link-arrow"></i></a>
+    <a href="/shop" class="mobile-link"><span>Shop</span><i class="fas fa-chevron-right mobile-link-arrow"></i></a>
   </div>
   <div class="mobile-menu-footer">
-    <a href="/shop" class="btn-lg btn-primary">
-      <i class="fas fa-crown"></i> Get Premium
-    </a>
+    <a href="/dashboard" class="btn-glass-pill btn-glass-pill-lg" style="width:100%;"><span>Dashboard</span><i class="fas fa-chevron-right pill-chev"></i></a>
   </div>
 </div>
+
 <section id="home" class="hero">
-  
-  <video class="hero-video-bg" autoplay muted loop playsinline aria-hidden="true">
+  <video class="hero-bh-video" autoplay muted loop playsinline aria-hidden="true">
     <source src="/media/blackhole.mp4" type="video/mp4">
   </video>
-  <div class="hero-horizon" aria-hidden="true"></div>
-  <div class="hero-content">
-    <div class="announce-badge">
-      <span class="dot"></span>
-      100% Keyless & Free &middot; Supporting 22+ Roblox Games
-    </div>
-    <h1 class="hero-title">
-      <span class="hero-line-plain">Skill Issue?</span>
-      <span class="line-accent">We got you</span>
-    </h1>
-    <p class="hero-sub">
-      Premium quality <em>keyless scripts</em> for top Roblox games &mdash; completely free, no ads, no checkpoints.
-    </p>
-  </div>
+  <div class="hero-beam"></div>
+  <div class="hero-horizon-fade"></div>
 
-  
-  <div class="hero-mockup-float" data-anim="fade-up" data-delay="200">
-    
-    <div class="hero-mockup-inner">
-      
-      <div class="mockup-chrome">
-        <div class="mockup-chrome-dots">
-          <span></span><span></span><span></span>
+  <div class="hero-inner">
+    <div class="hero-center">
+      <h1 class="hero-headline">
+        <span class="hero-headline-top">Skill issue?</span>
+        <span class="hero-headline-accent">We got you.</span>
+      </h1>
+
+      <p class="hero-sub">One line in your executor. Loads 35+ game scripts on its own or opens Universal Hub anywhere else.</p>
+
+      <div class="cmd-bar" id="scripts" role="button" tabindex="0" aria-label="Copy loader script">
+        <div class="cmd-code">
+          <span class="cmd-prompt">&gt;</span>
+          <code><span class="code-func">loadstring</span>(game:<span class="code-func">HttpGet</span>(<span class="code-string">"https://moondiety.com/loader"</span>))()</code>
         </div>
-        <div class="mockup-chrome-title">Moondiety Script Hub</div>
-        <div class="mockup-chrome-badge">User interface</div>
-      </div>
-      
-      <div class="mockup-screen">
-        <img src="/media/uilib.png" alt="Moondiety Script Hub UI" class="hero-mockup-img">
-      </div>
-    </div>
-  </div>
-  <div class="hero-stats">
-    <div class="stat-divider"></div>
-    <div class="hero-stats-row">
-      <div class="hero-stat">
-        <div class="hero-stat-value"><span data-counter data-target="125" data-suffix="M+">125M+</span></div>
-        <div class="hero-stat-label">Executions</div>
-      </div>
-      <div class="hero-stat-sep"></div>
-      <div class="hero-stat">
-        <div class="hero-stat-value"><span data-counter data-target="80" data-suffix="K+">80K+</span></div>
-        <div class="hero-stat-label">Daily Users</div>
-      </div>
-      <div class="hero-stat-sep"></div>
-      <div class="hero-stat">
-        <div class="hero-stat-value"><span data-counter data-target="150" data-suffix="K+">150K+</span></div>
-        <div class="hero-stat-label">Discord Members</div>
-      </div>
-      <div class="hero-stat-sep"></div>
-      <div class="hero-stat">
-        <div class="hero-stat-value"><span data-counter data-target="22" data-suffix="">22</span></div>
-        <div class="hero-stat-label">Supported Games</div>
-      </div>
-    </div>
-  </div>
-</section>
-<section id="scripts">
-  <div class="section">
-    <div data-anim="fade-up">
-      <div class="section-label"><i class="fas fa-terminal"></i> Script Loader</div>
-      <h2 class="section-title">One Script.<br>Every Game.</h2>
-      <p class="section-desc">Copy and paste this loader in your executor for any of our supported games. It auto-detects what you're playing.</p>
-    </div>
-    <div class="loader-wrap" data-anim="fade-up" data-delay="200">
-      <div class="code-block shimmer">
-        <div class="code-block-header">
-          <div class="code-dots">
-            <div class="code-dot code-dot-red"></div>
-            <div class="code-dot code-dot-yellow"></div>
-            <div class="code-dot code-dot-green"></div>
-          </div>
-          <span class="code-lang">Lua</span>
-        </div>
-        <div class="code-content">
-          
-          <span class="code-func">loadstring</span>(<span class="code-func">game</span>:<span class="code-func">HttpGet</span>(<span class="code-string">"https://moondiety.com/loader"</span>))()
-        </div>
-      </div>
-      <div class="loader-actions">
-        <button class="btn-copy" id="copy-script" aria-label="Copy script to clipboard">
-          <i class="fas fa-copy"></i>
-          <span>Copy Script</span>
+        <button type="button" class="btn-glass-pill" id="copy-script">
+          <span>Copy script</span>
+          <i class="fas fa-chevron-right pill-chev"></i>
         </button>
-        <a href="/shop" class="btn-key" id="btn-premium">
-          <i class="fas fa-crown" style="color:var(--rose);margin-right:8px;"></i> Upgrade to Premium
-        </a>
-        <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="btn-key" id="btn-discord">
-          <i class="fab fa-discord" style="color:#5865F2;margin-right:8px;"></i> Join Discord
-        </a>
       </div>
-      <div style="text-align:center;margin-top:1rem;">
-        <span class="btn-tutorial" style="cursor:default;pointer-events:none;background:rgba(34,197,94,0.08);border-color:rgba(34,197,94,0.25);color:#4ade80;">
-          <i class="fas fa-check-circle"></i> 100% Free & Keyless Base Features
-        </span>
-      </div>
-    </div>
-  </div>
-</section>
-<div class="separator"></div>
-<section id="games">
-  <div class="section">
-    <div data-anim="fade-up">
-      <div class="section-label"><i class="fas fa-gamepad"></i> Supported Games</div>
-      <h2 class="section-title">Play to Win.</h2>
-      <p class="section-desc">Experience your favorite Roblox games like never before.</p>
-    </div>
-  </div>
-  <div class="games-scroll-wrap" data-anim="fade-up" data-delay="200" data-marquee>
-    <div class="games-track" id="games-track">
-      <div class="game-card" role="article" aria-label="Grow a Garden">
-        <div class="game-card-inner">
-          <div class="game-face game-face-front">
-            <img class="game-thumb" src="/media/gag.png" alt="Grow a Garden" loading="lazy">
-            <div class="game-info"><div class="game-name">Grow a Garden</div></div>
-          </div>
-          <div class="game-face game-face-back">
-            <div class="game-back-title">Grow a Garden</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-seedling"></i> Auto Farm</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-bolt"></i> Auto New Events</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-sync-alt"></i> Updated to Latest Version</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-shield-alt"></i> Anti-Ban Protection</div>
-            <div class="game-more"><i class="fas fa-crown"></i> 36+ More Features</div>
-          </div>
-        </div>
-      </div>
-      <div class="game-card" role="article" aria-label="Steal a Brainrot">
-        <div class="game-card-inner">
-          <div class="game-face game-face-front">
-            <img class="game-thumb" src="/media/sab.jpg" alt="Steal a Brainrot" loading="lazy">
-            <div class="game-info"><div class="game-name">Steal a Brainrot</div></div>
-          </div>
-          <div class="game-face game-face-back">
-            <div class="game-back-title">Steal a Brainrot</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-running"></i> Instant Steal Brainrots</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-tachometer-alt"></i> Speed Bypass</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-crosshairs"></i> Teleports</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-user-shield"></i> Anti-Ban &amp; Kick</div>
-            <div class="game-more"><i class="fas fa-crown"></i> 32+ More Features</div>
-          </div>
-        </div>
-      </div>
-      <div class="game-card" role="article" aria-label="Dead Rails">
-        <div class="game-card-inner">
-          <div class="game-face game-face-front">
-            <img class="game-thumb" src="/media/dr.png" alt="Dead Rails" loading="lazy">
-            <div class="game-info"><div class="game-name">Dead Rails</div></div>
-          </div>
-          <div class="game-face game-face-back">
-            <div class="game-back-title">Dead Rails</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-skull"></i> Best Auto Bonds Farm</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-trophy"></i> Auto Win with Bond Farm</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-map-marker-alt"></i> All Location Teleports</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-toolbox"></i> All Item Bringer</div>
-            <div class="game-more"><i class="fas fa-crown"></i> 28+ More Features</div>
-          </div>
-        </div>
-      </div>
-      <div class="game-card" role="article" aria-label="99 Nights in the Forest">
-        <div class="game-card-inner">
-          <div class="game-face game-face-front">
-            <img class="game-thumb" src="/media/99.webp" alt="99 Nights in the Forest" loading="lazy">
-            <div class="game-info"><div class="game-name">99 Nights in Forest</div></div>
-          </div>
-          <div class="game-face game-face-back">
-            <div class="game-back-title">99 Nights in Forest</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-tree"></i> Bring All Items</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-campground"></i> Auto Farm</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-fist-raised"></i> Kill Aura</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-running"></i> Speed &amp; Fly Boost</div>
-            <div class="game-more"><i class="fas fa-crown"></i> 25+ More Features</div>
-          </div>
-        </div>
-      </div>
-      <div class="game-card" role="article" aria-label="Ink Game">
-        <div class="game-card-inner">
-          <div class="game-face game-face-front">
-            <img class="game-thumb" src="/media/Ink.jpg" alt="Ink Game" loading="lazy">
-            <div class="game-info"><div class="game-name">Ink Game</div></div>
-          </div>
-          <div class="game-face game-face-back">
-            <div class="game-back-title">Ink Game</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-shield-alt"></i> God Mode</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-crosshairs"></i> Kill All</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-robot"></i> Auto Win AFK Farm</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-eye"></i> Aimbot</div>
-            <div class="game-more"><i class="fas fa-crown"></i> 38+ More Features</div>
-          </div>
-        </div>
-      </div>
-      <div class="game-card" role="article" aria-label="Forsaken">
-        <div class="game-card-inner">
-          <div class="game-face game-face-front">
-            <img class="game-thumb" src="/media/forsaken.png" alt="Forsaken" loading="lazy">
-            <div class="game-info"><div class="game-name">Forsaken</div></div>
-          </div>
-          <div class="game-face game-face-back">
-            <div class="game-back-title">Forsaken</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-heart"></i> Infinite Stamina</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-cog"></i> Auto Generator</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-skull-crossbones"></i> Kill All</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-eye"></i> ESP Players &amp; Killer</div>
-            <div class="game-more"><i class="fas fa-crown"></i> 18+ More Features</div>
-          </div>
-        </div>
-      </div>
-      <div class="game-card" role="article" aria-label="Murder Mystery 2">
-        <div class="game-card-inner">
-          <div class="game-face game-face-front">
-            <img class="game-thumb" src="/media/mm2.webp" alt="Murder Mystery 2" loading="lazy">
-            <div class="game-info"><div class="game-name">Murder Mystery 2</div></div>
-          </div>
-          <div class="game-face game-face-back">
-            <div class="game-back-title">Murder Mystery 2</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-user-secret"></i> Murderer Revealer</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-running"></i> Speed Customiser</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-eye"></i> ESP for All Players</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-trophy"></i> Auto Win Features</div>
-            <div class="game-more"><i class="fas fa-crown"></i> 20+ More Features</div>
-          </div>
-        </div>
-      </div>
-      <div class="game-card" role="article" aria-label="Evade">
-        <div class="game-card-inner">
-          <div class="game-face game-face-front">
-            <img class="game-thumb" src="/media/Evade.webp" alt="Evade" loading="lazy">
-            <div class="game-info"><div class="game-name">Evade</div></div>
-          </div>
-          <div class="game-face game-face-back">
-            <div class="game-back-title">Evade</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-eye"></i> Player &amp; Bot ESP</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-shield-alt"></i> God Mode</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-running"></i> WalkSpeed &amp; JumpPower</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-first-aid"></i> Auto Revive &amp; Heal</div>
-            <div class="game-more"><i class="fas fa-crown"></i> 22+ More Features</div>
-          </div>
-        </div>
-      </div>
-      <div class="game-card" role="article" aria-label="Plant vs Brainrot">
-        <div class="game-card-inner">
-          <div class="game-face game-face-front">
-            <img class="game-thumb" src="/media/pvb.webp" alt="Plant vs Brainrot" loading="lazy">
-            <div class="game-info"><div class="game-name">Plant vs Brainrot</div></div>
-          </div>
-          <div class="game-face game-face-back">
-            <div class="game-back-title">Plant vs Brainrot</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-sun"></i> Fastest Auto Farm</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-robot"></i> Auto Collect</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-skull-crossbones"></i> Kill All Brainrots</div>
-            <div class="game-feature"><i class="game-feature-icon fas fa-seedling"></i> Auto Upgrade Plants</div>
-            <div class="game-more"><i class="fas fa-crown"></i> 15+ More Features</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-<div class="separator"></div>
-<section id="premium" class="premium-section">
-  <canvas id="globe-canvas" aria-hidden="true"></canvas>
-  <div class="section">
-    <div data-anim="fade-up">
-      <div class="section-label"><i class="fas fa-crown"></i> Premium System</div>
-      <h2 class="section-title">Unlock Full Features.</h2>
-      <p class="section-desc">Moondiety is 100% keyless for free users. Upgrade to permanent Lifetime Premium for exclusive features, bypasses & VIP support.</p>
-    </div>
-    <div class="pricing-grid" style="display:flex;justify-content:center;">
-      <div class="pricing-card featured" style="max-width:460px;width:100%;" data-anim="fade-up" data-delay="100" id="plan-lifetime">
-        <div class="pricing-badge">Permanent License</div>
-        <div class="pricing-plan">Lifetime Access</div>
-        <div class="pricing-price"><sup>$</sup>10</div>
-        <div class="pricing-price-sub">One-time payment • Permanent activation</div>
-        <div class="pricing-divider"></div>
-        <ul class="pricing-features">
-          <li class="pricing-feature"><i class="fas fa-check icon-yes"></i> All Exclusive Premium Features</li>
-          <li class="pricing-feature"><i class="fas fa-check icon-yes"></i> Permanent Access Across All Games</li>
-          <li class="pricing-feature"><i class="fas fa-check icon-yes"></i> Unlocks Locked Game Bypasses (Auto Win, etc.)</li>
-          <li class="pricing-feature"><i class="fas fa-check icon-yes"></i> Free Early Access to All Future Updates</li>
-          <li class="pricing-feature"><i class="fas fa-check icon-yes"></i> VIP Premium Role in Discord</li>
-          <li class="pricing-feature"><i class="fas fa-check icon-yes"></i> 24/7 Dedicated Ticket Support</li>
-        </ul>
-        <a href="https://moondiety.mysellauth.com/product/moondiety-scripts-premium" target="_blank" rel="noopener" class="btn-pricing btn-pricing-featured" id="buy-lifetime">
-          <i class="fas fa-bolt"></i> Instant Crypto Checkout
-        </a>
-        <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="btn-pricing btn-pricing-default" style="margin-top:0.75rem;" id="buy-discord">
-          <i class="fab fa-discord"></i> Manual Payment (Open Ticket)
-        </a>
-        <div class="manual-methods-box" style="margin-top:1.25rem; padding:0.85rem 1rem; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:var(--radius-md); text-align:center;">
-          <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); margin-bottom:0.4rem;">
-            Supported Manual Payment Methods
-          </div>
-          <div style="font-size:0.76rem; font-weight:600; color:var(--text-light); line-height:1.6;">
-            PayPal Balance &bull; Revolut &bull; Paysafe &bull; CashApp &bull; Apple Pay &bull; Bank Transfer &bull; Zelle &bull; Venmo &bull; Stripe &bull; FunPay
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-<div class="separator"></div>
-<section id="executors">
-  <div class="section">
-    <div data-anim="fade-up">
-      <div class="section-label"><i class="fas fa-terminal"></i> Supported Executors</div>
-      <h2 class="section-title">Works Everywhere.</h2>
-      <p class="section-desc">Compatible with most popular Roblox executors Delta, Krnl, Ronix, Swift, and many more.</p>
-    </div>
-  </div>
-  <div class="executors-scroll-wrap" data-anim="fade-up" data-delay="200" data-marquee>
-    <div class="executors-track" id="executors-track">
-      <a href="https://deltaexploits.gg/"   target="_blank" rel="noopener" class="executor-pill"><span class="executor-status-dot"></span> Delta</a>
-      <a href="https://codex.lol/"          target="_blank" rel="noopener" class="executor-pill"><span class="executor-status-dot"></span> Codex</a>
-      <a href="https://krnl.cat/"           target="_blank" rel="noopener" class="executor-pill"><span class="executor-status-dot"></span> Krnl</a>
-      <a href="https://ronixstudios.com/"   target="_blank" rel="noopener" class="executor-pill"><span class="executor-status-dot"></span> Ronix</a>
-      <a href="https://spdmteam.com/index"  target="_blank" rel="noopener" class="executor-pill"><span class="executor-status-dot"></span> Arceus X</a>
-      <a href="https://vegax.gg/"           target="_blank" rel="noopener" class="executor-pill"><span class="executor-status-dot"></span> Vega X</a>
-      <a href="https://getcryptic.net/"     target="_blank" rel="noopener" class="executor-pill"><span class="executor-status-dot"></span> Cryptic</a>
-      <a href="https://realbunni.com/"      target="_blank" rel="noopener" class="executor-pill"><span class="executor-status-dot"></span> Bunni</a>
-      <a href="https://getswift.vip/"       target="_blank" rel="noopener" class="executor-pill"><span class="executor-status-dot"></span> Swift</a>
-      <a href="https://getvelocity.live/"   target="_blank" rel="noopener" class="executor-pill"><span class="executor-status-dot"></span> Velocity</a>
-      <a href="https://volcano.best/"       target="_blank" rel="noopener" class="executor-pill"><span class="executor-status-dot"></span> Volcano</a>
-      <a href="https://zenith.win/"         target="_blank" rel="noopener" class="executor-pill"><span class="executor-status-dot"></span> Zenith</a>
-      <a href="https://getwave.gg/"         target="_blank" rel="noopener" class="executor-pill"><span class="executor-status-dot"></span> Wave</a>
-      <a href="https://buyawp.gg"           target="_blank" rel="noopener" class="executor-pill"><span class="executor-status-dot"></span> Awp</a>
-    </div>
-  </div>
-</section>
-<div class="separator"></div>
-<section id="rankings" class="section">
-  <div data-anim="fade-up">
-    <div class="section-label"><i class="fas fa-trophy"></i> Global Rankings</div>
-    <h2 class="section-title">Compete for Top 100.</h2>
-    <p class="section-desc">Verify once in Roblox or Discord to record your playtime, games played, and daily streaks. Check the Top 100 or track your personal stats anytime.</p>
-    <div class="rank-home-grid">
-      <div class="rank-home-card">
-        <div class="rank-home-ic"><i class="fas fa-crown"></i></div>
-        <h3>Top 100 Leaderboard</h3>
-        <p>Sorted by total playtime, unique games played, total script runs, and daily streaks.</p>
-      </div>
-      <div class="rank-home-card">
-        <div class="rank-home-ic"><i class="fas fa-circle-check"></i></div>
-        <h3>Verify to Enter</h3>
-        <p>One-time verification links your devices so your stats count toward global rankings.</p>
-      </div>
-      <div class="rank-home-card">
-        <div class="rank-home-ic"><i class="fas fa-chart-simple"></i></div>
-        <h3>Personal Dashboard</h3>
-        <p>View detailed personal stats, manage linked devices, and toggle leaderboard privacy.</p>
-      </div>
-    </div>
-    <div class="rank-home-acts">
-      <a href="/leaderboard" class="btn-lg btn-primary"><i class="fas fa-trophy"></i> View Global Rankings</a>
-      <a href="/dashboard" class="btn-lg rank-home-sec"><i class="fas fa-user"></i> My Dashboard</a>
-    </div>
-  </div>
-</section>
-<div class="separator"></div>
-<section id="discord" class="section">
-  <div class="discord-section-inner" data-anim="fade-up">
 
-    
-    <div class="discord-left">
-      <div class="discord-badge">
-        <i class="fab fa-discord"></i> Live Community
+      <div class="hero-sub-actions">
+        <a href="/games" class="btn-hero-pill"><span>35+ Supported Games</span><i class="fas fa-arrow-right"></i></a>
+        <span class="hero-action-sep" aria-hidden="true"></span>
+        <a href="/leaderboard" class="hero-text-link"><span>Top 100 Rankings</span></a>
+        <span class="hero-action-sep" aria-hidden="true"></span>
+        <a href="/shop" class="hero-text-link"><span>Premium</span></a>
       </div>
-      <h2 class="discord-heading">Join <span class="line-accent" style="-webkit-text-fill-color:unset;background:none;color:var(--rose);">150K+</span><br>members in our server</h2>
-      <p class="discord-sub" style="margin-bottom: 2rem;">Get instant support, early access to new scripts, and exclusive premium roles...</p>
-      <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="btn-lg btn-primary" id="discord-join-btn" style="align-self:flex-start;">
-        <i class="fab fa-discord"></i> Join Discord Community
+
+      <a href="#studio" class="hero-scroll-cue" aria-label="Scroll to in game UI preview">
+        <span>Preview in game UI</span>
+        <i class="fas fa-chevron-down"></i>
       </a>
     </div>
 
-    
-    <div class="discord-right" data-anim="fade-up" data-delay="200">
-      <div class="discord-widget-wrapper">
-        <iframe
-          src="https://discord.com/widget?id=1369029597684957295&theme=dark"
-          width="100%"
-          height="500"
-          allowtransparency="true"
-          frameborder="0"
-          sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"
-          title="Moondiety Discord Server">
-        </iframe>
+    <div id="studio">
+      <div class="hero-studio-head">
+        <span class="hero-studio-caption"><span class="section-label-dot"></span> In game UI preview only</span>
+        <div class="studio-view-tabs" role="tablist" aria-label="Menu views">
+          <button type="button" class="studio-view-tab active" data-studio-view="hub" aria-selected="true">Main UI</button>
+          <button type="button" class="studio-view-tab" data-studio-view="hud" aria-selected="false">External UI</button>
+          <button type="button" class="studio-view-tab" data-studio-view="switcher" aria-selected="false">Profile card</button>
+        </div>
+      </div>
+
+      <div class="v2-studio" id="v2-studio">
+        <div class="v2-top-hud">
+          <div class="v2-island-wrap">
+            <button type="button" class="v2-island-pill" id="v2-island-trigger" aria-expanded="false">
+              <span class="v2-island-dot"></span>
+              <span class="v2-mask-icon" style="width:16px;height:16px;" aria-hidden="true"></span>
+              <span>Moondiety</span>
+              <i class="fas fa-wifi v2-island-wifi"></i>
+            </button>
+
+            <div class="v2-island-card v2-island-popover" id="v2-island-popover" hidden>
+              <div class="v2-ic-head">
+                <div class="v2-ic-user">
+                  <div class="v2-ic-avatar"><img src="/media/zer0to8.png" alt="zer0to8"><span class="v2-ic-status-dot"></span></div>
+                  <div>
+                    <div class="v2-ic-name">zer0to8</div>
+                    <div class="v2-ic-sub">@Zer0to8 &middot; Potassium</div>
+                    <div class="v2-ic-game js-v2-game-label">Throw a Seed</div>
+                  </div>
+                </div>
+                <span class="v2-ic-uptime js-v2-uptime">2m 31s</span>
+              </div>
+              <div class="v2-ic-metrics">
+                <div class="v2-ic-tile"><i class="fas fa-gauge-high"></i><span>FPS <b class="js-live-fps">117</b></span></div>
+                <div class="v2-ic-tile"><i class="fas fa-wifi"></i><span>Ping <b class="js-live-ping">24</b> ms</span></div>
+                <div class="v2-ic-tile"><i class="fas fa-users"></i><span>Players <b>3</b></span></div>
+                <div class="v2-ic-tile"><i class="fas fa-globe"></i><span>Online users <b>1348</b></span></div>
+              </div>
+              <button type="button" class="v2-ic-btn" data-open-switcher>More about Moondiety</button>
+              <button type="button" class="v2-ic-btn" data-open-hub>&gt; Restore Window</button>
+            </div>
+          </div>
+
+          <div class="v2-watermark-pill">
+            <span class="v2-wm-user"><span class="v2-wm-av"><img src="/media/zer0to8.png" alt="zer0to8"></span><span>zer0to8</span></span>
+            <span class="v2-wm-sep"></span>
+            <span class="v2-wm-stat"><i class="fas fa-wifi"></i><b class="js-live-ping">24</b> ms</span>
+            <span class="v2-wm-sep"></span>
+            <span class="v2-wm-stat"><i class="fas fa-gauge-high"></i><b class="js-live-fps">117</b> fps</span>
+            <span class="v2-wm-sep"></span>
+            <span class="v2-wm-stat"><i class="fas fa-user-group"></i><b>3</b> players</span>
+          </div>
+        </div>
+
+        <div class="studio-panel" data-studio-panel="hub">
+          <div class="v2-min-banner" id="v2-min-banner" hidden>
+            <div class="v2-min-left">
+              <span class="v2-mask-icon" style="width:20px;height:20px;" aria-hidden="true"></span>
+              <span>Moondiety V2.4 is minimized &middot; Press <b class="js-v2-key-label">H</b> or click Restore</span>
+            </div>
+            <button type="button" class="v2-pill-btn" data-open-hub>&gt; Restore Window</button>
+          </div>
+
+          <div class="v2-hub-window" id="v2-hub-window">
+            <div class="v2-win-watermark" aria-hidden="true"></div>
+
+            <div class="v2-hub-top">
+              <div class="v2-logo-lockup">
+                <span class="v2-mask-icon v2-logo-glyph" aria-hidden="true"></span>
+                <div class="v2-logo-stack">
+                  <div class="v2-hub-title">oondiety</div>
+                  <div class="v2-hub-subtitle" id="v2-win-game">THROW A SEED</div>
+                </div>
+              </div>
+              <div class="v2-hub-top-right">
+                <div class="v2-search-box">
+                  <i class="fas fa-search"></i>
+                  <input type="search" id="v2-search" class="v2-search-input" placeholder="Search features..." aria-label="Filter menu items">
+                </div>
+                <button type="button" class="v2-dev-badge" data-open-switcher title="Switch active preview game">&lt;/&gt; DEVELOPER</button>
+                <button type="button" class="v2-chrome-btn" id="v2-min-btn" aria-label="Minimize preview window"><i class="fas fa-minus"></i></button>
+                <button type="button" class="v2-chrome-btn" id="v2-close-btn" aria-label="Hide preview window"><i class="fas fa-times"></i></button>
+              </div>
+            </div>
+
+            <div class="v2-hub-body">
+              <span class="v2-divider-diamond" aria-hidden="true"></span>
+
+              <div class="v2-sidebar" role="tablist" aria-label="Menu tabs">
+                <button type="button" class="v2-creator-btn" data-v2-tab="creator"><i class="far fa-star"></i><span>Creator</span></button>
+                <button type="button" class="v2-nav-btn active" data-v2-tab="home"><i class="fas fa-home"></i><span>Home</span></button>
+                <button type="button" class="v2-nav-btn" data-v2-tab="game"><i class="fas fa-gamepad"></i><span id="v2-game-tab-label">Game</span></button>
+                <button type="button" class="v2-nav-btn" data-v2-tab="combat"><i class="fas fa-crosshairs"></i><span>Combat</span></button>
+                <button type="button" class="v2-nav-btn" data-v2-tab="visuals"><i class="fas fa-eye"></i><span>Visuals</span></button>
+                <button type="button" class="v2-nav-btn" data-v2-tab="keybinds"><i class="fas fa-key"></i><span>Keybinds &amp; HUD</span></button>
+                <button type="button" class="v2-nav-btn" data-v2-tab="settings"><i class="fas fa-gear"></i><span>Settings</span></button>
+              </div>
+
+              <div class="v2-main-pane">
+                <div class="v2-col" data-v2-col-group>
+                  <div class="v2-group-label" data-v2-item="info universal account" data-v2-tab-panel="home">Info</div>
+                  <div class="v2-group-label" data-v2-item="game auto farm live" data-v2-tab-panel="game" id="v2-game-col1-title">Auto Farm</div>
+                  <div class="v2-group-label" data-v2-item="saved settings" data-v2-tab-panel="settings">Saved Settings</div>
+                  <div class="v2-group-label" data-v2-item="combat targeting" data-v2-tab-panel="combat">Combat</div>
+                  <div class="v2-group-label" data-v2-item="esp chams visuals" data-v2-tab-panel="visuals">Player Visuals</div>
+                  <div class="v2-group-label" data-v2-item="hud island" data-v2-tab-panel="keybinds">HUD Overlays</div>
+                  <div class="v2-group-label" data-v2-item="discord creator" data-v2-tab-panel="creator">Community</div>
+
+                  <div class="v2-info-card" style="--info-bar:#a855f7;" data-v2-tab-panel="home" data-v2-item="moondiety universal info game">
+                    <h4 id="v2-home-card-title">Throw a Seed</h4>
+                    <p id="v2-home-card-desc">Auto detected in Roblox and works on Xeno and Solara too.</p>
+                  </div>
+
+                  <div class="v2-info-card" style="--info-bar:#3b82f6;" data-v2-tab-panel="home" data-v2-item="account zer0to8 executor potassium">
+                    <h4>Your Account</h4>
+                    <p>User: zer0to8 (@Zer0to8) &middot; Executor: Potassium (Full Power)</p>
+                  </div>
+
+                  <div class="v2-info-card" style="--info-bar:#06b6d4;" data-v2-tab-panel="home" data-v2-item="live game stats fps ping memory">
+                    <h4>Live Game Stats</h4>
+                    <p>FPS: <b class="js-live-fps">117</b> &middot; Ping: <b class="js-live-ping">24</b> ms &middot; Memory: 1616 MB</p>
+                  </div>
+
+                  <div id="v2-game-left-slot" data-v2-tab-panel="game" data-v2-item="auto throw perfect train farm bonds kill aura esp"></div>
+
+                  <div class="v2-item-card" data-v2-tab-panel="settings" data-v2-item="auto load config none saved">
+                    <div class="v2-item-info">
+                      <div class="v2-item-name">Auto Load Config</div>
+                      <div class="v2-item-desc">Loads your saved settings right when you join</div>
+                    </div>
+                    <button type="button" class="v2-toggle on" data-v2-toast="Auto Load Config" aria-label="Toggle auto load config"></button>
+                  </div>
+
+                  <div class="v2-item-card" data-v2-tab-panel="settings" data-v2-item="export config code clipboard">
+                    <div class="v2-item-info">
+                      <div class="v2-item-name">Export Config</div>
+                      <div class="v2-item-desc">Copies your config code to clipboard</div>
+                    </div>
+                    <button type="button" class="v2-pill-btn" id="v2-export-btn">Copy</button>
+                  </div>
+
+                  <div class="v2-item-card" data-v2-tab-panel="settings" data-v2-item="import config code paste">
+                    <div class="v2-item-info">
+                      <div class="v2-item-name">Import Config Code</div>
+                      <div class="v2-item-desc">Load any shared config code from a friend</div>
+                    </div>
+                    <button type="button" class="v2-pill-btn" id="v2-paste-btn">Paste...</button>
+                  </div>
+
+                  <div class="v2-item-card" data-v2-tab-panel="combat" data-v2-item="cam lock aimbot silent aim">
+                    <div class="v2-item-info">
+                      <div class="v2-item-name">Cam Lock</div>
+                      <div class="v2-item-desc">Smoothly locks onto the closest target</div>
+                    </div>
+                    <button type="button" class="v2-toggle on" data-v2-toast="Cam Lock" aria-label="Toggle Cam Lock"></button>
+                  </div>
+
+                  <div class="v2-item-card" data-v2-tab-panel="combat" data-v2-item="touch fling hitbox melee">
+                    <div class="v2-item-info">
+                      <div class="v2-item-name">Touch Fling</div>
+                      <div class="v2-item-desc">Sends players flying on contact</div>
+                    </div>
+                    <button type="button" class="v2-toggle" data-v2-toast="Touch Fling" aria-label="Toggle Touch Fling"></button>
+                  </div>
+
+                  <div class="v2-item-card" data-v2-tab-panel="visuals" data-v2-item="3d corner box player esp chams">
+                    <div class="v2-item-info">
+                      <div class="v2-item-name">3D Corner Box &amp; Chams</div>
+                      <div class="v2-item-desc">Draws sharp 3D corner boxes and white fills</div>
+                    </div>
+                    <button type="button" class="v2-toggle on" data-v2-toast="3D ESP" aria-label="Toggle 3D ESP"></button>
+                  </div>
+
+                  <div class="v2-item-card" data-v2-tab-panel="visuals" data-v2-item="winged dart offscreen arrows">
+                    <div class="v2-item-info">
+                      <div class="v2-item-name">Winged Dart Arrows</div>
+                      <div class="v2-item-desc">Points cleanly toward players behind you</div>
+                    </div>
+                    <button type="button" class="v2-toggle on" data-v2-toast="Winged Arrows" aria-label="Toggle Arrows"></button>
+                  </div>
+
+                  <div class="v2-item-card" data-v2-tab-panel="keybinds" data-v2-item="dynamic island top pill">
+                    <div class="v2-item-info">
+                      <div class="v2-item-name">Dynamic Island</div>
+                      <div class="v2-item-desc">Shows quick session card and live ping</div>
+                    </div>
+                    <button type="button" class="v2-toggle on" data-v2-toast="Dynamic Island" aria-label="Toggle Dynamic Island"></button>
+                  </div>
+
+                  <div class="v2-item-card" data-v2-tab-panel="creator" data-v2-item="official discord community moondiety">
+                    <div class="v2-item-info">
+                      <div class="v2-item-name">Official Discord</div>
+                      <div class="v2-item-desc">discord.gg/moondiety &middot; 150K+ members</div>
+                    </div>
+                    <button type="button" class="v2-pill-btn" data-copy-url="https://discord.gg/moondiety">Copy</button>
+                  </div>
+                </div>
+
+                <div class="v2-col" data-v2-col-group>
+                  <div class="v2-group-label" data-v2-item="quick toggles" data-v2-tab-panel="home">Quick Toggles</div>
+                  <div class="v2-group-label" data-v2-item="game shop movement player" data-v2-tab-panel="game" id="v2-game-col2-title">Extras &amp; Player</div>
+                  <div class="v2-group-label" data-v2-item="general language" data-v2-tab-panel="settings">General and Language</div>
+                  <div class="v2-group-label" data-v2-item="safety checks" data-v2-tab-panel="combat">Checks</div>
+                  <div class="v2-group-label" data-v2-item="world lighting" data-v2-tab-panel="visuals">World</div>
+                  <div class="v2-group-label" data-v2-item="active keybinds" data-v2-tab-panel="keybinds">Keybinds</div>
+                  <div class="v2-group-label" data-v2-item="links website" data-v2-tab-panel="creator">Links</div>
+
+                  <div class="v2-item-card" data-v2-tab-panel="home" data-v2-item="anti afk kick idle">
+                    <div class="v2-item-info">
+                      <div class="v2-item-name">Anti AFK</div>
+                      <div class="v2-item-desc">Stops the 20 min idle kick</div>
+                    </div>
+                    <button type="button" class="v2-toggle on" data-v2-toast="Anti AFK" aria-label="Toggle Anti AFK"></button>
+                  </div>
+
+                  <div class="v2-item-card" data-v2-tab-panel="home" data-v2-item="auto rejoin disconnect">
+                    <div class="v2-item-info">
+                      <div class="v2-item-name">Auto Rejoin</div>
+                      <div class="v2-item-desc">Joins back if you get disconnected</div>
+                    </div>
+                    <button type="button" class="v2-toggle" data-v2-toast="Auto Rejoin" aria-label="Toggle Auto Rejoin"></button>
+                  </div>
+
+                  <div class="v2-item-card" data-v2-tab-panel="home" data-v2-item="hide 3d game afk battery">
+                    <div class="v2-item-info">
+                      <div class="v2-item-name">Hide 3D Game (AFK Mode)</div>
+                      <div class="v2-item-desc">Turns off graphics to save power</div>
+                    </div>
+                    <button type="button" class="v2-toggle" data-v2-toast="AFK Mode" aria-label="Toggle AFK mode"></button>
+                  </div>
+
+                  <div class="v2-item-card" data-v2-tab-panel="home" data-v2-item="fps boost textures">
+                    <div class="v2-item-info">
+                      <div class="v2-item-name">FPS Boost</div>
+                      <div class="v2-item-desc">Lowers map textures for smoother frames</div>
+                    </div>
+                    <button type="button" class="v2-pin-btn" aria-label="Pin FPS Boost"><i class="fas fa-thumbtack"></i></button>
+                  </div>
+
+                  <div id="v2-game-right-slot" data-v2-tab-panel="game" data-v2-item="snipe sell teleport esp godmode buy"></div>
+
+                  <div class="v2-item-card v2-slider-card" data-v2-tab-panel="settings" data-v2-item="ui window scale size">
+                    <div class="v2-slider-head">
+                      <span class="v2-item-name">UI Window Scale</span>
+                      <div class="v2-slider-controls">
+                        <span class="v2-slider-val" id="v2-scale-val">100%</span>
+                        <button type="button" class="v2-step-btn" data-step-target="v2-scale-range" data-step-delta="-5" aria-label="Decrease scale">-</button>
+                        <button type="button" class="v2-step-btn" data-step-target="v2-scale-range" data-step-delta="5" aria-label="Increase scale">+</button>
+                      </div>
+                    </div>
+                    <input type="range" id="v2-scale-range" class="v2-range" min="85" max="105" value="100" aria-label="UI Window Scale">
+                  </div>
+
+                  <div class="v2-item-card v2-slider-card" data-v2-tab-panel="settings" data-v2-item="fps cap unlock frame rate">
+                    <div class="v2-slider-head">
+                      <span class="v2-item-name">FPS Cap</span>
+                      <div class="v2-slider-controls">
+                        <span class="v2-slider-val" id="v2-fps-val">145fps</span>
+                        <button type="button" class="v2-step-btn" data-step-target="v2-fps-range" data-step-delta="-15" aria-label="Decrease FPS cap">-</button>
+                        <button type="button" class="v2-step-btn" data-step-target="v2-fps-range" data-step-delta="15" aria-label="Increase FPS cap">+</button>
+                      </div>
+                    </div>
+                    <input type="range" id="v2-fps-range" class="v2-range" min="60" max="240" value="145" aria-label="FPS Cap">
+                  </div>
+
+                  <div class="v2-item-card" data-v2-tab-panel="settings" data-v2-item="toggle ui key hotkey">
+                    <div class="v2-item-info">
+                      <div class="v2-item-name">Toggle UI Key</div>
+                      <div class="v2-item-desc">Click and press any letter key</div>
+                    </div>
+                    <button type="button" class="v2-pill-btn js-v2-key-label" id="v2-keybind-btn">H</button>
+                  </div>
+
+                  <div class="v2-item-card" data-v2-tab-panel="settings" data-v2-item="ui click sounds audio">
+                    <div class="v2-item-info">
+                      <div class="v2-item-name">UI Click Sounds</div>
+                      <div class="v2-item-desc">Plays a soft click when you press buttons</div>
+                    </div>
+                    <button type="button" class="v2-toggle on" id="v2-sound-toggle" data-v2-toast="Click Sounds" aria-label="Toggle click sounds"></button>
+                  </div>
+
+                  <div class="v2-item-card" data-v2-tab-panel="settings" data-v2-item="theme custom accent color">
+                    <div class="v2-item-info">
+                      <div class="v2-item-name">Theme Preset</div>
+                      <div class="v2-item-desc">Tap to cycle all 10 built in colors</div>
+                    </div>
+                    <button type="button" class="v2-pill-btn" id="v2-theme-cycle-btn"><span id="v2-theme-cycle-label">Crimson</span> &#9662;</button>
+                  </div>
+
+                  <div class="v2-item-card" data-v2-tab-panel="combat" data-v2-item="team check visible wall">
+                    <div class="v2-item-info">
+                      <div class="v2-item-name">Wall &amp; Team Check</div>
+                      <div class="v2-item-desc">Skips teammates and walls automatically</div>
+                    </div>
+                    <button type="button" class="v2-toggle on" data-v2-toast="Team Check" aria-label="Toggle Team Check"></button>
+                  </div>
+
+                  <div class="v2-item-card" data-v2-tab-panel="visuals" data-v2-item="fullbright fog shadows">
+                    <div class="v2-item-info">
+                      <div class="v2-item-name">Fullbright &amp; No Fog</div>
+                      <div class="v2-item-desc">Lights up dark maps clearly</div>
+                    </div>
+                    <button type="button" class="v2-toggle" data-v2-toast="Fullbright" aria-label="Toggle Fullbright"></button>
+                  </div>
+
+                  <div class="v2-item-card" data-v2-tab-panel="keybinds" data-v2-item="active keybinds overlay list">
+                    <div class="v2-item-info">
+                      <div class="v2-item-name">Active Keybinds HUD</div>
+                      <div class="v2-item-desc">Keeps pinned toggles visible on screen</div>
+                    </div>
+                    <button type="button" class="v2-toggle on" data-v2-toast="Keybinds HUD" aria-label="Toggle Keybinds HUD"></button>
+                  </div>
+
+                  <div class="v2-item-card" data-v2-tab-panel="creator" data-v2-item="official website scriptblox">
+                    <div class="v2-item-info">
+                      <div class="v2-item-name">Official Website</div>
+                      <div class="v2-item-desc">moondiety.com &middot; ScriptBlox &middot; YouTube</div>
+                    </div>
+                    <button type="button" class="v2-pill-btn" data-copy-url="https://moondiety.com">Copy</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="v2-scrollbar-rail" aria-hidden="true">
+                <span>&#9650;</span>
+                <span class="v2-scrollbar-thumb"></span>
+                <span>&#9660;</span>
+              </div>
+            </div>
+
+            <div class="v2-mini-toast" id="v2-mini-toast" hidden>
+              <span class="v2-mini-toast-title" id="v2-mini-toast-title">Moondiety</span>
+              <span class="v2-mini-toast-sub" id="v2-mini-toast-sub">Ready</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="studio-panel" data-studio-panel="hud" hidden>
+          <div class="v2-hud-stage">
+            <div class="v2-island-card">
+              <div class="v2-ic-head">
+                <div class="v2-ic-user">
+                  <div class="v2-ic-avatar"><img src="/media/zer0to8.png" alt="zer0to8"><span class="v2-ic-status-dot"></span></div>
+                  <div>
+                    <div class="v2-ic-name">zer0to8</div>
+                    <div class="v2-ic-sub">@Zer0to8 &middot; Potassium</div>
+                    <div class="v2-ic-game js-v2-game-label">Throw a Seed</div>
+                  </div>
+                </div>
+                <span class="v2-ic-uptime js-v2-uptime">2m 31s</span>
+              </div>
+              <div class="v2-ic-metrics">
+                <div class="v2-ic-tile"><i class="fas fa-gauge-high"></i><span>FPS <b class="js-live-fps">117</b></span></div>
+                <div class="v2-ic-tile"><i class="fas fa-wifi"></i><span>Ping <b class="js-live-ping">24</b> ms</span></div>
+                <div class="v2-ic-tile"><i class="fas fa-users"></i><span>Players <b>3</b></span></div>
+                <div class="v2-ic-tile"><i class="fas fa-globe"></i><span>Online users <b>1348</b></span></div>
+              </div>
+              <button type="button" class="v2-ic-btn" data-open-switcher>More about Moondiety</button>
+              <button type="button" class="v2-ic-btn" data-open-hub>&gt; Restore Window</button>
+            </div>
+
+            <div class="v2-keybinds-box">
+              <div class="v2-kb-head">
+                <span class="v2-kb-title"><span class="v2-mask-icon" style="width:16px;height:16px;" aria-hidden="true"></span> Active Keybinds</span>
+                <span class="v2-kb-count" id="v2-kb-count">3</span>
+              </div>
+              <div class="v2-kb-list">
+                <div class="v2-kb-row v2-kb-fixed"><span>Open / Close</span><span class="v2-kb-right"><span class="v2-kb-key js-v2-key-label">H</span><span class="v2-kb-key">RUN</span></span></div>
+                <div class="v2-kb-row"><span>Cam Lock</span><span class="v2-kb-right"><span class="v2-toggle"></span><span class="v2-kb-key">P</span></span></div>
+                <div class="v2-kb-row"><span>Touch Fling</span><span class="v2-kb-right"><span class="v2-toggle"></span><span class="v2-kb-key">L</span></span></div>
+                <div class="v2-kb-row"><span>WalkSpeed</span><span class="v2-kb-right"><span class="v2-toggle on"></span><span class="v2-kb-key">J</span></span></div>
+                <div class="v2-kb-row"><span>Infinite Jump</span><span class="v2-kb-right"><span class="v2-toggle on"></span><span class="v2-kb-key">U</span></span></div>
+                <div class="v2-kb-row"><span>Fly</span><span class="v2-kb-right"><span class="v2-toggle"></span><span class="v2-kb-key">O</span></span></div>
+                <div class="v2-kb-row"><span>Noclip</span><span class="v2-kb-right"><span class="v2-toggle on"></span><span class="v2-kb-key">X</span></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="studio-panel" data-studio-panel="switcher" hidden>
+          <div class="v2-info-modal">
+            <div class="v2-ic-head">
+              <div class="v2-ic-user">
+                <div class="v2-ic-avatar"><img src="/media/zer0to8.png" alt="zer0to8"><span class="v2-ic-status-dot"></span></div>
+                <div>
+                  <div class="v2-ic-name">zer0to8 <span class="v2-dev-badge" style="height:22px;padding:0 8px;margin-left:6px;">DEVELOPER</span></div>
+                  <div class="v2-ic-sub">@Zer0to8</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <span class="v2-dev-badge">&lt;/&gt; v2.4</span>
+                <button type="button" class="v2-chrome-btn" data-open-hub aria-label="Close modal">X</button>
+              </div>
+            </div>
+
+            <div class="v2-resource-row">
+              <div>
+                <div class="v2-item-name">Official Discord</div>
+                <div class="v2-item-desc">discord.gg/moondiety &middot; 6.4k Online &middot; 156.9k Members</div>
+              </div>
+              <button type="button" class="v2-pill-btn" data-copy-url="https://discord.gg/moondiety">Copy</button>
+            </div>
+
+            <div class="v2-resource-row" style="margin-bottom:14px;">
+              <div>
+                <div class="v2-item-name">Official Website</div>
+                <div class="v2-item-desc">moondiety.com &middot; Click a game below to load it in the menu</div>
+              </div>
+              <button type="button" class="v2-pill-btn" data-copy-url="https://moondiety.com">Copy</button>
+            </div>
+
+            <div class="v2-search-box" style="width:100%;margin-bottom:10px;">
+              <i class="fas fa-search"></i>
+              <input type="search" id="v2-modal-search" class="v2-search-input" placeholder="Filter preview games..." aria-label="Filter modal games">
+            </div>
+
+            <div class="v2-info-games">
+              <button type="button" class="v2-info-game active" data-modal-game="throw a seed" data-switch-game="throw-a-seed">
+                <div class="v2-info-game-left">
+                  <img class="v2-info-thumb" src="/media/games/throw-a-seed.webp" alt="Throw a Seed">
+                  <div><div class="v2-item-name">Throw a Seed</div><div class="v2-item-desc">Auto Throw, Moonbeams &amp; Big Tom</div></div>
+                </div>
+                <span class="v2-live-pill" data-game-pill><i class="fas fa-circle"></i> Active Now</span>
+              </button>
+              <button type="button" class="v2-info-game" data-modal-game="grow a garden" data-switch-game="grow-a-garden">
+                <div class="v2-info-game-left">
+                  <img class="v2-info-thumb" src="/media/games/grow-a-garden.webp" alt="Grow a Garden">
+                  <div><div class="v2-item-name">Grow a Garden</div><div class="v2-item-desc">Auto Harvest, Seeds &amp; Events</div></div>
+                </div>
+                <span class="v2-pill-btn" data-game-pill>Switch</span>
+              </button>
+              <button type="button" class="v2-info-game" data-modal-game="murder mystery 2 mm2" data-switch-game="murder-mystery-2">
+                <div class="v2-info-game-left">
+                  <img class="v2-info-thumb" src="/media/games/murder-mystery-2.webp" alt="Murder Mystery 2">
+                  <div><div class="v2-item-name">Murder Mystery 2</div><div class="v2-item-desc">Role Reveal, Silent Aim &amp; Coin Farm</div></div>
+                </div>
+                <span class="v2-pill-btn" data-game-pill>Switch</span>
+              </button>
+              <button type="button" class="v2-info-game" data-modal-game="dead rails" data-switch-game="dead-rails">
+                <div class="v2-info-game-left">
+                  <img class="v2-info-thumb" src="/media/games/dead-rails.webp" alt="Dead Rails">
+                  <div><div class="v2-item-name">Dead Rails</div><div class="v2-item-desc">Auto Bonds, Gun Aura &amp; Auto Win</div></div>
+                </div>
+                <span class="v2-pill-btn" data-game-pill>Switch</span>
+              </button>
+              <button type="button" class="v2-info-game" data-modal-game="99 nights in the forest" data-switch-game="99-nights-in-the-forest">
+                <div class="v2-info-game-left">
+                  <img class="v2-info-thumb" src="/media/games/99-nights-in-the-forest.webp" alt="99 Nights in the Forest">
+                  <div><div class="v2-item-name">99 Nights in the Forest</div><div class="v2-item-desc">Bring Items, Kill Aura &amp; Stronghold</div></div>
+                </div>
+                <span class="v2-pill-btn" data-game-pill>Switch</span>
+              </button>
+              <button type="button" class="v2-info-game" data-modal-game="universal hub" data-switch-game="universal-hub">
+                <div class="v2-info-game-left">
+                  <img class="v2-info-thumb" src="/media/logo.png" alt="Universal Hub" style="object-fit:contain;padding:4px;background:#12060a;">
+                  <div><div class="v2-item-name">Universal Hub</div><div class="v2-item-desc">Works in any Roblox game</div></div>
+                </div>
+                <span class="v2-pill-btn" data-game-pill>Switch</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="v2-themes-bar">
+          <span class="v2-themes-label">Live theme: <b id="theme-active-name">Crimson</b></span>
+          <div class="v2-theme-pills">
+            <button type="button" class="v2-theme-btn active" data-v2-theme="crimson"><span class="v2-swatch-dot" style="--swatch:#eb1e55;"></span>Crimson</button>
+            <button type="button" class="v2-theme-btn" data-v2-theme="midnight"><span class="v2-swatch-dot" style="--swatch:#6366f1;"></span>Midnight</button>
+            <button type="button" class="v2-theme-btn" data-v2-theme="cyberpunk"><span class="v2-swatch-dot" style="--swatch:#ec4899;"></span>Cyberpunk</button>
+            <button type="button" class="v2-theme-btn" data-v2-theme="aurora"><span class="v2-swatch-dot" style="--swatch:#10b981;"></span>Aurora</button>
+            <button type="button" class="v2-theme-btn" data-v2-theme="sakura"><span class="v2-swatch-dot" style="--swatch:#f472b6;"></span>Sakura</button>
+            <button type="button" class="v2-theme-btn" data-v2-theme="forest"><span class="v2-swatch-dot" style="--swatch:#22c55e;"></span>Forest</button>
+            <button type="button" class="v2-theme-btn" data-v2-theme="sunset"><span class="v2-swatch-dot" style="--swatch:#f97316;"></span>Sunset</button>
+            <button type="button" class="v2-theme-btn" data-v2-theme="ocean"><span class="v2-swatch-dot" style="--swatch:#06b6d4;"></span>Ocean</button>
+            <button type="button" class="v2-theme-btn" data-v2-theme="lavender"><span class="v2-swatch-dot" style="--swatch:#a855f7;"></span>Lavender</button>
+            <button type="button" class="v2-theme-btn" data-v2-theme="obsidian"><span class="v2-swatch-dot" style="--swatch:#a1a1aa;"></span>Obsidian</button>
+            <label class="v2-custom-color" title="Pick any custom accent color">
+              <input type="color" id="v2-custom-accent" value="#eb1e55" aria-label="Custom accent color">
+              <span>Custom</span>
+            </label>
+          </div>
+        </div>
       </div>
     </div>
 
+    <div class="hero-stats-bar">
+      <div class="hero-stat-cell">
+        <div class="hero-stat-val">125M+</div>
+        <div class="hero-stat-lbl">Executions</div>
+      </div>
+      <div class="hero-stat-cell">
+        <div class="hero-stat-val">80K+</div>
+        <div class="hero-stat-lbl">Daily users</div>
+      </div>
+      <div class="hero-stat-cell">
+        <div class="hero-stat-val">150K+</div>
+        <div class="hero-stat-lbl">Discord members</div>
+      </div>
+      <div class="hero-stat-cell">
+        <div class="hero-stat-val">35+</div>
+        <div class="hero-stat-lbl">Games + Universal</div>
+      </div>
+    </div>
   </div>
 </section>
+
+<div class="hairline-rule"></div>
+
+<section id="account" class="section">
+  <div class="spotlight-stack">
+    <div class="spotlight-row">
+      <div class="spot-copy">
+        <h2 class="spot-title serif-display">Dashboard &amp; <span class="serif-italic">Cloud</span> Configs</h2>
+        <p class="spot-desc">Link Discord once in Roblox to check your stats, manage up to 8 devices, and grab saved configs online.</p>
+
+        <div class="spot-list">
+          <div class="spot-item">
+            <div class="spot-item-body">
+              <h3>Cloud Configs <span class="spot-soon">SOON</span></h3>
+              <p>Access and edit your saved game settings straight from the web Dashboard on PC or mobile.</p>
+            </div>
+          </div>
+          <div class="spot-item">
+            <div class="spot-item-body">
+              <h3>Personal Stats</h3>
+              <p>Track total playtime, games played, total runs, top game, and daily streak in one place.</p>
+            </div>
+          </div>
+          <div class="spot-item">
+            <div class="spot-item-body">
+              <h3>Linked Devices &amp; Privacy</h3>
+              <p>Keep up to 8 devices linked, remove old ones anytime, or hide your name from public rankings.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="spot-acts">
+          <a href="/dashboard" class="btn-glass-pill"><span>Open Dashboard</span><i class="fas fa-chevron-right pill-chev"></i></a>
+          <a href="/verify" class="hero-text-link"><span>Verify with Discord</span><i class="fas fa-chevron-right"></i></a>
+        </div>
+      </div>
+
+      <div class="preview-shell">
+        <div class="ps-bar">
+          <span class="ps-brand"><img src="/media/logo.png" alt="" width="16" height="16"><span>MOONDIETY DASHBOARD</span></span>
+          <span class="ps-tag good">VERIFIED</span>
+        </div>
+
+        <div class="ps-prof">
+          <div class="ps-prof-left">
+            <div class="ps-avatar"><img src="/media/zer0to8.png" alt="zer0to8"><span class="ps-avatar-dot"></span></div>
+            <div>
+              <div class="ps-prof-name">zer0to8</div>
+              <div class="ps-prof-meta">@Zer0to8 &middot; 3 of 8 devices</div>
+            </div>
+          </div>
+          <a href="/dashboard" class="ps-tag">View full &gt;</a>
+        </div>
+
+        <div class="ps-metrics">
+          <div class="ps-metric"><b>48h 12m</b><span>Playtime</span></div>
+          <div class="ps-metric"><b>19</b><span>Games played</span></div>
+          <div class="ps-metric"><b>312</b><span>Total runs</span></div>
+          <div class="ps-metric"><b>14 days</b><span>Daily streak</span></div>
+        </div>
+
+        <div class="ps-split">
+          <div class="ps-cell">
+            <div class="ps-cell-head">
+              <h4>Cloud Configs</h4>
+              <span class="spot-soon">SOON</span>
+            </div>
+            <p class="ps-cell-sub">Sync configs across up to 8 linked devices from your dashboard.</p>
+            <div class="ps-slot-row"><span>Device slots</span><span>3 / 8 linked</span></div>
+            <div class="ps-slot-bar"><div class="ps-slot-fill"></div></div>
+          </div>
+
+          <div class="ps-cell">
+            <div class="ps-cell-head">
+              <h4>Ranking Privacy</h4>
+            </div>
+            <p class="ps-cell-sub" id="preview-priv-note">Your Discord name and stats show on the global board.</p>
+            <button type="button" class="ps-priv-btn" id="preview-priv-btn">Shown on Ranking</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spotlight-row spotlight-row--flip">
+      <div class="preview-shell">
+        <div class="ps-bar">
+          <span class="ps-brand"><img src="/media/logo.png" alt="" width="16" height="16"><span>GLOBAL RANKINGS</span></span>
+          <span class="ps-tag">TOP 100</span>
+        </div>
+
+        <div class="ps-lb-head">
+          <h4>Top Players</h4>
+          <div class="ps-sort-tabs" role="tablist" aria-label="Sort preview rankings">
+            <button type="button" class="ps-sort-tab active" data-lb-sort="playtime">Playtime</button>
+            <button type="button" class="ps-sort-tab" data-lb-sort="games">Games</button>
+            <button type="button" class="ps-sort-tab" data-lb-sort="runs">Runs</button>
+            <button type="button" class="ps-sort-tab" data-lb-sort="streak">Streak</button>
+          </div>
+        </div>
+
+        <div class="ps-lb-list">
+          <div class="ps-lb-row r1">
+            <div class="ps-lb-left">
+              <span class="ps-lb-rank">#1</span>
+              <span class="ps-lb-av">K</span>
+              <div><div class="ps-lb-name">kaito_rblx</div><div class="ps-lb-sub">Top game: Grow a Garden</div></div>
+            </div>
+            <span class="ps-lb-val" data-lb-row-val>142h 30m</span>
+          </div>
+          <div class="ps-lb-row r2">
+            <div class="ps-lb-left">
+              <span class="ps-lb-rank">#2</span>
+              <span class="ps-lb-av">M</span>
+              <div><div class="ps-lb-name">moonwalker</div><div class="ps-lb-sub">Top game: Dead Rails</div></div>
+            </div>
+            <span class="ps-lb-val" data-lb-row-val>118h 15m</span>
+          </div>
+          <div class="ps-lb-row r3">
+            <div class="ps-lb-left">
+              <span class="ps-lb-rank">#3</span>
+              <span class="ps-lb-av">V</span>
+              <div><div class="ps-lb-name">vex_dev</div><div class="ps-lb-sub">Top game: Rivals</div></div>
+            </div>
+            <span class="ps-lb-val" data-lb-row-val>96h 40m</span>
+          </div>
+        </div>
+
+        <div class="ps-lb-me">
+          <span>Your standing: <b>#14</b> &middot; Top 1%</span>
+          <a href="/leaderboard" class="hero-text-link"><span>Open Top 100</span><i class="fas fa-chevron-right"></i></a>
+        </div>
+      </div>
+
+      <div class="spot-copy">
+        <h2 class="spot-title serif-display">Global <span class="serif-italic">Top 100</span></h2>
+        <p class="spot-desc">Verified runs track your playtime, games played, total runs, and daily streak on the public board.</p>
+
+        <div class="spot-list">
+          <div class="spot-item">
+            <div class="spot-item-body">
+              <h3>Four Live Sorts</h3>
+              <p>Sort the board by Playtime, Games Played, Total Runs, or Daily Streaks.</p>
+            </div>
+          </div>
+          <div class="spot-item">
+            <div class="spot-item-body">
+              <h3>Verified Players Only</h3>
+              <p>Only verified Discord accounts appear on the Top 100 with real Discord names and avatars.</p>
+            </div>
+          </div>
+          <div class="spot-item">
+            <div class="spot-item-body">
+              <h3>Top Player Rewards <span class="spot-soon">SOON</span></h3>
+              <p>Top leaderboard players may earn rewards.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="spot-acts">
+          <a href="/leaderboard" class="btn-glass-pill"><span>View Global Rankings</span><i class="fas fa-chevron-right pill-chev"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="hairline-rule"></div>
+
+<section id="games" class="section">
+  <div class="section-head">
+    <div>
+      <h2 class="section-title serif-display">35+ games, plus Universal.</h2>
+      <p class="section-desc">Click any game to see what is inside right now.</p>
+    </div>
+    <a href="/games" class="btn-glass-pill"><span>Browse all 35+ games</span><i class="fas fa-chevron-right pill-chev"></i></a>
+  </div>
+
+  <div class="featured-games">
+    <a href="/games?game=grow-a-garden" class="game-tile">
+      <div class="game-tile-media">
+        <span class="game-tile-badge">40+ features</span>
+        <img src="/media/games/grow-a-garden-banner.webp" alt="Grow a Garden" loading="lazy">
+      </div>
+      <div class="game-tile-body">
+        <div class="game-tile-top"><span class="game-tile-title">Grow a Garden</span><span class="game-tile-arrow"><i class="fas fa-arrow-right"></i></span></div>
+        <div class="game-tile-tags"><span class="game-tag">Auto Harvest</span><span class="game-tag">Auto Plant</span><span class="game-tag">Pet Farm</span></div>
+        <div class="game-tile-hover">See all 6 tabs and live features &rarr;</div>
+      </div>
+    </a>
+
+    <a href="/games?game=murder-mystery-2" class="game-tile">
+      <div class="game-tile-media">
+        <span class="game-tile-badge">9 tabs</span>
+        <img src="/media/games/murder-mystery-2-banner.webp" alt="Murder Mystery 2" loading="lazy">
+      </div>
+      <div class="game-tile-body">
+        <div class="game-tile-top"><span class="game-tile-title">Murder Mystery 2</span><span class="game-tile-arrow"><i class="fas fa-arrow-right"></i></span></div>
+        <div class="game-tile-tags"><span class="game-tag">Role Reveal</span><span class="game-tag">Silent Aim</span><span class="game-tag">Coin Farm</span></div>
+        <div class="game-tile-hover">See all 9 tabs and live features &rarr;</div>
+      </div>
+    </a>
+
+    <a href="/games?game=dead-rails" class="game-tile">
+      <div class="game-tile-media">
+        <span class="game-tile-badge">6 tabs</span>
+        <img src="/media/games/dead-rails-banner.webp" alt="Dead Rails" loading="lazy">
+      </div>
+      <div class="game-tile-body">
+        <div class="game-tile-top"><span class="game-tile-title">Dead Rails</span><span class="game-tile-arrow"><i class="fas fa-arrow-right"></i></span></div>
+        <div class="game-tile-tags"><span class="game-tag">Auto Bonds</span><span class="game-tag">Gun Aura</span><span class="game-tag">Auto Win</span></div>
+        <div class="game-tile-hover">See all 6 tabs and live features &rarr;</div>
+      </div>
+    </a>
+
+    <a href="/games?game=99-nights-in-the-forest" class="game-tile">
+      <div class="game-tile-media">
+        <span class="game-tile-badge">50+ features</span>
+        <img src="/media/games/99-nights-in-the-forest-banner.webp" alt="99 Nights in the Forest" loading="lazy">
+      </div>
+      <div class="game-tile-body">
+        <div class="game-tile-top"><span class="game-tile-title">99 Nights in Forest</span><span class="game-tile-arrow"><i class="fas fa-arrow-right"></i></span></div>
+        <div class="game-tile-tags"><span class="game-tag">Bring Items</span><span class="game-tag">Kill Aura</span><span class="game-tag">Auto Raid</span></div>
+        <div class="game-tile-hover">See all 6 tabs and live features &rarr;</div>
+      </div>
+    </a>
+
+    <a href="/games?game=rivals" class="game-tile">
+      <div class="game-tile-media">
+        <span class="game-tile-badge">6 tabs</span>
+        <img src="/media/games/rivals-banner.webp" alt="Rivals" loading="lazy">
+      </div>
+      <div class="game-tile-body">
+        <div class="game-tile-top"><span class="game-tile-title">Rivals</span><span class="game-tile-arrow"><i class="fas fa-arrow-right"></i></span></div>
+        <div class="game-tile-tags"><span class="game-tag">Silent Aim</span><span class="game-tag">Ragebot</span><span class="game-tag">Wallhack ESP</span></div>
+        <div class="game-tile-hover">See all 6 tabs and live features &rarr;</div>
+      </div>
+    </a>
+
+    <a href="/games?game=universal-hub" class="game-tile">
+      <div class="game-tile-media" style="display:grid;place-items:center;background:radial-gradient(circle at 50% 45%, rgba(235,30,85,0.22), #07080b 74%);">
+        <span class="game-tile-badge">ANY GAME</span>
+        <img src="/media/logo.png" alt="Moondiety Universal" style="width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 0 18px rgba(235,30,85,0.5));" loading="lazy">
+      </div>
+      <div class="game-tile-body">
+        <div class="game-tile-top"><span class="game-tile-title">Universal Hub</span><span class="game-tile-arrow"><i class="fas fa-arrow-right"></i></span></div>
+        <div class="game-tile-tags"><span class="game-tag">Cam Lock</span><span class="game-tag">3D ESP</span><span class="game-tag">Spawn Bots</span></div>
+        <div class="game-tile-hover">See all 11 tabs and live features &rarr;</div>
+      </div>
+    </a>
+  </div>
+</section>
+
+<div class="hairline-rule"></div>
+
+<section id="executors" class="section">
+  <div class="section-head">
+    <div>
+      <h2 class="section-title serif-display">20 executors supported.</h2>
+      <p class="section-desc">Runs on PC and mobile, including Potassium, Delta, Codex, Wave, Solara, and Xeno.</p>
+    </div>
+    <button type="button" class="exec-head-toggle" id="exec-toggle">View all 20</button>
+  </div>
+
+  <div class="exec-marquee-wrap" id="exec-marquee">
+    <div class="exec-track">
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Potassium <span class="exec-platform">PC</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Real <span class="exec-platform">PC</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Madium <span class="exec-platform">PC</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Flow <span class="exec-platform">PC</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Delta <span class="exec-platform">MOB</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Codex <span class="exec-platform">MOB</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Ronix <span class="exec-platform">MOB</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Krnl <span class="exec-platform">MOB</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Wave <span class="exec-platform">PC</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Zenith <span class="exec-platform">PC</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Potassium <span class="exec-platform">PC</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Real <span class="exec-platform">PC</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Madium <span class="exec-platform">PC</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Flow <span class="exec-platform">PC</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Delta <span class="exec-platform">MOB</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Codex <span class="exec-platform">MOB</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Ronix <span class="exec-platform">MOB</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Krnl <span class="exec-platform">MOB</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Wave <span class="exec-platform">PC</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Zenith <span class="exec-platform">PC</span></span>
+    </div>
+    <div class="exec-track reverse">
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Swift <span class="exec-platform">PC</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Velocity <span class="exec-platform">PC</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Volcano <span class="exec-platform">PC</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Arceus X <span class="exec-platform">MOB</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Vega X <span class="exec-platform">MOB</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Cryptic <span class="exec-platform">MOB</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Bunni <span class="exec-platform">PC</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Awp <span class="exec-platform">PC</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Solara <span class="exec-platform">PC</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Xeno <span class="exec-platform">PC</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Swift <span class="exec-platform">PC</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Velocity <span class="exec-platform">PC</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Volcano <span class="exec-platform">PC</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Arceus X <span class="exec-platform">MOB</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Vega X <span class="exec-platform">MOB</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Cryptic <span class="exec-platform">MOB</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Bunni <span class="exec-platform">PC</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Awp <span class="exec-platform">PC</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Solara <span class="exec-platform">PC</span></span>
+      <span class="exec-pill-chip"><span class="executor-status-dot"></span>Xeno <span class="exec-platform">PC</span></span>
+    </div>
+  </div>
+
+  <div class="exec-grid" id="executors-track" hidden>
+    <div class="exec-cell"><span class="exec-name"><span class="executor-status-dot"></span>Potassium</span><span class="exec-arrow">PC</span></div>
+    <div class="exec-cell"><span class="exec-name"><span class="executor-status-dot"></span>Real</span><span class="exec-arrow">PC</span></div>
+    <div class="exec-cell"><span class="exec-name"><span class="executor-status-dot"></span>Madium</span><span class="exec-arrow">PC</span></div>
+    <div class="exec-cell"><span class="exec-name"><span class="executor-status-dot"></span>Flow</span><span class="exec-arrow">PC</span></div>
+    <div class="exec-cell"><span class="exec-name"><span class="executor-status-dot"></span>Delta</span><span class="exec-arrow">MOB</span></div>
+    <div class="exec-cell"><span class="exec-name"><span class="executor-status-dot"></span>Codex</span><span class="exec-arrow">MOB</span></div>
+    <div class="exec-cell"><span class="exec-name"><span class="executor-status-dot"></span>Ronix</span><span class="exec-arrow">MOB</span></div>
+    <div class="exec-cell"><span class="exec-name"><span class="executor-status-dot"></span>Krnl</span><span class="exec-arrow">MOB</span></div>
+    <div class="exec-cell"><span class="exec-name"><span class="executor-status-dot"></span>Wave</span><span class="exec-arrow">PC</span></div>
+    <div class="exec-cell"><span class="exec-name"><span class="executor-status-dot"></span>Zenith</span><span class="exec-arrow">PC</span></div>
+    <div class="exec-cell"><span class="exec-name"><span class="executor-status-dot"></span>Swift</span><span class="exec-arrow">PC</span></div>
+    <div class="exec-cell"><span class="exec-name"><span class="executor-status-dot"></span>Velocity</span><span class="exec-arrow">PC</span></div>
+    <div class="exec-cell"><span class="exec-name"><span class="executor-status-dot"></span>Volcano</span><span class="exec-arrow">PC</span></div>
+    <div class="exec-cell"><span class="exec-name"><span class="executor-status-dot"></span>Arceus X</span><span class="exec-arrow">MOB</span></div>
+    <div class="exec-cell"><span class="exec-name"><span class="executor-status-dot"></span>Vega X</span><span class="exec-arrow">MOB</span></div>
+    <div class="exec-cell"><span class="exec-name"><span class="executor-status-dot"></span>Cryptic</span><span class="exec-arrow">MOB</span></div>
+    <div class="exec-cell"><span class="exec-name"><span class="executor-status-dot"></span>Bunni</span><span class="exec-arrow">PC</span></div>
+    <div class="exec-cell"><span class="exec-name"><span class="executor-status-dot"></span>Awp</span><span class="exec-arrow">PC</span></div>
+    <div class="exec-cell"><span class="exec-name"><span class="executor-status-dot"></span>Solara</span><span class="exec-arrow">PC</span></div>
+    <div class="exec-cell"><span class="exec-name"><span class="executor-status-dot"></span>Xeno</span><span class="exec-arrow">PC</span></div>
+  </div>
+</section>
+
+<div class="hairline-rule"></div>
+
+<section class="prefooter-cta" id="prefooter-cta">
+  <div class="prefooter-glow"></div>
+  <canvas id="moondiety-particles" class="prefooter-particle-canvas" aria-label="Moondiety interactive logo"></canvas>
+  <div class="prefooter-logo-spacer" id="prefooter-logo-anchor" aria-hidden="true"></div>
+  <h2 class="prefooter-title serif-display">Play to <span class="serif-italic">win.</span></h2>
+  <p class="prefooter-sub">Copy the script, paste it in your executor, and you are in.</p>
+  <div class="prefooter-acts">
+    <button type="button" class="btn-glass-pill btn-glass-pill-lg" id="footer-copy-script" data-copy-loader>
+      <span>Copy script</span>
+      <i class="fas fa-chevron-right pill-chev"></i>
+    </button>
+    <a href="/shop" class="btn-ghost-pill"><span>Premium</span></a>
+  </div>
+</section>
+
+<div class="footer-watermark-stage">
+  <div class="footer-watermark-inner" aria-hidden="true">
+    <div class="footer-watermark-word">MOONDIETY</div>
+  </div>
+  <div class="footer-watermark-shine"></div>
+</div>
+<div class="footer-horizon"></div>
 
 <footer class="footer">
   <div class="footer-inner">
     <div class="footer-brand-col">
       <div class="footer-brand">
-        <img src="/media/logo.png" alt="Moondiety Logo" width="32" height="32">
-        <span class="footer-brand-name">MOONDIETY</span>
+        <img src="/media/logo.png" alt="Moondiety Logo" width="24" height="24">
+        <span class="footer-brand-name">Moondiety</span>
       </div>
-      <p class="footer-tagline">PLAY TO WIN!</p>
+      <p class="footer-tagline">One keyless script for 35+ Roblox games and Universal Hub.</p>
+      <div class="footer-status"><span class="footer-status-dot"></span><span>Loader online &middot; Keyless</span></div>
       <div class="footer-socials">
         <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="footer-social" aria-label="Discord"><i class="fab fa-discord"></i></a>
         <a href="https://youtube.com/@moondiety_script?si=3a6-FptuSGqq0xjt" target="_blank" rel="noopener" class="footer-social" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
@@ -611,19 +1003,28 @@
     </div>
     <div class="footer-links-col">
       <h4 class="footer-heading">Product</h4>
-      <a href="/#scripts" class="footer-link">Script Loader</a>
-      <a href="/#games" class="footer-link">Supported Games</a>
-      <a href="/leaderboard" class="footer-link">Global Rankings</a>
-      <a href="/dashboard" class="footer-link">My Dashboard</a>
+      <a href="/#scripts" class="footer-link">Loader Script</a>
+      <a href="/#studio" class="footer-link">V2.4 Menu</a>
+      <a href="/games" class="footer-link">Supported Games</a>
       <a href="/#executors" class="footer-link">Executors</a>
-      <a href="/shop" class="footer-link">Premium Plans</a>
+    </div>
+    <div class="footer-links-col">
+      <h4 class="footer-heading">Account</h4>
+      <a href="/dashboard" class="footer-link">My Dashboard</a>
+      <a href="/leaderboard" class="footer-link">Global Rankings</a>
+      <a href="/verify" class="footer-link">Discord Verify</a>
     </div>
     <div class="footer-links-col">
       <h4 class="footer-heading">Resources</h4>
-      <a href="/shop" class="footer-link">Premium Shop</a>
+      <a href="/shop" class="footer-link">Premium</a>
       <a href="/shop#faq" class="footer-link">FAQ</a>
       <a href="/tos" class="footer-link">Terms of Service</a>
-      <a href="https://discord.gg/moondiety" target="_blank" class="footer-link">Support Server</a>
+    </div>
+    <div class="footer-links-col">
+      <h4 class="footer-heading">Community</h4>
+      <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="footer-link">Discord Server</a>
+      <a href="https://youtube.com/@moondiety_script?si=3a6-FptuSGqq0xjt" target="_blank" rel="noopener" class="footer-link">YouTube</a>
+      <a href="https://scriptblox.com/u/Moondiety" target="_blank" rel="noopener" class="footer-link">ScriptBlox</a>
     </div>
   </div>
   <div class="footer-bottom">
@@ -637,6 +1038,6 @@
     </div>
   </div>
 </footer>
-<script src="/assets/js/main.js" defer></script>
+<script src="/assets/js/main.js?v=19"></script>
 </body>
 </html>

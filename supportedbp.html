@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    html, body {
+      min-height: 100%;
+      background-color: #000000 !important;
+      overscroll-behavior: none;
+    }
+  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Supported Services | Moondiety</title>
+  <meta name="theme-color" content="#000000">
+  <link rel="apple-touch-icon" sizes="180x180" href="/media/apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="/media/favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/media/favicon-96x96.png">
+  <link rel="shortcut icon" href="/media/favicon.ico">
+  <link rel="manifest" href="/media/site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #000000;
+      --card: #07080b;
+      --card-hi: #0d0f14;
+      --brand: #eb1e55;
+      --pink-light: #ffb3c1;
+      --text-white: #fafafa;
+      --text-light: rgba(250, 250, 250, 0.88);
+      --text-muted: #8b919d;
+      --text-dim: #5c626e;
+      --border: rgba(255, 255, 255, 0.085);
+      --border-icy: rgba(214, 235, 253, 0.2);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      min-height: 100%;
+      background: #000000;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background:
+        radial-gradient(ellipse 68% 42% at 50% 0%, rgba(235, 30, 85, 0.14), transparent 70%),
+        #000000;
+      color: var(--text-light);
+      line-height: 1.55;
+      overflow-x: clip;
+    }
+
+    ::selection {
+      background: rgba(235, 30, 85, 0.34);
+      color: #ffffff;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #000000;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+    }
+
+    .bp-shell {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 24px 56px;
+    }
+
+    .bp-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .bp-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #f4f4f6;
+      user-select: none;
+    }
+
+    .bp-brand img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 12px rgba(235, 30, 85, 0.45));
+    }
+
+    .bp-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      background: rgba(52, 211, 153, 0.09);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: #34d399;
+      white-space: nowrap;
+    }
+
+    .bp-live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+    }
+
+    .bp-hero {
+      text-align: center;
+      max-width: 680px;
+      margin: 40px auto 28px;
+    }
+
+    .bp-title {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(42px, 6vw, 64px);
+      line-height: 1.05;
+      padding-bottom: 0.1em;
+      letter-spacing: -0.025em;
+      background: linear-gradient(180deg, #ffffff 20%, rgba(255, 255, 255, 0.68) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+    }
+
+    .bp-title-italic {
+      font-style: italic;
+    }
+
+    .bp-sub {
+      font-size: 15px;
+      color: var(--text-muted);
+      max-width: 500px;
+      margin: 0 auto 24px;
+    }
+
+    .bp-search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      max-width: 580px;
+      margin: 0 auto;
+      background: rgba(9, 10, 14, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 9999px;
+      padding: 4px 8px 4px 16px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 16px 40px rgba(0, 0, 0, 0.75);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .bp-search-wrap:focus-within {
+      border-color: rgba(235, 30, 85, 0.55);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 16px 40px rgba(235, 30, 85, 0.12);
+    }
+
+    .bp-search-icon {
+      font-size: 13px;
+      color: var(--text-dim);
+      margin-right: 10px;
+      flex-shrink: 0;
+    }
+
+    .bp-search-input {
+      flex: 1;
+      min-width: 0;
+      height: 40px;
+      background: transparent;
+      border: 0;
+      outline: none;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .bp-search-input::placeholder {
+      color: var(--text-dim);
+    }
+
+    .bp-clear-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-light);
+      font-size: 11px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .bp-clear-btn.show {
+      display: inline-flex;
+    }
+
+    .bp-status {
+      min-height: 28px;
+      margin: 12px auto 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .bp-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 500;
+      max-width: 100%;
+    }
+
+    .bp-status-pill.ok {
+      color: #34d399;
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.34);
+    }
+
+    .bp-status-pill.no {
+      color: var(--pink-light);
+      background: rgba(235, 30, 85, 0.11);
+      border: 1px solid rgba(235, 30, 85, 0.34);
+    }
+
+    .bp-status-pill.info {
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .bp-cats {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+
+    .bp-cat-btn {
+      padding: 7px 14px;
+      border-radius: 9999px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: #08090c;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .bp-cat-btn:hover {
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .bp-cat-btn.active {
+      color: #ffffff;
+      background: rgba(235, 30, 85, 0.16);
+      border-color: rgba(235, 30, 85, 0.48);
+    }
+
+    .bp-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 34px;
+    }
+
+    .bp-group[hidden] {
+      display: none;
+    }
+
+    .bp-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .bp-group-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text-white);
+    }
+
+    .bp-group-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--brand);
+    }
+
+    .bp-group-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      white-space: nowrap;
+    }
+
+    .bp-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .bp-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+    }
+
+    .bp-card:hover {
+      background: var(--card-hi);
+      border-color: var(--border-icy);
+      transform: translateY(-1px);
+    }
+
+    .bp-card.is-match {
+      border-color: rgba(52, 211, 153, 0.5);
+      background: linear-gradient(180deg, rgba(52, 211, 153, 0.07) 0%, var(--card) 60%);
+    }
+
+    .bp-card[hidden] {
+      display: none;
+    }
+
+    .bp-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .bp-name {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-white);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .bp-active-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      flex-shrink: 0;
+    }
+
+    .bp-domains {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .bp-domain {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      padding: 3px 8px;
+      border-radius: 6px;
+      word-break: break-all;
+    }
+
+    .bp-domain.hit {
+      color: #ffffff;
+      background: rgba(52, 211, 153, 0.14);
+      border-color: rgba(52, 211, 153, 0.42);
+    }
+
+    .bp-empty {
+      display: none;
+      text-align: center;
+      padding: 36px 20px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .bp-empty.show {
+      display: block;
+    }
+
+    .bp-footer {
+      margin-top: 44px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    @media (max-width: 920px) {
+      .bp-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 580px) {
+      .bp-shell {
+        padding: 18px 16px 40px;
+      }
+
+      .bp-hero {
+        margin: 28px auto 22px;
+      }
+
+      .bp-sub {
+        font-size: 14px;
+      }
+
+      .bp-cats {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+        margin-bottom: 22px;
+      }
+
+      .bp-cats::-webkit-scrollbar {
+        display: none;
+      }
+
+      .bp-cat-btn {
+        flex-shrink: 0;
+        font-size: 12.5px;
+        padding: 6px 13px;
+      }
+
+      .bp-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .bp-card {
+        padding: 13px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bp-shell">
+    <header class="bp-topbar">
+      <div class="bp-brand">
+        <img src="/media/logo.png" alt="Moondiety" width="24" height="24">
+        <span>Moondiety</span>
+      </div>
+      <div class="bp-live-pill">
+        <span class="bp-live-dot"></span>
+        <span>45 Active</span>
+      </div>
+    </header>
+
+    <section class="bp-hero">
+      <h1 class="bp-title">Supported <span class="bp-title-italic">Services</span></h1>
+      <p class="bp-sub">Paste any link below to check if it is supported, or browse all 45 active services.</p>
+
+      <div class="bp-search-wrap">
+        <i class="fas fa-search bp-search-icon" aria-hidden="true"></i>
+        <input type="text" id="bp-input" class="bp-search-input" placeholder="Paste a link or search a service..." aria-label="Paste a link or search supported services" autocomplete="off" spellcheck="false">
+        <button type="button" id="bp-clear" class="bp-clear-btn" aria-label="Clear search"><i class="fas fa-times"></i></button>
+      </div>
+
+      <div class="bp-status" id="bp-status" aria-live="polite"></div>
+    </section>
+
+    <div class="bp-cats" role="tablist" aria-label="Filter by service type">
+      <button type="button" class="bp-cat-btn active" data-cat="all">All (45)</button>
+      <button type="button" class="bp-cat-btn" data-cat="keys">Key Systems (7)</button>
+      <button type="button" class="bp-cat-btn" data-cat="adlinks">Adlinks (32)</button>
+      <button type="button" class="bp-cat-btn" data-cat="pastes">Pastes (6)</button>
+    </div>
+
+    <main class="bp-sections" id="bp-sections"></main>
+    <div class="bp-empty" id="bp-empty">No matching service found. Double check the link or try another name.</div>
+
+    <footer class="bp-footer">&copy; <span id="bp-year">2026</span> Moondiety</footer>
+  </div>
+
+  <script>
+    (function () {
+      var GROUPS = [
+        {
+          id: 'keys',
+          title: 'Key Systems',
+          items: [
+            { name: 'Platoboost', domains: ['auth.platorelay.com', 'auth.platoboost.app', 'auth.platoboost.me'] },
+            { name: 'Pandadevelopment', domains: ['ads.pandauth.com', 'pandadevelopment.net', 'new.pandadevelopment.net'] },
+            { name: 'Trigon', domains: ['trigonevo.com'] },
+            { name: 'Violated', domains: ['violated.lol'] },
+            { name: 'Blox-script', domains: ['blox-script.com', 'boblox-script.com'] },
+            { name: 'Hydrogen', domains: ['hydrogen.lat'] },
+            { name: 'Codex', domains: ['key.codex.lol'] }
+          ]
+        },
+        {
+          id: 'adlinks',
+          title: 'Adlinks',
+          items: [
+            { name: 'Linkvertise', domains: ['linkvertise.com', 'link-to.net', 'link-hub.net', 'link-target.org', 'link-target.net', 'link-center.net', 'direct-link.net'] },
+            { name: 'Admaven / Lootlabs', domains: ['loot-link.com', 'links.lootlabs.gg', 'lootdest.org', 'free-content.pro', 'lootdest.com', 'lootlinks.co', '~160+ mirror domains'], matchHints: ['lootlabs', 'lootdest', 'loot-link', 'lootlinks', 'admaven', 'free-content'] },
+            { name: 'Workink', domains: ['work.ink', 'workink.net'] },
+            { name: 'Fly.inc', domains: ['rinku.pro', '7mb.io', 'rinku.me'] },
+            { name: 'Shrtfly', domains: ['stfly.vip', 'shrtslug.biz'] },
+            { name: 'Boostylink', domains: ['boostylink.com'] },
+            { name: 'Lockr', domains: ['lockr.so', 'lockr.net', 'lockr.to'] },
+            { name: 'Linkunlocker', domains: ['linkunlocker.com'] },
+            { name: 'Link-unlock', domains: ['link-unlock.com'] },
+            { name: 'Arolinks', domains: ['arolinks.com'] },
+            { name: 'Tpi.li', domains: ['tpi.li'] },
+            { name: 'Socialwolvez', domains: ['socialwolvez.com'] },
+            { name: 'Linkify', domains: ['go.linkify.ru'] },
+            { name: 'Mboost', domains: ['mboost.me'] },
+            { name: 'Social-unlock', domains: ['social-unlock.com'] },
+            { name: 'Rekonise', domains: ['rekonise.com', 'rekonise.org', 'rkns.link'] },
+            { name: 'Sub2Unlock', domains: ['sub2unlock.com', 'sub2unlock.me', 'sub2unlock.io'] },
+            { name: 'Sub4Unlock', domains: ['sub4unlock.com', 'sub4unlock.me', 'sub4unlock.io', '+ other mirrors'], matchHints: ['sub4unlock'] },
+            { name: 'Boostellar', domains: ['bstlar.com'] },
+            { name: 'Scriptpastebins', domains: ['scriptpastebins.com'] },
+            { name: 'Bstshrt', domains: ['bstshrt.com'] },
+            { name: 'Sfl.gl', domains: ['sfl.gl'] },
+            { name: 'Yorurl', domains: ['go.yorurl.com', 'yorurl.com'] },
+            { name: 'Robloxscripts', domains: ['www.robloxscripts.gg'] },
+            { name: 'Loanbuzz', domains: ['lnbz.la'] },
+            { name: 'Linkzy', domains: ['linkzy.space'] },
+            { name: 'Ez4Short', domains: ['ez4short.com'] },
+            { name: 'Link4Sub', domains: ['link4sub.com'] },
+            { name: 'link2unlock', domains: ['link2unlock.com'] },
+            { name: 'Subnise', domains: ['subnise.com'] },
+            { name: 'ldnesfspublic', domains: ['ldnesfspublic.org', 'loot-reward.com'] },
+            { name: 'Gzenx', domains: ['gzenx.com', 'www.gzenx.com'] }
+          ]
+        },
+        {
+          id: 'pastes',
+          title: 'Pastes',
+          items: [
+            { name: 'Pastebin', domains: ['pastebin.com'] },
+            { name: 'Paste-Drop', domains: ['paste-drop.com'] },
+            { name: 'Pastefy', domains: ['pastefy.app'] },
+            { name: 'Rentry', domains: ['rentry.co'] },
+            { name: 'Pasterso', domains: ['paster.so'] },
+            { name: 'PasteLua', domains: ['pastelua.com'] }
+          ]
+        }
+      ];
+
+      var sectionsEl = document.getElementById('bp-sections');
+      var emptyEl = document.getElementById('bp-empty');
+      var statusEl = document.getElementById('bp-status');
+      var inputEl = document.getElementById('bp-input');
+      var clearEl = document.getElementById('bp-clear');
+      var catBtns = Array.prototype.slice.call(document.querySelectorAll('.bp-cat-btn'));
+      var activeCat = 'all';
+
+      var yr = document.getElementById('bp-year');
+      if (yr) yr.textContent = String(new Date().getFullYear());
+
+      function extractHost(raw) {
+        var s = String(raw || '').trim().toLowerCase();
+        if (!s) return '';
+        if (/^https?:\/\//.test(s) || s.indexOf('/') !== -1) {
+          try {
+            var u = new URL(/^https?:\/\//.test(s) ? s : 'https://' + s);
+            return u.hostname.replace(/^www\./, '');
+          } catch (e) {}
+        }
+        if (/^[a-z0-9.-]+\.[a-z]{2,}$/.test(s)) {
+          return s.replace(/^www\./, '');
+        }
+        return '';
+      }
+
+      function matchesHost(item, host) {
+        if (!host) return false;
+        for (var i = 0; i < item.domains.length; i++) {
+          var d = item.domains[i].toLowerCase().replace(/^www\./, '');
+          if (d.charAt(0) === '~' || d.charAt(0) === '+') continue;
+          if (host === d || host.endsWith('.' + d)) return true;
+        }
+        if (item.matchHints) {
+          for (var j = 0; j < item.matchHints.length; j++) {
+            if (host.indexOf(item.matchHints[j]) !== -1) return true;
+          }
+        }
+        return false;
+      }
+
+      function matchesText(item, q) {
+        if (!q) return true;
+        if (item.name.toLowerCase().indexOf(q) !== -1) return true;
+        for (var i = 0; i < item.domains.length; i++) {
+          if (item.domains[i].toLowerCase().indexOf(q) !== -1) return true;
+        }
+        return false;
+      }
+
+      function setStatus(type, text) {
+        while (statusEl.firstChild) statusEl.removeChild(statusEl.firstChild);
+        if (!type || !text) return;
+        var pill = document.createElement('div');
+        pill.className = 'bp-status-pill ' + type;
+        var icon = document.createElement('i');
+        icon.className = type === 'ok' ? 'fas fa-circle-check' : (type === 'no' ? 'fas fa-circle-xmark' : 'fas fa-filter');
+        var span = document.createElement('span');
+        span.textContent = text;
+        pill.appendChild(icon);
+        pill.appendChild(span);
+        statusEl.appendChild(pill);
+      }
+
+      function render() {
+        var raw = inputEl ? inputEl.value.trim() : '';
+        var q = raw.toLowerCase();
+        var host = extractHost(raw);
+        if (clearEl) clearEl.classList.toggle('show', raw.length > 0);
+
+        while (sectionsEl.firstChild) sectionsEl.removeChild(sectionsEl.firstChild);
+
+        var totalShown = 0;
+        var exactHit = null;
+
+        GROUPS.forEach(function (grp) {
+          if (activeCat !== 'all' && activeCat !== grp.id) return;
+
+          var matchedItems = grp.items.filter(function (item) {
+            if (host) return matchesHost(item, host) || matchesText(item, host);
+            return matchesText(item, q);
+          });
+
+          if (!matchedItems.length) return;
+          totalShown += matchedItems.length;
+
+          var sec = document.createElement('section');
+          sec.className = 'bp-group';
+
+          var head = document.createElement('div');
+          head.className = 'bp-group-head';
+          var h2 = document.createElement('h2');
+          h2.className = 'bp-group-title';
+          var dot = document.createElement('span');
+          dot.className = 'bp-group-dot';
+          h2.appendChild(dot);
+          h2.appendChild(document.createTextNode(grp.title));
+          var cnt = document.createElement('span');
+          cnt.className = 'bp-group-count';
+          cnt.textContent = String(matchedItems.length);
+          head.appendChild(h2);
+          head.appendChild(cnt);
+          sec.appendChild(head);
+
+          var grid = document.createElement('div');
+          grid.className = 'bp-grid';
+
+          matchedItems.forEach(function (item) {
+            var isHostHit = host && matchesHost(item, host);
+            if (isHostHit && !exactHit) exactHit = { item: item, group: grp.title };
+
+            var card = document.createElement('div');
+            card.className = 'bp-card' + (isHostHit ? ' is-match' : '');
+
+            var top = document.createElement('div');
+            top.className = 'bp-card-top';
+            var nm = document.createElement('div');
+            nm.className = 'bp-name';
+            nm.textContent = item.name;
+            var ad = document.createElement('span');
+            ad.className = 'bp-active-dot';
+            top.appendChild(nm);
+            top.appendChild(ad);
+            card.appendChild(top);
+
+            var doms = document.createElement('div');
+            doms.className = 'bp-domains';
+            item.domains.forEach(function (d) {
+              var chip = document.createElement('span');
+              var dClean = d.toLowerCase().replace(/^www\./, '');
+              var dHit = host && d.charAt(0) !== '~' && d.charAt(0) !== '+' && (host === dClean || host.endsWith('.' + dClean));
+              chip.className = 'bp-domain' + (dHit ? ' hit' : '');
+              chip.textContent = d;
+              doms.appendChild(chip);
+            });
+            card.appendChild(doms);
+            grid.appendChild(card);
+          });
+
+          sec.appendChild(grid);
+          sectionsEl.appendChild(sec);
+        });
+
+        if (emptyEl) emptyEl.classList.toggle('show', totalShown === 0);
+
+        if (!raw) {
+          setStatus('', '');
+        } else if (host) {
+          if (exactHit) {
+            setStatus('ok', 'Supported: ' + exactHit.item.name + ' (' + exactHit.group + ')');
+          } else if (totalShown > 0) {
+            setStatus('info', 'Showing ' + totalShown + ' matching service' + (totalShown === 1 ? '' : 's'));
+          } else {
+            setStatus('no', host + ' is not supported right now');
+          }
+        } else {
+          setStatus('info', 'Showing ' + totalShown + ' of 45 services');
+        }
+      }
+
+      catBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeCat = btn.getAttribute('data-cat') || 'all';
+          catBtns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+          render();
+        });
+      });
+
+      if (inputEl) {
+        inputEl.addEventListener('input', render);
+      }
+
+      if (clearEl) {
+        clearEl.addEventListener('click', function () {
+          if (inputEl) {
+            inputEl.value = '';
+            inputEl.focus();
+          }
+          render();
+        });
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>

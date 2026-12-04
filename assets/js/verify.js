@@ -47,9 +47,11 @@
 
   const fmtNum = (n) => Math.max(0, Math.floor(Number(n) || 0)).toLocaleString();
 
+  const plural = (n, one, many) => fmtNum(n) + " " + (Number(n) === 1 ? one : many);
+
   const sortVal = (entry, sort) => {
-    if (sort === "games") return fmtNum(entry.gamesPlayed) + " games";
-    if (sort === "runs") return fmtNum(entry.runs) + " runs";
+    if (sort === "games") return plural(entry.gamesPlayed, "game", "games");
+    if (sort === "runs") return plural(entry.runs, "run", "runs");
     if (sort === "streak") return fmtNum(entry.streakDays) + "d streak";
     return fmtTime(entry.playtimeSec);
   };
@@ -143,12 +145,39 @@
     if (err !== "full" && main) main.remove();
   };
 
-  const avatarUrl = (u) => {
-    const a = u.avatar_url || u.avatarUrl || u.avatar;
-    if (!a) return "/media/logo.png";
-    if (/^https?:\/\//.test(a)) return a;
-    if (u.id || u.discordId) return "https://cdn.discordapp.com/avatars/" + (u.id || u.discordId) + "/" + a + ".png?size=128";
+  const defaultAvatar = (u) => {
+    const uid = u && (u.discordId || u.id);
+    if (uid && /^\d+$/.test(String(uid))) {
+      try {
+        return "https://cdn.discordapp.com/embed/avatars/" + Number((BigInt(String(uid)) >> 22n) % 6n) + ".png";
+      } catch (e) {}
+    }
     return "/media/logo.png";
+  };
+
+  const avatarUrl = (u) => {
+    const a = u && (u.avatar_url || u.avatarUrl || u.avatar);
+    if (!a) return defaultAvatar(u);
+    if (/^https?:\/\//.test(a)) return a;
+    const uid = u && (u.id || u.discordId);
+    if (uid) return "https://cdn.discordapp.com/avatars/" + uid + "/" + a + ".png?size=128";
+    return defaultAvatar(u);
+  };
+
+  const bindAvatarFallback = (img, u) => {
+    const def = defaultAvatar(u);
+    img.onerror = () => {
+      if (img.src !== def && def !== "/media/logo.png") {
+        img.onerror = () => {
+          img.onerror = null;
+          img.src = "/media/logo.png";
+        };
+        img.src = def;
+        return;
+      }
+      img.onerror = null;
+      img.src = "/media/logo.png";
+    };
   };
 
   const doUnlink = async (row, hwid, count, devs, yes, no) => {
@@ -179,7 +208,61 @@
     if (devstat) devstat.textContent = left + " / " + MAX;
     const bar = byId("devbar");
     if (bar) bar.style.width = Math.min(100, Math.round((left / MAX) * 100)) + "%";
-    if (!left) devs.appendChild(el("p", "vempty", "No devices linked."));
+    const oldBox = devs.querySelector(".vd-linkbox");
+    if (oldBox) oldBox.remove();
+    if (left < MAX) devs.appendChild(buildLinkBox(left > 0));
+  };
+
+  const extractHwid = (raw) => {
+    const t = String(raw || "").trim();
+    if (!t) return "";
+    try {
+      const u = new URL(t);
+      const q = u.searchParams.get("hwid");
+      if (q) return q.trim();
+    } catch (e) {}
+    const m = t.match(/hwid=([^&#\s]+)/i);
+    if (m) return decodeURIComponent(m[1]).trim();
+    return t;
+  };
+
+  const buildLinkBox = (compact) => {
+    const box = el("div", compact ? "vd-linkbox compact" : "vd-linkbox");
+    box.appendChild(el("div", "vd-linkhead", compact ? "Link another device" : "No devices linked yet"));
+    box.appendChild(
+      el(
+        "p",
+        "vd-linksub",
+        compact
+          ? "Copy a verify link from Roblox on your other PC or emulator and paste it here."
+          : "Run Moondiety in Roblox, tap Copy Verify Link in the popup, and paste that link below (or open it directly)."
+      )
+    );
+    const form = el("form", "vd-linkform");
+    const inp = el("input", "vd-linkinp");
+    inp.type = "text";
+    inp.placeholder = "Paste verify link from Roblox...";
+    inp.autocomplete = "off";
+    const btn = el("button", "vsmall vd-linkbtn", "Link Device");
+    btn.type = "submit";
+    const err = el("p", "verr");
+    err.hidden = true;
+    form.onsubmit = (ev) => {
+      ev.preventDefault();
+      const hw = extractHwid(inp.value);
+      if (!/^[A-Za-z0-9:_-]{8,200}$/.test(hw)) {
+        err.textContent = "Paste the full verify link you copied in Roblox.";
+        err.hidden = false;
+        return;
+      }
+      err.hidden = true;
+      btn.disabled = true;
+      btn.textContent = "Linking...";
+      location.href = API + "/auth/login?hwid=" + encodeURIComponent(hw);
+    };
+    form.append(inp, btn);
+    box.append(form, err);
+    return box;
   };
 
   const deviceRow = (d, count, devs) => {
@@ -221,16 +304,25 @@
 
   const logout = async () => {
     try {
+      sessionStorage.removeItem("md_nav_user");
+    } catch (e) {}
+    try {
       await fetch(API + "/auth/logout", { method: "POST", credentials: "include" });
     } catch (e) {}
     location.reload();
   };
 
   const showUser = (card, u) => {
+    const uname = u.username || u.name || u.global_name || "Dashboard";
+    const uid = u.discordId || u.id || "";
+    const uav = avatarUrl(u);
+    try {
+      sessionStorage.setItem("md_nav_user", JSON.stringify({ ts: Date.now(), username: uname, avatar: uav, id: uid }));
+    } catch (e) {}
+    if (window.renderNavAccount) window.renderNavAccount({ username: uname, avatar: uav, id: uid });
     const devices = Array.isArray(u.devices) ? u.devices : [];
     const since = toMs(u.verified_at || u.verifiedAt || u.created_at || u.createdAt);
     const days = since ? Math.max(0, Math.floor((Date.now() - since) / 86400000)) : 0;
-    const uid = u.discordId || u.id || "";
 
     const shell = el("section", "vshell");
     shell.appendChild(makeBar("MOONDIETY DASHBOARD", "VERIFIED", "good"));
@@ -239,11 +331,11 @@
     const prof = el("div", "vd-prof");
     const avWrap = el("div", "vavatar-wrap");
     const av = el("img", "vavatar");
-    av.src = avatarUrl(u);
+    av.src = uav;
     av.alt = "";
     av.width = 58;
     av.height = 58;
-    av.onerror = () => { av.onerror = null; av.src = "/media/logo.png"; };
+    bindAvatarFallback(av, u);
     avWrap.append(av, el("span", "vavatar-dot"));
 
     const who = el("div");
@@ -319,7 +411,7 @@
       return c;
     };
     detGrid.append(
-      detCell("Daily Streak", st ? fmtNum(st.streakDays) + " days" : "Coming soon", !st),
+      detCell("Daily Streak", st ? plural(st.streakDays, "day", "days") : "Coming soon", !st),
       detCell("Favorite Game", st ? (st.topGame || "None yet") : "Coming soon", !st),
       detCell("Global Standing", st ? "Active · Top 100" : "Ready on launch", !st)
     );
@@ -335,8 +427,9 @@
     bar.appendChild(fill);
     const devs = el("div");
     devBox.append(det, dHead, bar, devs);
-    if (!devices.length) devs.appendChild(el("p", "vempty", "No devices linked."));
     for (const d of devices) devs.appendChild(deviceRow(d, count, devs));
+    if (!devices.length) devs.appendChild(buildLinkBox(false));
+    else if (devices.length < MAX) devs.appendChild(buildLinkBox(true));
 
     const side = el("aside", "vd-side");
     const c1 = el("div", "vd-cell vrow-accent");
@@ -401,12 +494,13 @@
   let lbSeq = 0;
 
   const mkPodAvatar = (entry) => {
+    const u = entry || {};
     const img = el("img", "vlb-av");
-    img.src = avatarUrl(entry || {});
+    img.src = avatarUrl(u);
     img.alt = "";
     img.width = 48;
     img.height = 48;
-    img.onerror = () => { img.onerror = null; img.src = "/media/logo.png"; };
+    bindAvatarFallback(img, u);
     return img;
   };
 
@@ -431,12 +525,12 @@
       grid.appendChild(m);
     };
 
-    addLive(typeof g.verifiedUsers === "number" ? fmtNum(g.verifiedUsers) : "--", "Verified Players");
+    addLive(typeof g.verifiedUsers === "number" ? fmtNum(g.verifiedUsers) : "...", "Verified Players");
     if (ready && g.totalPlaytimeSec > 0) addLive(fmtTime(g.totalPlaytimeSec), "Total Playtime");
     else addSoon("Total Playtime");
     if (ready && g.totalRuns > 0) addLive(fmtNum(g.totalRuns), "Total Runs");
     else addSoon("Total Runs");
-    addLive(ready && g.gamesTracked > 0 ? fmtNum(g.gamesTracked) : "22+", "Games Supported");
+    addLive(ready && g.gamesTracked > 0 ? fmtNum(g.gamesTracked) : "35+", "Games Supported");
 
     box.appendChild(grid);
   };
@@ -458,12 +552,12 @@
       av.alt = "";
       av.width = 58;
       av.height = 58;
-      av.onerror = () => { av.onerror = null; av.src = "/media/logo.png"; };
+      bindAvatarFallback(av, user);
       avWrap.append(av, el("span", "vavatar-dot"));
       const who = el("div");
       who.appendChild(el("div", "vname", user.username || "Discord user"));
       const subTxt = me
-        ? "Ranked #" + me.rank + " · " + sortVal(me, lbSort) + " · " + fmtNum(me.gamesPlayed) + " games"
+        ? "Ranked #" + me.rank + " · " + sortVal(me, lbSort) + " · " + plural(me.gamesPlayed, "game", "games")
         : ready
           ? "Run any supported game with Moondiety to enter the Top 100."
           : "Verified! Your stats will count here as soon as rankings go live.";
@@ -485,7 +579,7 @@
     const info = el("div");
     info.append(
       el("div", "vname", "Sign in to enter the rankings"),
-      el("p", "vlb-stand-sub", "Verify with Discord to record your playtime, games played, and streaks.")
+      el("p", "vlb-stand-sub", "Verify with Discord to show your already recorded stats on the rankings.")
     );
     left.append(ring, info);
 
@@ -519,7 +613,7 @@
       const info = el("div", "vlb-row-info");
       info.append(
         el("div", "vlb-row-name", entry.username || "Discord user"),
-        el("div", "vlb-row-sub", (entry.topGame ? entry.topGame + " · " : "") + fmtNum(entry.gamesPlayed) + " games · " + fmtNum(entry.runs) + " runs · " + fmtNum(entry.streakDays) + "d streak")
+        el("div", "vlb-row-sub", (entry.topGame ? entry.topGame + " · " : "") + plural(entry.gamesPlayed, "game", "games") + " · " + plural(entry.runs, "run", "runs") + " · " + fmtNum(entry.streakDays) + "d streak")
       );
       rLeft.append(el("span", "vlb-row-rank", "#" + entry.rank), av, info);
       row.append(rLeft, el("div", "vlb-row-val", sortVal(entry, lbSort)));
@@ -576,12 +670,12 @@
           el("span", "vlb-rank", "#" + rank),
           crest,
           el("div", "vlb-pod-name", "Open Slot"),
-          el("div", "vlb-pod-val", "--")
+          el("div", "vlb-pod-val", "Soon")
         );
         podium.appendChild(pod);
       }
 
-      const note = el("p", "vlb-soon-note", "Verify with Discord to enter the rankings and record your stats. Your Top 100 spot unlocks right on launch.");
+      const note = el("p", "vlb-soon-note", "Verify with Discord to enter the rankings and record your stats. Top leaderboard players may earn rewards.");
       const chips = el("div", "vlb-chips");
       for (const [icon, lbl] of [
         ["fas fa-clock", "Playtime"],
@@ -603,7 +697,7 @@
       const strip = el("div", "vlb-me");
       const left = el("div", "vlb-me-left");
       left.append(el("span", "vlb-me-tag", "YOUR RANK"), el("strong", "vlb-me-num", "#" + me.rank), el("span", "vlb-me-user", me.username || "You"));
-      const right = el("div", "vlb-me-val", sortVal(me, lbSort) + " · " + fmtNum(me.gamesPlayed) + " games");
+      const right = el("div", "vlb-me-val", sortVal(me, lbSort) + " · " + plural(me.gamesPlayed, "game", "games"));
       strip.append(left, right);
       wrap.appendChild(strip);
     }
@@ -624,7 +718,7 @@
       const pod = el("div", "vlb-pod " + cls);
       const topRow = el("div", "vlb-pod-top");
       topRow.append(el("span", "vlb-rank", "#" + entry.rank), el("i", icon + " vlb-pod-badge"));
-      const subMeta = entry.topGame ? "Top: " + entry.topGame : fmtNum(entry.gamesPlayed) + " games";
+      const subMeta = entry.topGame ? "Top: " + entry.topGame : plural(entry.gamesPlayed, "game", "games");
       pod.append(topRow, mkPodAvatar(entry), el("div", "vlb-pod-name", entry.username || "Discord user"), el("div", "vlb-pod-val", sortVal(entry, lbSort)), el("div", "vlb-pod-sub", subMeta));
       podium.appendChild(pod);
     }
