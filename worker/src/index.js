@@ -257,7 +257,7 @@ async function getLbUpstream(env, sort) {
       if (hit) return await hit.json();
     }
   } catch {}
-  const raw = await fetchStats(env, `/stats/leaderboard?sort=${sort}&limit=1000`, 8000);
+  const raw = await fetchStats(env, `/stats/leaderboard?sort=${sort}&limit=1000`, 15000);
   if (!raw || !Array.isArray(raw.entries)) return null;
   try {
     if (typeof caches !== "undefined" && caches.default) {
