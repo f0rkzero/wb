@@ -233,14 +233,14 @@ async function status(req, env, url) {
   return json({ verified: true });
 }
 
-async function fetchStats(env, path) {
+async function fetchStats(env, path, timeoutMs = 7000) {
   if (!env.STATS_API_URL) return null;
   try {
     const headers = {};
     if (env.STATS_API_KEY) headers["X-Stats-Key"] = env.STATS_API_KEY;
     const r = await fetch(env.STATS_API_URL.replace(/\/+$/, "") + path, {
       headers,
-      signal: AbortSignal.timeout(2500),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     if (!r.ok) return null;
     return await r.json();
@@ -257,7 +257,7 @@ async function getLbUpstream(env, sort) {
       if (hit) return await hit.json();
     }
   } catch {}
-  const raw = await fetchStats(env, `/stats/leaderboard?sort=${sort}&limit=1000`);
+  const raw = await fetchStats(env, `/stats/leaderboard?sort=${sort}&limit=1000`, 8000);
   if (!raw || !Array.isArray(raw.entries)) return null;
   try {
     if (typeof caches !== "undefined" && caches.default) {
@@ -350,6 +350,7 @@ async function getVerifiedUsersCount(env) {
 
 async function getLeaderboardData(env, sort) {
   const cacheKey = new Request(`https://api.moondiety.com/_cache/lb-v2/${sort}`);
+  const staleKey = new Request(`https://api.moondiety.com/_cache/lb-v2-stale/${sort}`);
   try {
     if (typeof caches !== "undefined" && caches.default) {
       const hit = await caches.default.match(cacheKey);
@@ -361,7 +362,15 @@ async function getLeaderboardData(env, sort) {
   const baseGlobal = { verifiedUsers, totalPlaytimeSec: 0, totalRuns: 0, gamesTracked: 0 };
   if (!env.STATS_API_URL) return { ready: false, sort, entries: [], ranked: [], global: baseGlobal };
   const raw = await getLbUpstream(env, sort);
-  if (!raw) return { ready: false, sort, entries: [], ranked: [], global: baseGlobal };
+  if (!raw) {
+    try {
+      if (typeof caches !== "undefined" && caches.default) {
+        const stale = await caches.default.match(staleKey);
+        if (stale) return await stale.json();
+      }
+    } catch {}
+    return { ready: false, sort, entries: [], ranked: [], global: baseGlobal };
+  }
 
   const statsMap = new Map();
   const hwids = [];
@@ -458,10 +467,17 @@ async function getLeaderboardData(env, sort) {
   const result = { ready: true, sort, entries: ranked.slice(0, 100), ranked, global: globalStats };
   try {
     if (typeof caches !== "undefined" && caches.default) {
+      const body = JSON.stringify(result);
       await caches.default.put(
         cacheKey,
-        new Response(JSON.stringify(result), {
+        new Response(body, {
           headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=180" },
+        })
+      );
+      await caches.default.put(
+        staleKey,
+        new Response(body, {
+          headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=1800" },
         })
       );
     }
@@ -499,7 +515,12 @@ async function privacy(req, env) {
     await env.DB.prepare("UPDATE users SET hide_lb = ? WHERE discord_id = ?").bind(hide ? 1 : 0, ses.discordId).run();
     try {
       if (typeof caches !== "undefined" && caches.default) {
-        await Promise.all([...STATS_SORTS].map((s) => caches.default.delete(new Request(`https://api.moondiety.com/_cache/lb-v2/${s}`))));
+        await Promise.all(
+          [...STATS_SORTS].flatMap((s) => [
+            caches.default.delete(new Request(`https://api.moondiety.com/_cache/lb-v2/${s}`)),
+            caches.default.delete(new Request(`https://api.moondiety.com/_cache/lb-v2-stale/${s}`)),
+          ])
+        );
       }
     } catch {}
     return json({ ok: true, hideLeaderboard: hide });
