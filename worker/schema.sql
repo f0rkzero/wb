@@ -19,6 +19,11 @@ CREATE TABLE IF NOT EXISTS devices (
 CREATE INDEX IF NOT EXISTS idx_devices_discord_id ON devices(discord_id);
 CREATE INDEX IF NOT EXISTS idx_users_rejoin ON users(left_at);
 
+CREATE TABLE IF NOT EXISTS kv (
+  k TEXT PRIMARY KEY,
+  v TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS meta (
   k TEXT PRIMARY KEY,
   v INTEGER NOT NULL DEFAULT 0

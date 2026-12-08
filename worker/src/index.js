@@ -4,6 +4,8 @@ const DISCORD = "https://discord.com/api/v10";
 const STATS_SORTS = new Set(["playtime", "games", "runs", "streak"]);
 const SORT_FIELD = { playtime: "playtimeSec", games: "gamesPlayed", runs: "runs", streak: "streakDays" };
 const PULL_BATCH = 4;
+const SWEEP_BATCH = 25;
+const SWEEP_DELAY_MS = 150;
 const enc = new TextEncoder();
 const sleep = (ms) => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : Promise.resolve());
 
@@ -573,10 +575,11 @@ async function route(req, env) {
 }
 
 async function pullLeavers(env) {
-  if (env.AUTO_REJOIN === "0") return;
+  if (env.AUTO_REJOIN === "0") return false;
   const days = Math.max(1, Number(env.REJOIN_DAYS) || 7);
   const cutoff = Date.now() - days * 86400 * 1000;
   const delayMs = env.PULL_DELAY_MS !== undefined ? Number(env.PULL_DELAY_MS) : 4000;
+  let hit429 = false;
   let rows;
   try {
     const res = await env.DB.prepare(
@@ -584,7 +587,7 @@ async function pullLeavers(env) {
     ).bind(cutoff, PULL_BATCH).all();
     rows = res && res.results ? res.results : [];
   } catch {
-    return;
+    return false;
   }
   for (let i = 0; i < rows.length; i++) {
     if (i > 0) await sleep(delayMs);
@@ -593,7 +596,10 @@ async function pullLeavers(env) {
       const mr = await fetch(`${DISCORD}/guilds/${env.GUILD_ID}/members/${uid}`, {
         headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}` },
       });
-      if (mr.status === 429) break;
+      if (mr.status === 429) {
+        hit429 = true;
+        break;
+      }
       if (mr.ok) {
         await env.DB.prepare("UPDATE users SET left_at = NULL WHERE discord_id = ?").bind(uid).run();
         continue;
@@ -616,7 +622,10 @@ async function pullLeavers(env) {
           refresh_token: rtok,
         }),
       });
-      if (tr.status === 429) break;
+      if (tr.status === 429) {
+        hit429 = true;
+        break;
+      }
       if (tr.status === 400 || tr.status === 401) {
         await env.DB.prepare("UPDATE users SET refresh_tok = NULL, left_at = NULL WHERE discord_id = ?").bind(uid).run();
         continue;
@@ -635,13 +644,86 @@ async function pullLeavers(env) {
         headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`, "Content-Type": "application/json" },
         body: JSON.stringify({ access_token: tdata.access_token }),
       });
-      if (jr.status === 429) break;
+      if (jr.status === 429) {
+        hit429 = true;
+        break;
+      }
       if (jr.status === 201 || jr.status === 204) {
         await env.DB.prepare("UPDATE users SET left_at = NULL, last_seen = ? WHERE discord_id = ?").bind(Date.now(), uid).run();
       } else if (jr.status === 400 || jr.status === 403) {
         await env.DB.prepare("UPDATE users SET left_at = NULL WHERE discord_id = ?").bind(uid).run();
       }
     } catch {}
+  }
+  return hit429;
+}
+
+async function sweepLeavers(env) {
+  if (env.AUTO_REJOIN === "0") return;
+  let cursor = "";
+  try {
+    const cr = await env.DB.prepare("SELECT v FROM kv WHERE k = 'sweep_cursor'").first();
+    if (cr && typeof cr.v === "string") cursor = cr.v;
+  } catch {
+    return;
+  }
+
+  let rows;
+  try {
+    const res = await env.DB.prepare(
+      "SELECT discord_id, (refresh_tok IS NOT NULL AND left_at IS NULL) AS can_check FROM users WHERE discord_id > ? ORDER BY discord_id ASC LIMIT ?"
+    ).bind(cursor, SWEEP_BATCH).all();
+    rows = res && res.results ? res.results : [];
+  } catch {
+    return;
+  }
+
+  if (!rows.length) {
+    if (cursor) {
+      await env.DB.prepare("INSERT OR REPLACE INTO kv (k, v) VALUES ('sweep_cursor', '')").run().catch(() => {});
+    }
+    return;
+  }
+
+  const now = Date.now();
+  let lastChecked = cursor;
+  let interrupted = false;
+  let checkedCount = 0;
+  for (let i = 0; i < rows.length; i++) {
+    const uid = rows[i].discord_id;
+    if (!rows[i].can_check) {
+      lastChecked = uid;
+      continue;
+    }
+    if (checkedCount > 0) await sleep(SWEEP_DELAY_MS);
+    checkedCount++;
+    try {
+      const mr = await fetch(`${DISCORD}/guilds/${env.GUILD_ID}/members/${uid}`, {
+        headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}` },
+      });
+      if (mr.status === 429) {
+        interrupted = true;
+        break;
+      }
+      if (mr.status === 404) {
+        await env.DB.prepare("UPDATE users SET left_at = COALESCE(left_at, ?) WHERE discord_id = ?").bind(now, uid).run();
+        lastChecked = uid;
+        continue;
+      }
+      if (!mr.ok) {
+        interrupted = true;
+        break;
+      }
+      lastChecked = uid;
+    } catch {
+      interrupted = true;
+      break;
+    }
+  }
+
+  const nextCursor = !interrupted && rows.length < SWEEP_BATCH ? "" : lastChecked;
+  if (nextCursor !== cursor) {
+    await env.DB.prepare("INSERT OR REPLACE INTO kv (k, v) VALUES ('sweep_cursor', ?)").bind(nextCursor).run().catch(() => {});
   }
 }
 
@@ -657,6 +739,9 @@ export default {
     return cors(req, env, res);
   },
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(pullLeavers(env));
+    ctx.waitUntil((async () => {
+      const hit429 = await pullLeavers(env);
+      if (!hit429) await sweepLeavers(env);
+    })());
   },
 };
