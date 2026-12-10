@@ -125,6 +125,9 @@
       full: ["You already linked 8 devices. Remove one on your dashboard, then try again.", "fas fa-link-slash"],
       denied: ["You did not allow Discord. Try again from the popup.", "fas fa-xmark"],
       busy: ["Discord is busy. Wait a few seconds and try again.", "fas fa-hourglass-half"],
+      servers: ["Your Discord account is in 100 servers already. Leave 1 server and try again.", "fas fa-server"],
+      banned: ["This Discord account cannot join the Moondiety server.", "fas fa-ban"],
+      expired: ["Verification timed out. Tap Verify with Discord again to start a fresh check.", "fas fa-clock"],
       bad: ["That link did not work. Copy a new one from the popup in Roblox.", "fas fa-link-slash"]
     };
     const t = texts[err] || texts.bad;

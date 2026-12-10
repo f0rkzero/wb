@@ -46,19 +46,24 @@ async function sign(env, data) {
   return body + "." + b64(sig);
 }
 
-async function unsign(env, tok) {
-  if (!tok) return null;
+async function unsignState(env, tok) {
+  if (!tok) return { ok: false, reason: "bad" };
   const [body, sig] = tok.split(".");
-  if (!body || !sig) return null;
+  if (!body || !sig) return { ok: false, reason: "bad" };
   try {
     const ok = await crypto.subtle.verify("HMAC", await hmacKey(env), unb64(sig), enc.encode(body));
-    if (!ok) return null;
+    if (!ok) return { ok: false, reason: "bad" };
     const data = JSON.parse(new TextDecoder().decode(unb64(body)));
-    if (!data.exp || data.exp < Date.now()) return null;
-    return data;
+    if (!data.exp || data.exp < Date.now()) return { ok: false, reason: "expired" };
+    return { ok: true, data };
   } catch {
-    return null;
+    return { ok: false, reason: "bad" };
   }
+}
+
+async function unsign(env, tok) {
+  const res = await unsignState(env, tok);
+  return res.ok ? res.data : null;
 }
 
 function getCookie(req, name) {
@@ -114,33 +119,47 @@ async function getSession(req, env) {
 async function login(req, env, url) {
   const next = url.searchParams.get("next") || "";
   const hwid = url.searchParams.get("hwid") || "";
+  const isWeb = next === "dashboard" || next === "leaderboard";
   let payload;
-  if (next === "dashboard" || next === "leaderboard") {
+  if (isWeb) {
     payload = { mode: next };
   } else {
     if (!HWID_RE.test(hwid)) return fail(env, "bad");
     payload = { hwid };
   }
-  const state = rand();
-  const tok = await sign(env, { state, ...payload, exp: Date.now() + 10 * 60 * 1000 });
+  const nonce = rand();
+  const ttlSec = isWeb ? 600 : 1800;
+  const tok = await sign(env, { state: nonce, ...payload, exp: Date.now() + ttlSec * 1000 });
   const q = new URLSearchParams({
     client_id: env.DISCORD_CLIENT_ID,
     redirect_uri: `${env.API_ORIGIN}/auth/callback`,
     response_type: "code",
     scope: "identify guilds.join",
-    state,
+    state: isWeb ? nonce : tok,
   });
-  return go(`https://discord.com/oauth2/authorize?${q}`, [cookie("mv_state", tok, 600)]);
+  return go(`https://discord.com/oauth2/authorize?${q}`, [cookie("mv_state", tok, ttlSec)]);
 }
 
 async function callback(req, env, url) {
   const clear = cookie("mv_state", "", 0);
-  const st = await unsign(env, getCookie(req, "mv_state"));
-  const state = url.searchParams.get("state");
-  const isWeb = st && (st.mode === "dashboard" || st.mode === "leaderboard" || st.mode === "dash");
-  if (!st || !state || st.state !== state || (!isWeb && !HWID_RE.test(st.hwid || ""))) return fail(env, "bad", [clear]);
+  const state = url.searchParams.get("state") || "";
   const code = url.searchParams.get("code");
   if (url.searchParams.get("error") || !code) return fail(env, "denied", [clear]);
+
+  let st = null;
+  let isWeb = false;
+  if (state.includes(".")) {
+    const paramRes = await unsignState(env, state);
+    if (!paramRes.ok) return fail(env, paramRes.reason === "expired" ? "expired" : "bad", [clear]);
+    st = paramRes.data;
+  } else {
+    const cookieRes = await unsignState(env, getCookie(req, "mv_state"));
+    if (!cookieRes.ok) return fail(env, cookieRes.reason === "expired" ? "expired" : "bad", [clear]);
+    if (!state || cookieRes.data.state !== state) return fail(env, "bad", [clear]);
+    st = cookieRes.data;
+    isWeb = st.mode === "dashboard" || st.mode === "leaderboard" || st.mode === "dash";
+  }
+  if (!st || (!isWeb && !HWID_RE.test(st.hwid || ""))) return fail(env, "bad", [clear]);
 
   const tr = await fetch(`${DISCORD}/oauth2/token`, {
     method: "POST",
@@ -177,7 +196,12 @@ async function callback(req, env, url) {
     body: JSON.stringify({ access_token: tok }),
   });
   if (jr.status === 429) return fail(env, "busy", [clear]);
-  if (jr.status !== 201 && jr.status !== 204) return fail(env, "bad", [clear]);
+  if (jr.status !== 201 && jr.status !== 204) {
+    const jerr = await jr.json().catch(() => null);
+    if (jerr && jerr.code === 30001) return fail(env, "servers", [clear]);
+    if (jr.status === 403 || (jerr && jerr.code === 40007)) return fail(env, "banned", [clear]);
+    return fail(env, "bad", [clear]);
+  }
 
   const now = Date.now();
   const encTok = rtok ? await encryptTok(env, rtok) : null;
