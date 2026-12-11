@@ -119,13 +119,16 @@
   };
 
   const initVerified = () => {
-    const err = new URLSearchParams(location.search).get("error");
+    const qp = new URLSearchParams(location.search);
+    const err = qp.get("error");
     if (!err) return;
+    const code = (qp.get("code") || "").replace(/[^A-Za-z0-9_:-]/g, "");
     const texts = {
       full: ["You already linked 8 devices. Remove one on your dashboard, then try again.", "fas fa-link-slash"],
       denied: ["You did not allow Discord. Try again from the popup.", "fas fa-xmark"],
       busy: ["Discord is busy. Wait a few seconds and try again.", "fas fa-hourglass-half"],
       servers: ["Your Discord account is in 100 servers already. Leave 1 server and try again.", "fas fa-server"],
+      unverified: ["Verify your Discord email or phone number first, then try again.", "fas fa-envelope"],
       banned: ["This Discord account cannot join the Moondiety server.", "fas fa-ban"],
       expired: ["Verification timed out. Tap Verify with Discord again to start a fresh check.", "fas fa-clock"],
       bad: ["That link did not work. Copy a new one from the popup in Roblox.", "fas fa-link-slash"]
@@ -141,7 +144,7 @@
     ic.textContent = "";
     ic.appendChild(el("i", t[1]));
     byId("vtitle").textContent = "Not verified yet";
-    byId("vsub").textContent = t[0];
+    byId("vsub").textContent = code ? t[0] + " (" + code + ")" : t[0];
     const steps = byId("vsteps");
     if (steps) steps.hidden = true;
     const main = byId("vmain");

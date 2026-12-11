@@ -103,7 +103,8 @@ function go(url, cookies = []) {
   return res;
 }
 
-const fail = (env, why, cookies) => go(`${env.SITE_ORIGIN}/verified?error=${why}`, cookies);
+const fail = (env, why, cookies, code) =>
+  go(`${env.SITE_ORIGIN}/verified?error=${why}${code ? "&code=" + encodeURIComponent(code) : ""}`, cookies);
 
 function rand() {
   const a = new Uint8Array(24);
@@ -150,16 +151,30 @@ async function callback(req, env, url) {
   let isWeb = false;
   if (state.includes(".")) {
     const paramRes = await unsignState(env, state);
-    if (!paramRes.ok) return fail(env, paramRes.reason === "expired" ? "expired" : "bad", [clear]);
+    if (!paramRes.ok) {
+      const tag = paramRes.reason === "expired" ? "expired" : "bad";
+      console.error("[verify_fail]", tag, "st_param", state.length);
+      return fail(env, tag, [clear], tag === "expired" ? "st_exp" : "st_sig");
+    }
     st = paramRes.data;
   } else {
     const cookieRes = await unsignState(env, getCookie(req, "mv_state"));
-    if (!cookieRes.ok) return fail(env, cookieRes.reason === "expired" ? "expired" : "bad", [clear]);
-    if (!state || cookieRes.data.state !== state) return fail(env, "bad", [clear]);
+    if (!cookieRes.ok) {
+      const tag = cookieRes.reason === "expired" ? "expired" : "bad";
+      console.error("[verify_fail]", tag, "st_cookie", Boolean(getCookie(req, "mv_state")));
+      return fail(env, tag, [clear], tag === "expired" ? "ck_exp" : "ck_miss");
+    }
+    if (!state || cookieRes.data.state !== state) {
+      console.error("[verify_fail]", "bad", "ck_mismatch");
+      return fail(env, "bad", [clear], "ck_mis");
+    }
     st = cookieRes.data;
     isWeb = st.mode === "dashboard" || st.mode === "leaderboard" || st.mode === "dash";
   }
-  if (!st || (!isWeb && !HWID_RE.test(st.hwid || ""))) return fail(env, "bad", [clear]);
+  if (!st || (!isWeb && !HWID_RE.test(st.hwid || ""))) {
+    console.error("[verify_fail]", "bad", "st_hwid");
+    return fail(env, "bad", [clear], "st_hwid");
+  }
 
   const tr = await fetch(`${DISCORD}/oauth2/token`, {
     method: "POST",
@@ -172,13 +187,21 @@ async function callback(req, env, url) {
       redirect_uri: `${env.API_ORIGIN}/auth/callback`,
     }),
   });
-  if (tr.status === 429) return fail(env, "busy", [clear]);
-  if (!tr.ok) return fail(env, "bad", [clear]);
+  if (tr.status === 429) return fail(env, "busy", [clear], "tok_429");
+  if (!tr.ok) {
+    const terr = await tr.json().catch(() => null);
+    const tcode = `tok_${tr.status}${terr && terr.error ? "_" + terr.error : ""}`;
+    console.error("[verify_fail]", "bad", tcode);
+    return fail(env, "bad", [clear], tcode);
+  }
   const { access_token: tok, refresh_token: rtok } = await tr.json();
 
   const mr = await fetch(`${DISCORD}/users/@me`, { headers: { Authorization: `Bearer ${tok}` } });
-  if (mr.status === 429) return fail(env, "busy", [clear]);
-  if (!mr.ok) return fail(env, "bad", [clear]);
+  if (mr.status === 429) return fail(env, "busy", [clear], "me_429");
+  if (!mr.ok) {
+    console.error("[verify_fail]", "bad", `me_${mr.status}`);
+    return fail(env, "bad", [clear], `me_${mr.status}`);
+  }
   const user = await mr.json();
   const uid = user.id;
 
@@ -186,7 +209,7 @@ async function callback(req, env, url) {
     const have = await env.DB.prepare("SELECT discord_id FROM devices WHERE hwid = ?").bind(st.hwid).first();
     if (!have || have.discord_id !== uid) {
       const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM devices WHERE discord_id = ?").bind(uid).first();
-      if (row && row.n >= MAX_DEVICES) return fail(env, "full", [clear]);
+      if (row && row.n >= MAX_DEVICES) return fail(env, "full", [clear], "dev_full");
     }
   }
 
@@ -195,12 +218,15 @@ async function callback(req, env, url) {
     headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`, "Content-Type": "application/json" },
     body: JSON.stringify({ access_token: tok }),
   });
-  if (jr.status === 429) return fail(env, "busy", [clear]);
+  if (jr.status === 429) return fail(env, "busy", [clear], "join_429");
   if (jr.status !== 201 && jr.status !== 204) {
     const jerr = await jr.json().catch(() => null);
-    if (jerr && jerr.code === 30001) return fail(env, "servers", [clear]);
-    if (jr.status === 403 || (jerr && jerr.code === 40007)) return fail(env, "banned", [clear]);
-    return fail(env, "bad", [clear]);
+    const jcode = `join_${jr.status}${jerr && jerr.code ? "_" + jerr.code : ""}`;
+    console.error("[verify_fail]", jcode);
+    if (jerr && jerr.code === 30001) return fail(env, "servers", [clear], jcode);
+    if (jerr && jerr.code === 40002) return fail(env, "unverified", [clear], jcode);
+    if (jr.status === 403 || (jerr && jerr.code === 40007)) return fail(env, "banned", [clear], jcode);
+    return fail(env, "bad", [clear], jcode);
   }
 
   const now = Date.now();
