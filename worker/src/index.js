@@ -213,20 +213,37 @@ async function callback(req, env, url) {
     }
   }
 
-  const jr = await fetch(`${DISCORD}/guilds/${env.GUILD_ID}/members/${uid}`, {
-    method: "PUT",
-    headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ access_token: tok }),
+  const gm = await fetch(`${DISCORD}/guilds/${env.GUILD_ID}/members/${uid}`, {
+    headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}` },
   });
-  if (jr.status === 429) return fail(env, "busy", [clear], "join_429");
-  if (jr.status !== 201 && jr.status !== 204) {
-    const jerr = await jr.json().catch(() => null);
-    const jcode = `join_${jr.status}${jerr && jerr.code ? "_" + jerr.code : ""}`;
-    console.error("[verify_fail]", jcode);
-    if (jerr && jerr.code === 30001) return fail(env, "servers", [clear], jcode);
-    if (jerr && jerr.code === 40002) return fail(env, "unverified", [clear], jcode);
-    if (jr.status === 403 || (jerr && jerr.code === 40007)) return fail(env, "banned", [clear], jcode);
-    return fail(env, "bad", [clear], jcode);
+  if (gm.status === 429) return fail(env, "busy", [clear], "gm_429");
+  if (!gm.ok) {
+    const joinPayload = JSON.stringify({ access_token: tok });
+    const joinHeaders = { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`, "Content-Type": "application/json" };
+    let jr = await fetch(`${DISCORD}/guilds/${env.GUILD_ID}/members/${uid}`, {
+      method: "PUT",
+      headers: joinHeaders,
+      body: joinPayload,
+    });
+    if (jr.status === 404) {
+      await sleep(500);
+      jr = await fetch(`${DISCORD}/guilds/${env.GUILD_ID}/members/${uid}`, {
+        method: "PUT",
+        headers: joinHeaders,
+        body: joinPayload,
+      });
+    }
+    if (jr.status === 429) return fail(env, "busy", [clear], "join_429");
+    if (jr.status !== 201 && jr.status !== 204) {
+      const jerr = await jr.json().catch(() => null);
+      const jcode = `join_${jr.status}${jerr && jerr.code ? "_" + jerr.code : ""}`;
+      console.error("[verify_fail]", jcode, "uid=" + uid);
+      if (jerr && jerr.code === 30001) return fail(env, "servers", [clear], jcode);
+      if (jerr && jerr.code === 40002) return fail(env, "unverified", [clear], jcode);
+      if (jerr && jerr.code === 10013) return fail(env, "manual", [clear], jcode);
+      if (jr.status === 403 || (jerr && jerr.code === 40007)) return fail(env, "banned", [clear], jcode);
+      return fail(env, "bad", [clear], jcode);
+    }
   }
 
   const now = Date.now();
