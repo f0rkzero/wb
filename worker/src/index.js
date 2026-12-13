@@ -75,8 +75,8 @@ function getCookie(req, name) {
   return null;
 }
 
-function cookie(name, val, age) {
-  return `${name}=${val}; Max-Age=${age}; Path=/; Domain=.moondiety.com; HttpOnly; Secure; SameSite=Lax`;
+function cookie(name, val, age, httpOnly = true) {
+  return `${name}=${val}; Max-Age=${age}; Path=/; Domain=.moondiety.com;${httpOnly ? " HttpOnly;" : ""} Secure; SameSite=Lax`;
 }
 
 function cors(req, env, res) {
@@ -90,10 +90,10 @@ function cors(req, env, res) {
   return res;
 }
 
-function json(data, status = 200) {
+function json(data, status = 200, cacheControl = "no-store") {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+    headers: { "Content-Type": "application/json", "Cache-Control": cacheControl },
   });
 }
 
@@ -270,7 +270,7 @@ async function callback(req, env, url) {
   const age = 30 * 24 * 60 * 60;
   const ses = await sign(env, { discordId: uid, exp: now + age * 1000 });
   const dest = isWeb ? `${env.SITE_ORIGIN}/${st.mode === "dash" ? "dashboard" : st.mode}` : `${env.SITE_ORIGIN}/verified`;
-  return go(dest, [cookie("mv_session", ses, age), clear]);
+  return go(dest, [cookie("mv_session", ses, age), cookie("mv_in", "1", age, false), clear]);
 }
 
 async function status(req, env, url) {
@@ -331,7 +331,7 @@ async function getLbUpstream(env, sort) {
       await caches.default.put(
         cacheKey,
         new Response(JSON.stringify(raw), {
-          headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=180" },
+          headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" },
         })
       );
     }
@@ -370,7 +370,7 @@ async function me(req, env) {
       }
     }
   }
-  return json({
+  const res = json({
     discordId: uid,
     username: user.username,
     avatar: user.avatar ? `https://cdn.discordapp.com/avatars/${uid}/${user.avatar}.png` : null,
@@ -381,6 +381,10 @@ async function me(req, env) {
     stats: stats || null,
     devices: list.map((d) => ({ hwid: d.hwid, linkedAt: d.linked_at, lastSeen: d.last_seen })),
   });
+  if (!getCookie(req, "mv_in")) {
+    res.headers.append("Set-Cookie", cookie("mv_in", "1", 30 * 24 * 60 * 60, false));
+  }
+  return res;
 }
 
 async function getVerifiedUsersCount(env) {
@@ -538,7 +542,7 @@ async function getLeaderboardData(env, sort) {
       await caches.default.put(
         cacheKey,
         new Response(body, {
-          headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=180" },
+          headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" },
         })
       );
       await caches.default.put(
@@ -555,8 +559,12 @@ async function getLeaderboardData(env, sort) {
 async function leaderboard(req, env, url) {
   const q = url.searchParams.get("sort") || "playtime";
   const sort = STATS_SORTS.has(q) ? q : "playtime";
+  const isPub = url.searchParams.get("pub") === "1";
 
-  const [data, ses] = await Promise.all([getLeaderboardData(env, sort), getSession(req, env)]);
+  const [data, ses] = await Promise.all([
+    getLeaderboardData(env, sort),
+    isPub ? Promise.resolve(null) : getSession(req, env),
+  ]);
   let meUser = null;
   if (ses) {
     const ur = await env.DB.prepare("SELECT discord_id, username, avatar FROM users WHERE discord_id = ?").bind(ses.discordId).first();
@@ -570,7 +578,8 @@ async function leaderboard(req, env, url) {
   }
 
   const meRow = meUser && Array.isArray(data.ranked) ? data.ranked.find((x) => x.discordId === meUser.discordId) || null : null;
-  return json({ ready: data.ready, sort: data.sort, entries: data.entries, me: meRow, user: meUser, global: data.global });
+  const cc = isPub && data.ready ? "public, max-age=300" : "no-store";
+  return json({ ready: data.ready, sort: data.sort, entries: data.entries, me: meRow, user: meUser, global: data.global }, 200, cc);
 }
 
 async function privacy(req, env) {
@@ -609,6 +618,7 @@ async function unlink(req, env) {
 function logout() {
   const res = json({ ok: true });
   res.headers.append("Set-Cookie", cookie("mv_session", "", 0));
+  res.headers.append("Set-Cookie", cookie("mv_in", "", 0, false));
   return res;
 }
 

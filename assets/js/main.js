@@ -170,9 +170,14 @@
 
     var host = window.location.hostname;
     var isLocal = host === '127.0.0.1' || host === 'localhost';
+    var hasSession = document.cookie.indexOf('mv_in=1') !== -1;
     try {
       if (isLocal && new URLSearchParams(window.location.search).get('preview_pfp') === '1') {
         renderNavAccount({ username: 'zer0to8', avatar: '/media/zer0to8.png' });
+        return;
+      }
+      if (!hasSession) {
+        sessionStorage.removeItem('md_nav_user');
         return;
       }
       var raw = sessionStorage.getItem('md_nav_user');
@@ -180,11 +185,12 @@
         var cached = JSON.parse(raw);
         if (cached && cached.ts && Date.now() - cached.ts < 300000) {
           renderNavAccount(cached);
+          return;
         }
       }
     } catch (e) {}
 
-    if (isLocal) return;
+    if (isLocal || !hasSession) return;
 
     fetch('https://api.moondiety.com/api/me', { credentials: 'include' })
       .then(function (r) {
@@ -1387,7 +1393,9 @@
       if (lbTried[sort] && renderedInstant) return;
       lbTried[sort] = true;
 
-      fetch('https://api.moondiety.com/api/leaderboard?sort=' + encodeURIComponent(sort), { credentials: 'include' })
+      var isPub = document.cookie.indexOf('mv_in=1') === -1;
+      var lbUrl = 'https://api.moondiety.com/api/leaderboard?sort=' + encodeURIComponent(sort) + (isPub ? '&pub=1' : '');
+      fetch(lbUrl, { credentials: isPub ? 'omit' : 'include' })
         .then(function (r) {
           return r.ok ? r.json() : null;
         })
