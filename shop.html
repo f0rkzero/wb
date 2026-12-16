@@ -158,7 +158,7 @@
     }
     .pay-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 4px;
       padding: 4px;
       border-radius: 11px;
@@ -356,7 +356,7 @@
           <div class="plan-sub">Pay once &middot; Never expires</div>
           <div class="plan-divider"></div>
           <ul class="plan-list" style="margin-bottom:0;">
-            <li><i class="fas fa-check"></i> All normal features across 35+ games &amp; Universal</li>
+            <li><i class="fas fa-check"></i> All normal features across 45+ games &amp; Universal</li>
             <li><i class="fas fa-check"></i> Unlocks every Premium game tab &amp; extra tool</li>
             <li><i class="fas fa-check"></i> Works across every future update &amp; new game</li>
             <li><i class="fas fa-check"></i> Early access to upcoming scripts &amp; fixes</li>
@@ -365,12 +365,11 @@
         </div>
         <div class="plan-single-right">
           <div class="pay-tabs" role="tablist" aria-label="Checkout methods">
-            <button type="button" class="pay-tab active" data-pay-tab="official" aria-selected="true">Official</button>
-            <button type="button" class="pay-tab" data-pay-tab="reseller" aria-selected="false">Card &amp; Apps</button>
+            <button type="button" class="pay-tab active" data-pay-tab="instant" aria-selected="true">Instant</button>
             <button type="button" class="pay-tab" data-pay-tab="manual" aria-selected="false">Manual</button>
           </div>
 
-          <div class="pay-panel" data-pay-panel="official">
+          <div class="pay-panel" data-pay-panel="instant">
             <div class="pay-panel-head">
               <span class="pay-panel-title">Official Checkout</span>
               <span class="pay-live-pill"><span class="pay-live-dot"></span>Instant</span>
@@ -381,22 +380,17 @@
             <div class="pay-chips">
               <span class="pay-chip">USDT</span>
               <span class="pay-chip">ETH</span>
-              <span class="pay-chip">Litecoin (LTC)</span>
-              <span class="pay-chip">Bitcoin (BTC)</span>
+              <span class="pay-chip">LTC</span>
+              <span class="pay-chip">BTC</span>
             </div>
-            <div class="pay-or"><span>or</span></div>
             <a href="https://funpay.com/lots/offer?id=74581242" target="_blank" rel="noopener" class="btn-lg btn-ghost" style="width:100%;">
               <i class="fas fa-bolt"></i><span>Pay with FunPay</span>
             </a>
-            <p class="pay-note">Direct from Moondiety with instant delivery and full Discord support.</p>
-          </div>
-
-          <div class="pay-panel" data-pay-panel="reseller" hidden>
-            <div class="pay-panel-head">
-              <span class="pay-panel-title">Card, Apple Pay &amp; More</span>
-              <span class="pay-live-pill muted">Reseller</span>
-            </div>
-            <div class="pay-chips" style="margin-top:0;">
+            <div class="pay-or"><span>or reseller</span></div>
+            <a href="https://lunor.wtf/product/moondiety" target="_blank" rel="noopener" class="btn-lg btn-ghost" style="width:100%;">
+              <i class="fas fa-credit-card"></i><span>Card, Apple Pay &amp; More</span>
+            </a>
+            <div class="pay-chips" style="margin-bottom:0;">
               <span class="pay-chip">Apple Pay</span>
               <span class="pay-chip">Google Pay</span>
               <span class="pay-chip">Card</span>
@@ -404,10 +398,7 @@
               <span class="pay-chip">Pix</span>
               <span class="pay-chip">Venmo</span>
             </div>
-            <a href="https://lunor.wtf/product/moondiety" target="_blank" rel="noopener" class="btn-lg btn-white" style="width:100%;">
-              <i class="fas fa-credit-card"></i><span>Open Reseller Shop</span><i class="fas fa-chevron-right pill-chev"></i>
-            </a>
-            <p class="pay-note">Instant delivery via our authorized reseller. Payment issues are handled by the reseller; open a Discord ticket with proof to claim your Premium role.</p>
+            <p class="pay-note">After buying, run <b>/key redeem</b> and <b>/key role</b> in our Discord server to activate your key and claim your Premium role. Reseller payments are handled by the reseller.</p>
           </div>
 
           <div class="pay-panel" data-pay-panel="manual" hidden>
@@ -425,13 +416,13 @@
               <span class="pay-chip">PayMaya</span>
               <span class="pay-chip">GoTyme</span>
               <span class="pay-chip">Russian Methods</span>
-              <span class="pay-chip hi">Robux (2.5k)</span>
-              <span class="pay-chip hi">Gift Cards ($15)</span>
+              <span class="pay-chip">Robux</span>
+              <span class="pay-chip">Gift Cards</span>
             </div>
             <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="btn-lg btn-white" style="width:100%;">
               <i class="fab fa-discord"></i><span>Open Discord Ticket</span><i class="fas fa-chevron-right pill-chev"></i>
             </a>
-            <p class="pay-note">Open a ticket in Discord. Staff will guide you through payment and activate your key and Premium role.</p>
+            <p class="pay-note">Open a ticket in Discord for manual payment. Once delivered, use <b>/key redeem</b> and <b>/key role</b> in Discord.</p>
           </div>
         </div>
       </div>
@@ -441,7 +432,7 @@
   <div class="shop-benefits">
     <div class="shop-benefit">
       <h3>Official Instant Delivery</h3>
-      <p>Crypto (SellAuth) and FunPay deliver your Lifetime key right away.</p>
+      <p>Crypto (USDT, ETH, LTC, BTC) and FunPay deliver your Lifetime key right away.</p>
     </div>
     <div class="shop-benefit">
       <h3>Reseller Shop</h3>
@@ -449,11 +440,11 @@
     </div>
     <div class="shop-benefit">
       <h3>Manual Discord Tickets</h3>
-      <p>Open a ticket for Revolut, Zelle, Stripe, Robux (2.5k), Gift Cards ($15), and more (~24h).</p>
+      <p>Open a ticket for Revolut, Zelle, Stripe, Robux, Gift Cards, and more (~24h).</p>
     </div>
     <div class="shop-benefit">
-      <h3>Lifetime Never Renews</h3>
-      <p>One payment stays active across every future script, update, and VIP Discord role.</p>
+      <h3>Bot Commands in Discord</h3>
+      <p>Use <b>/key redeem</b>, <b>/key role</b>, <b>/key script</b>, and <b>/key reset-hwid</b> anytime.</p>
     </div>
   </div>
 </section>
@@ -475,7 +466,7 @@
         <span class="faq-chevron"><i class="fas fa-chevron-down"></i></span>
       </button>
       <div class="faq-panel"><div class="faq-panel-inner">
-        <p class="faq-desc">No. Moondiety is 100% keyless and all normal features across 35+ games and Universal Hub are free to use with no key.</p>
+        <p class="faq-desc">No. Moondiety is 100% keyless and all normal features across 45+ games and Universal Hub are free to use with no key.</p>
       </div></div>
     </div>
 
@@ -495,17 +486,17 @@
         <span class="faq-chevron"><i class="fas fa-chevron-down"></i></span>
       </button>
       <div class="faq-panel"><div class="faq-panel-inner">
-        <p class="faq-desc">Our official instant options are <strong>Crypto</strong> (USDT, ETH, LTC, BTC) and <strong>FunPay</strong>. For Apple Pay, Google Pay, CashApp, Card, Pix, or Venmo, use the <strong>Reseller Shop</strong> above. For Russian payment methods, Revolut, Paysafe, Bank Transfer, Zelle, Stripe, Gift Cards ($15), Robux (2.5k), GCash, PayMaya, or GoTyme, join <a href="https://discord.gg/moondiety" target="_blank" rel="noopener">discord.gg/moondiety</a> and open a manual payment ticket (usually takes about 24 hours).</p>
+        <p class="faq-desc">Under the <strong>Instant</strong> tab, you can use our official <strong>Crypto</strong> checkout (USDT, ETH, LTC, BTC), <strong>FunPay</strong>, or the <strong>Reseller Shop</strong> (Apple Pay, Google Pay, Card, CashApp, Pix, Venmo). Under the <strong>Manual</strong> tab, join <a href="https://discord.gg/moondiety" target="_blank" rel="noopener">discord.gg/moondiety</a> and open a manual payment ticket (~24h) for Revolut, Paysafe, Bank Transfer, Zelle, Stripe, Gift Cards, Robux, GCash, PayMaya, GoTyme, or Russian methods.</p>
       </div></div>
     </div>
 
     <div class="faq-card">
       <button type="button" class="faq-trigger" aria-expanded="false">
-        <span class="faq-title">How do I get my Premium role or payment help?</span>
+        <span class="faq-title">How do I redeem my key or get my Premium role?</span>
         <span class="faq-chevron"><i class="fas fa-chevron-down"></i></span>
       </button>
       <div class="faq-panel"><div class="faq-panel-inner">
-        <p class="faq-desc">If you bought from our official shop or the reseller, open a ticket in <a href="https://discord.gg/moondiety" target="_blank" rel="noopener">discord.gg/moondiety</a> with your payment proof to claim your Premium role. Please note our Discord team only handles payment support for our official shop and manual tickets, while reseller payment issues must go through the reseller.</p>
+        <p class="faq-desc">After buying, run <strong>/key redeem</strong> and <strong>/key role</strong> in <a href="https://discord.gg/moondiety" target="_blank" rel="noopener">discord.gg/moondiety</a> to activate your key and claim your Premium role right away. You can also use <strong>/key script</strong> or <strong>/key reset-hwid</strong> anytime. Please note our Discord team only handles payment support for our official shop and manual tickets, while reseller payment issues must go through the reseller.</p>
       </div></div>
     </div>
 
@@ -536,7 +527,7 @@
         <img src="/media/logo.png" alt="Moondiety Logo" width="24" height="24">
         <span class="footer-brand-name">Moondiety</span>
       </div>
-      <p class="footer-tagline">One keyless script for 35+ Roblox games and Universal Hub.</p>
+      <p class="footer-tagline">One keyless script for 45+ Roblox games and Universal Hub.</p>
       <div class="footer-status"><span class="footer-status-dot"></span><span>Loader online &middot; Keyless</span></div>
       <div class="footer-socials">
         <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="footer-social" aria-label="Discord"><i class="fab fa-discord"></i></a>
@@ -547,7 +538,7 @@
     <div class="footer-links-col">
       <h4 class="footer-heading">Product</h4>
       <a href="/#scripts" class="footer-link">Loader Script</a>
-      <a href="/#studio" class="footer-link">V2.4 Menu</a>
+      <a href="/#studio" class="footer-link">UI Preview</a>
       <a href="/games" class="footer-link">Supported Games</a>
       <a href="/#executors" class="footer-link">Executors</a>
     </div>

@@ -500,6 +500,147 @@
       tabs: [
         { name: 'Loader & Hub', items: ['Auto detected by Loader', 'Keyless & Free', '10 Built in Themes & Custom Accent', 'Save, Load & Share Configs', 'Dynamic Island & Watermark HUD', 'Active Keybinds Overlay', 'Auto Reload on Server Hop'] }
       ]
+    },
+    {
+      slug: 'fisch',
+      name: 'Fisch',
+      category: 'farming',
+      badge: 'AUTO',
+      featured: true,
+      img: '/media/games/fisch.webp',
+      summary: 'Full auto fishing with cast, shake, and reel tuning, auto sell, totems, crab cages, island travel, and Discord webhooks.',
+      tabs: [
+        { name: 'Fishing', items: ['Full Auto Fishing', 'Auto Equip Rod', 'Auto Cast & Cast Power', 'Auto Shake & Shake Interval', 'Auto Reel, Reel Mode & Reaction', 'Stall Recovery & Timeout'] },
+        { name: 'Economy', items: ['Auto Sell', 'Sell Every N Catches or Minutes', 'Go To Merchant & Sell Anywhere Pass', 'Sell Now', 'Auto Claim Daily & Advent Rewards', 'Shop Item Buyer'] },
+        { name: 'Items', items: ['Auto Use Totems & Interval', 'Auto Claim Crab Cages', 'Auto Bait & Bait Priority', 'Auto Favorite by Rarity or Mutation', 'Auto Fish Appraiser'] },
+        { name: 'Travel', items: ['Glide Travel to Islands, NPCs & Zones', 'Scan NPCs', 'Save & Warp to Bookmarks', 'Auto Event & Event Alerts', 'Island Hop'] },
+        { name: 'Extras', items: ['WalkSpeed & Fly', 'Anti Idle & Rejoin Server', 'FPS Cap & Disable 3D Rendering', 'Discord Catch & Event Webhooks'] }
+      ]
+    },
+    {
+      slug: 'murderers-vs-sheriffs-duels',
+      name: 'Murderers VS Sheriffs Duels',
+      category: 'combat',
+      badge: 'AUTO',
+      featured: true,
+      img: '/media/games/murderers-vs-sheriffs-duels.webp',
+      summary: 'Gun and knife silent aim, mouse aimlock, camera aimbot, triggerbot, hitbox expander, and full ESP.',
+      tabs: [
+        { name: 'Main', items: ['Teleport Behind Enemy', 'Teleport to Lobby', 'Move During Countdown', 'Auto Dodge Knives', 'Auto Hold Gun & Knife', 'Big Hitboxes (Enemies Only)'] },
+        { name: 'Gun', items: ['Silent Aim with Prediction & Wall Check', 'Shoot Through Walls', 'Mouse AimLock & Camera Aimbot', 'FOV Circle & Smoothness', 'Trigger Bot & Auto Shoot', 'No Gun Cooldown', 'Auto Gun Kill All', 'Custom Bullet Beam & Skin'] },
+        { name: 'Knife', items: ['Knife Silent Aim', 'TP Knife to Target', 'Fast Throw & No Cooldown', 'Throw Knife at Closest', 'Knife Kill Aura', 'Auto Knife Kill All'] },
+        { name: 'Visuals', items: ['Player & Teammate ESP', '3D Boxes & Chams', 'Health Bar & Distance'] }
+      ]
+    },
+    {
+      slug: 'anime-pixel-legends',
+      name: 'Anime Pixel Legends',
+      category: 'farming',
+      badge: 'AUTO',
+      img: '/media/games/anime-pixel-legends.webp',
+      summary: 'Smart mode queue for story, raids, boss rush, elemental rush, world bosses, pets, camp ramen, and guild rewards.',
+      tabs: [
+        { name: 'Modes', items: ['Priority Mode Queue (1 to 8)', 'Auto Story & Auto Difficulty', 'Auto Specials & Gear Abilities', 'Battle Speed & Wave Reset Farm', 'Auto Retry & Revive Tokens', 'Fix Stuck Fights & Rare Alerts'] },
+        { name: 'Bosses', items: ['Auto Solo Raid', 'Auto Boss Rush & Elemental Rush', 'Smart Element Teams', 'Auto World, Guild & Secret Bosses', 'Auto Arena & Solo Dungeon'] },
+        { name: 'Pets', items: ['Auto Hatch Eggs & Beast Eggs', 'Auto Equip Best Pet', 'Auto Fuse Spare Copies', 'Auto Sell Extra Pets with Shiny Keep'] },
+        { name: 'Camp', items: ['Auto Cook & Eat Ramen', 'Auto Tavern Quests'] },
+        { name: 'Guild & Rewards', items: ['Auto Join Guild & Guild Tasks', 'Auto Guild & Arena Shop', 'Auto Claim Rewards & Open Loot Bags'] }
+      ]
+    },
+    {
+      slug: 'snipe-for-animals',
+      name: 'Snipe For Animals',
+      category: 'farming',
+      badge: 'AUTO',
+      img: '/media/games/snipe-for-animals.webp',
+      summary: 'Auto snipe best targets by rarity, auto sell with mutated/tier keep filters, gun upgrades, bounty quests, and frost events.',
+      tabs: [
+        { name: 'Snipe', items: ['Auto Snipe', 'Best Targets Priority', 'Rarity Filter'] },
+        { name: 'Farm', items: ['Auto Sell & Sell All', 'Keep Tier & Keep Mutated', 'Equip Best', 'Claim Offline & Free Chest', 'Upgrade Plot & AFK Range', 'AFK x2 Boost'] },
+        { name: 'Shop', items: ['Auto Buy Gun & Equip Best', 'Auto Upgrade & Boost Range'] },
+        { name: 'Quests', items: ['Auto Claim Bounty', 'Auto Reroll Bounty'] },
+        { name: 'Events', items: ['Auto Frost Ores & Claim Track', 'Auto Yetis & Snow Globe Golem'] }
+      ]
+    },
+    {
+      slug: 'throw-an-egg-into-space',
+      name: 'Throw An Egg Into Space',
+      category: 'farming',
+      badge: 'AUTO',
+      img: '/media/games/throw-an-egg-into-space.webp',
+      summary: 'Auto toss with Perfect Toss, auto lift, auto bench/pet/trail upgrades, rarity equip, and smart pet auto sell.',
+      tabs: [
+        { name: 'Main', items: ['Auto Toss Egg & Perfect Toss', 'Toss Meter Picker', 'Auto Click Luck Boost', 'Auto Skip Hatching', 'Auto Lift & Lift Boost', 'Claim All Rewards'] },
+        { name: 'Auto', items: ['Auto Upgrade Bench & Trail', 'Auto Unlock +1 Pets', 'Auto Equip Best & Rarity', 'Auto Sell Pets by Rarity', 'Auto Favorite by Rarity'] }
+      ]
+    },
+    {
+      slug: 'spts',
+      name: 'Super Power Training Simulator',
+      category: 'combat',
+      badge: 'AUTO',
+      img: '/media/games/spts.webp',
+      summary: 'Fist, body, psychic, and speed auto farm, auto weight equip, punch/R-stacking/soul auto kill, zone teleports, and webhooks.',
+      tabs: [
+        { name: 'Main', items: ['Anti Lag & Disable 3D Rendering', 'Auto Reconnect & Safe Respawn', 'Anti AFK & Anti Snipe'] },
+        { name: 'Farming', items: ['Auto Farm Fist Strength', 'Auto Farm Body Toughness & Death Grind', 'Auto Farm Psychic Power', 'Auto Farm Speed & Jump Force', 'Auto Equip Weights (100 LB to 100 TON)'] },
+        { name: 'Auto Kill', items: ['Punch Auto Kill', 'Kill Selected R Stacking', 'Auto Soul Attack'] },
+        { name: 'Misc', items: ['Auto Claim Quests & Sath Quests', 'Name & Status ESP'] },
+        { name: 'Locations', items: ['Training Zone Teleports (Ice Pool to 1QA Island)'] },
+        { name: 'Webhook', items: ['Discord Webhook Alerts'] }
+      ]
+    },
+    {
+      slug: 'road-to-area-51',
+      name: 'Road To Area 51',
+      category: 'survival',
+      badge: 'AUTO',
+      img: '/media/games/road-to-area-51.webp',
+      summary: 'Auto drive truck with boost, auto repair and refuel, grab/loot reach, enemy and loot ESP, and quick truck teleport.',
+      tabs: [
+        { name: 'Truck', items: ['Auto Drive & Use Boost', 'Auto Repair & Refuel', 'Auto Buy Gas & Upgrade'] },
+        { name: 'Loot', items: ['Auto Grab & Stow After Pickup', 'Auto Loot with Custom Reach', 'Auto Sell'] },
+        { name: 'Visuals', items: ['Enemies, Loot & Shops ESP', 'Show Names & Max Distance', 'Fullbright'] },
+        { name: 'Player', items: ['Fly & Fly Speed', 'Noclip & WalkSpeed', 'Infinite Jump', 'Instant Interact', 'Teleport to Truck'] }
+      ]
+    },
+    {
+      slug: 'find-the-anomality',
+      name: 'Find The Anomality',
+      category: 'survival',
+      badge: 'AUTO',
+      img: '/media/games/find-the-anomality.webp',
+      summary: 'Auto shoot anomaly passengers, anomaly detection and ping alerts, passenger/anomaly ESP, party queue, and code redeemer.',
+      tabs: [
+        { name: 'Lobby', items: ['Create Party & Member Picker', 'Auto Queue', 'Difficulty & Friends Only'] },
+        { name: 'Anomaly', items: ['Shoot & Auto Shoot Anomaly', 'Detect Anomaly', 'Ping Anomaly Alerts'] },
+        { name: 'Visual', items: ['Passenger ESP & Size', 'Anomaly ESP & Size'] },
+        { name: 'Code', items: ['Redeem All Codes', 'Claim Group Reward'] }
+      ]
+    },
+    {
+      slug: 'ink-game',
+      name: 'Ink Game',
+      category: 'survival',
+      badge: 'AUTO',
+      liveListPending: true,
+      img: '/media/games/ink-game.webp',
+      summary: 'Loads right away inside Roblox with dedicated Ink Game tools.',
+      tabs: [
+        { name: 'Loader & Hub', items: ['Auto detected by Loader', 'Keyless & Free', '10 Built in Themes & Custom Accent', 'Save, Load & Share Configs', 'Dynamic Island & Watermark HUD', 'Active Keybinds Overlay', 'Auto Reload on Server Hop'] }
+      ]
+    },
+    {
+      slug: 'steal-a-brainrot',
+      name: 'Steal A Brainrot',
+      category: 'farming',
+      badge: 'AUTO',
+      liveListPending: true,
+      img: '/media/games/steal-a-brainrot.webp',
+      summary: 'Loads right away inside Roblox with dedicated Steal A Brainrot tools.',
+      tabs: [
+        { name: 'Loader & Hub', items: ['Auto detected by Loader', 'Keyless & Free', '10 Built in Themes & Custom Accent', 'Save, Load & Share Configs', 'Dynamic Island & Watermark HUD', 'Active Keybinds Overlay', 'Auto Reload on Server Hop'] }
+      ]
     }
   ];
 
@@ -592,7 +733,7 @@
     if (countEl) {
       countEl.textContent = state.query || state.cat !== 'all'
         ? visible.length + ' of ' + GAMES.length + ' shown'
-        : '35+ games + Universal';
+        : '45+ games + Universal';
     }
 
     if (!visible.length) {
@@ -750,7 +891,7 @@
     var footNote = createEl('span', 'gd-foot-note', 'Plus saved configs, 10 built in themes, custom accent, Dynamic Island, and Keybinds HUD in every game.');
     var footLink = createEl('a', 'hero-text-link gd-preview-link');
     footLink.href = '/#studio';
-    footLink.appendChild(createEl('span', '', 'Try V2.4 Menu Preview'));
+    footLink.appendChild(createEl('span', '', 'Try Live UI Preview'));
     footLink.appendChild(createEl('i', 'fas fa-chevron-right'));
     foot.appendChild(footNote);
     foot.appendChild(footLink);

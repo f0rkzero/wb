@@ -568,7 +568,7 @@
     else addSoon("Total Playtime");
     if (ready && g.totalRuns > 0) addLive(fmtNum(g.totalRuns), "Total Runs");
     else addSoon("Total Runs");
-    addLive(ready && g.gamesTracked > 0 ? fmtNum(g.gamesTracked) : "35+", "Games Supported");
+    addLive(ready && g.gamesTracked > 0 ? fmtNum(g.gamesTracked) : "45+", "Games Supported");
 
     box.appendChild(grid);
   };
