@@ -156,6 +156,17 @@
       text-decoration: underline;
       text-underline-offset: 3px;
     }
+    .manual-methods-group + .manual-methods-group {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .manual-methods-note {
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: var(--text-dim);
+      line-height: 1.45;
+    }
     @media (max-width: 960px) {
       .shop-benefits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .shop-benefit { border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
@@ -232,7 +243,7 @@
 <section class="section" style="padding-top:14px;">
   <div class="shop-notice">
     <i class="fas fa-circle-info"></i>
-    <span>PayPal automatic checkout is currently offline. Use <b>Instant Crypto Checkout</b> below or open a Discord ticket for manual payment methods.</span>
+    <span>Official instant delivery is available via <b>Crypto</b> (USDT, ETH, LTC, BTC) and <b>FunPay</b>. You can also use the <b>Reseller Shop</b> for Card, Apple Pay, Google Pay, CashApp, Pix, and Venmo, or open a Discord ticket for manual payment.</span>
   </div>
 
   <div class="plan-single">
@@ -257,14 +268,32 @@
             <a href="https://moondiety.mysellauth.com/product/moondiety-scripts-premium" target="_blank" rel="noopener" class="btn-lg btn-white">
               <span>Instant Crypto Checkout</span><i class="fas fa-chevron-right pill-chev"></i>
             </a>
+            <a href="https://funpay.com/lots/offer?id=74581242" target="_blank" rel="noopener" class="btn-lg btn-ghost">
+              <i class="fas fa-bolt"></i><span>FunPay (Instant Delivery)</span>
+            </a>
+            <a href="https://lunor.wtf/product/moondiety" target="_blank" rel="noopener" class="btn-lg btn-ghost">
+              <i class="fas fa-store"></i><span>Reseller Shop (Instant Delivery)</span>
+            </a>
             <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="btn-lg btn-ghost">
               <i class="fab fa-discord"></i><span>Manual Payment (Open Ticket)</span>
             </a>
           </div>
           <div class="manual-methods-box">
-            <div class="manual-methods-label">Accepted Manual Payment Methods</div>
-            <div class="manual-methods-list">
-              PayPal Balance &bull; Revolut &bull; Paysafe &bull; CashApp &bull; Apple Pay &bull; Bank Transfer &bull; Zelle &bull; Venmo &bull; Stripe &bull; FunPay
+            <div class="manual-methods-group">
+              <div class="manual-methods-label">Official Crypto</div>
+              <div class="manual-methods-list">USDT &bull; ETH &bull; Litecoin (LTC) &bull; Bitcoin (BTC)</div>
+            </div>
+            <div class="manual-methods-group">
+              <div class="manual-methods-label">Reseller Shop Methods</div>
+              <div class="manual-methods-list">Apple Pay &bull; Google Pay &bull; CashApp &bull; Card &bull; Pix &bull; Venmo</div>
+              <div class="manual-methods-note">Reseller payments are handled by the reseller.</div>
+            </div>
+            <div class="manual-methods-group">
+              <div class="manual-methods-label">Manual Ticket Methods (~24h)</div>
+              <div class="manual-methods-list">
+                Russian Payment Methods &bull; Revolut &bull; Paysafe &bull; Bank Transfer &bull; Zelle &bull; Stripe &bull; Gift Cards ($15) &bull; Robux (2.5k) &bull; GCash &bull; PayMaya &bull; GoTyme
+              </div>
+              <div class="manual-methods-note" style="margin-top:8px;">Open a Discord ticket with your payment proof to claim your Premium role.</div>
             </div>
           </div>
         </div>
@@ -274,20 +303,20 @@
 
   <div class="shop-benefits">
     <div class="shop-benefit">
-      <h3>Instant Crypto Delivery</h3>
-      <p>SellAuth delivers your access right away after your crypto payment confirms.</p>
+      <h3>Official Instant Delivery</h3>
+      <p>Crypto (SellAuth) and FunPay deliver your Lifetime key right away.</p>
     </div>
     <div class="shop-benefit">
-      <h3>Discord Support</h3>
-      <p>Open a Discord ticket for PayPal Balance, Revolut, CashApp, Apple Pay, and more.</p>
+      <h3>Reseller Shop</h3>
+      <p>Supports Apple Pay, Google Pay, CashApp, Card, Pix, and Venmo.</p>
+    </div>
+    <div class="shop-benefit">
+      <h3>Manual Discord Tickets</h3>
+      <p>Open a ticket for Revolut, Zelle, Stripe, Robux (2.5k), Gift Cards ($15), and more (~24h).</p>
     </div>
     <div class="shop-benefit">
       <h3>Lifetime Never Renews</h3>
-      <p>One $10 payment stays active across every future script and update.</p>
-    </div>
-    <div class="shop-benefit">
-      <h3>Keyless by Default</h3>
-      <p>Zero Linkvertise or Lootlabs pages even if you never upgrade.</p>
+      <p>One payment stays active across every future script, update, and VIP Discord role.</p>
     </div>
   </div>
 </section>
@@ -325,21 +354,21 @@
 
     <div class="faq-card">
       <button type="button" class="faq-trigger" aria-expanded="false">
-        <span class="faq-title">How do I pay with Crypto or other methods?</span>
+        <span class="faq-title">How do I pay with Crypto, FunPay, Card, or other methods?</span>
         <span class="faq-chevron"><i class="fas fa-chevron-down"></i></span>
       </button>
       <div class="faq-panel"><div class="faq-panel-inner">
-        <p class="faq-desc">For crypto, click <strong>Instant Crypto Checkout</strong> above. For PayPal Balance, Revolut, Paysafe, CashApp, Apple Pay, Bank Transfer, Zelle, Venmo, Stripe, or FunPay, join <a href="https://discord.gg/moondiety" target="_blank" rel="noopener">discord.gg/moondiety</a> and open a ticket.</p>
+        <p class="faq-desc">Our official instant options are <strong>Crypto</strong> (USDT, ETH, LTC, BTC) and <strong>FunPay</strong>. For Apple Pay, Google Pay, CashApp, Card, Pix, or Venmo, use the <strong>Reseller Shop</strong> above. For Russian payment methods, Revolut, Paysafe, Bank Transfer, Zelle, Stripe, Gift Cards ($15), Robux (2.5k), GCash, PayMaya, or GoTyme, join <a href="https://discord.gg/moondiety" target="_blank" rel="noopener">discord.gg/moondiety</a> and open a manual payment ticket (usually takes about 24 hours).</p>
       </div></div>
     </div>
 
     <div class="faq-card">
       <button type="button" class="faq-trigger" aria-expanded="false">
-        <span class="faq-title">Is automated PayPal working right now?</span>
+        <span class="faq-title">How do I get my Premium role or payment help?</span>
         <span class="faq-chevron"><i class="fas fa-chevron-down"></i></span>
       </button>
       <div class="faq-panel"><div class="faq-panel-inner">
-        <p class="faq-desc">Automated PayPal checkout is offline right now, so use Crypto checkout or open a Discord ticket and send PayPal Balance manually with our staff.</p>
+        <p class="faq-desc">If you bought from our official shop or the reseller, open a ticket in <a href="https://discord.gg/moondiety" target="_blank" rel="noopener">discord.gg/moondiety</a> with your payment proof to claim your Premium role. Please note our Discord team only handles payment support for our official shop and manual tickets, while reseller payment issues must go through the reseller.</p>
       </div></div>
     </div>
 
