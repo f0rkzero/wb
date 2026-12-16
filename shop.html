@@ -156,133 +156,114 @@
       text-decoration: underline;
       text-underline-offset: 3px;
     }
-    .pay-group {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    .pay-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 16px;
     }
-    .pay-group + .pay-group {
-      margin-top: 14px;
-    }
-    .pay-group-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10.5px;
+    .pay-tab {
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
       font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      padding-left: 2px;
+      color: var(--text-muted);
+      background: transparent;
+      text-align: center;
+      white-space: nowrap;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
     }
-    .pay-group-label.official {
-      color: var(--pink-light);
+    .pay-tab:hover {
+      color: #ffffff;
     }
-    .pay-group-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--brand);
-      box-shadow: 0 0 8px var(--brand);
+    .pay-tab.active {
+      color: #ffffff;
+      background: rgba(235, 30, 85, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 0 1px rgba(235, 30, 85, 0.38);
     }
-    .pay-opt {
+    .pay-panel[hidden] {
+      display: none;
+    }
+    .pay-panel-head {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      text-decoration: none;
-      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
     }
-    .pay-opt:hover {
-      background: rgba(255, 255, 255, 0.055);
-      border-color: rgba(255, 255, 255, 0.22);
-      transform: translateY(-1px);
-    }
-    .pay-opt.is-official {
-      background: linear-gradient(135deg, rgba(235, 30, 85, 0.12) 0%, rgba(255, 255, 255, 0.035) 100%);
-      border-color: rgba(235, 30, 85, 0.32);
-    }
-    .pay-opt.is-official:hover {
-      background: linear-gradient(135deg, rgba(235, 30, 85, 0.18) 0%, rgba(255, 255, 255, 0.05) 100%);
-      border-color: rgba(235, 30, 85, 0.55);
-    }
-    .pay-opt-ic {
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 15px;
-      color: var(--text-light);
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    .pay-opt.is-official .pay-opt-ic {
-      background: rgba(235, 30, 85, 0.16);
-      border-color: rgba(235, 30, 85, 0.34);
-      color: var(--pink-light);
-    }
-    .pay-opt-body {
-      display: block;
-      flex: 1;
-      min-width: 0;
-    }
-    .pay-opt-top {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .pay-opt-title {
+    .pay-panel-title {
       font-size: 14px;
       font-weight: 600;
       color: #ffffff;
-      line-height: 1.25;
     }
-    .pay-opt-badge {
-      padding: 2px 7px;
+    .pay-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
       border-radius: 999px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 600;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    .pay-opt-badge.good {
       color: #34d399;
       background: rgba(52, 211, 153, 0.1);
-      border-color: rgba(52, 211, 153, 0.28);
+      border: 1px solid rgba(52, 211, 153, 0.25);
     }
-    .pay-opt-sub {
-      display: block;
-      font-size: 12px;
+    .pay-live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #34d399;
+    }
+    .pay-live-pill.muted {
       color: var(--text-muted);
-      line-height: 1.45;
-      margin-top: 3px;
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.1);
     }
-    .pay-opt-arr {
+    .pay-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+    .pay-chip {
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-light);
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.085);
+    }
+    .pay-chip.hi {
+      color: var(--pink-light);
+      background: rgba(235, 30, 85, 0.1);
+      border-color: rgba(235, 30, 85, 0.28);
+    }
+    .pay-or {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0;
       font-size: 11px;
       color: var(--text-dim);
-      flex-shrink: 0;
-      transition: transform 0.18s ease, color 0.18s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
     }
-    .pay-opt:hover .pay-opt-arr {
-      transform: translateX(2px);
-      color: #ffffff;
+    .pay-or::before,
+    .pay-or::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.08);
     }
-    .pay-foot-note {
+    .pay-note {
       margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--text-dim);
       line-height: 1.5;
     }
@@ -383,48 +364,74 @@
           </ul>
         </div>
         <div class="plan-single-right">
-          <div class="pay-group">
-            <div class="pay-group-label official"><span class="pay-group-dot"></span><span>Official Shop</span></div>
-            <a href="https://moondiety.mysellauth.com/product/moondiety-scripts-premium" target="_blank" rel="noopener" class="pay-opt is-official">
-              <span class="pay-opt-ic"><i class="fas fa-coins"></i></span>
-              <span class="pay-opt-body">
-                <span class="pay-opt-top"><span class="pay-opt-title">Pay with Crypto</span><span class="pay-opt-badge good">INSTANT</span></span>
-                <span class="pay-opt-sub">USDT &middot; ETH &middot; Litecoin (LTC) &middot; Bitcoin (BTC)</span>
-              </span>
-              <i class="fas fa-chevron-right pay-opt-arr"></i>
-            </a>
-            <a href="https://funpay.com/lots/offer?id=74581242" target="_blank" rel="noopener" class="pay-opt is-official">
-              <span class="pay-opt-ic"><i class="fas fa-bolt"></i></span>
-              <span class="pay-opt-body">
-                <span class="pay-opt-top"><span class="pay-opt-title">Pay with FunPay</span><span class="pay-opt-badge good">INSTANT</span></span>
-                <span class="pay-opt-sub">Official FunPay listing</span>
-              </span>
-              <i class="fas fa-chevron-right pay-opt-arr"></i>
-            </a>
+          <div class="pay-tabs" role="tablist" aria-label="Checkout methods">
+            <button type="button" class="pay-tab active" data-pay-tab="official" aria-selected="true">Official</button>
+            <button type="button" class="pay-tab" data-pay-tab="reseller" aria-selected="false">Card &amp; Apps</button>
+            <button type="button" class="pay-tab" data-pay-tab="manual" aria-selected="false">Manual</button>
           </div>
 
-          <div class="pay-group">
-            <div class="pay-group-label"><span>Other Ways to Buy</span></div>
-            <a href="https://lunor.wtf/product/moondiety" target="_blank" rel="noopener" class="pay-opt">
-              <span class="pay-opt-ic"><i class="fas fa-credit-card"></i></span>
-              <span class="pay-opt-body">
-                <span class="pay-opt-top"><span class="pay-opt-title">Card, Apple Pay &amp; More</span><span class="pay-opt-badge">RESELLER</span></span>
-                <span class="pay-opt-sub">Apple Pay &middot; Google Pay &middot; CashApp &middot; Card &middot; Pix &middot; Venmo</span>
-              </span>
-              <i class="fas fa-chevron-right pay-opt-arr"></i>
+          <div class="pay-panel" data-pay-panel="official">
+            <div class="pay-panel-head">
+              <span class="pay-panel-title">Official Checkout</span>
+              <span class="pay-live-pill"><span class="pay-live-dot"></span>Instant</span>
+            </div>
+            <a href="https://moondiety.mysellauth.com/product/moondiety-scripts-premium" target="_blank" rel="noopener" class="btn-lg btn-white" style="width:100%;">
+              <i class="fas fa-coins"></i><span>Pay with Crypto</span><i class="fas fa-chevron-right pill-chev"></i>
             </a>
-            <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="pay-opt">
-              <span class="pay-opt-ic"><i class="fab fa-discord"></i></span>
-              <span class="pay-opt-body">
-                <span class="pay-opt-top"><span class="pay-opt-title">Manual Payment</span><span class="pay-opt-badge">~24H</span></span>
-                <span class="pay-opt-sub">Revolut &middot; Paysafe &middot; Bank Transfer &middot; Zelle &middot; Stripe &middot; Gift Cards ($15) &middot; Robux (2.5k) &middot; GCash &middot; PayMaya &middot; GoTyme &middot; Russian methods</span>
-              </span>
-              <i class="fas fa-chevron-right pay-opt-arr"></i>
+            <div class="pay-chips">
+              <span class="pay-chip">USDT</span>
+              <span class="pay-chip">ETH</span>
+              <span class="pay-chip">Litecoin (LTC)</span>
+              <span class="pay-chip">Bitcoin (BTC)</span>
+            </div>
+            <div class="pay-or"><span>or</span></div>
+            <a href="https://funpay.com/lots/offer?id=74581242" target="_blank" rel="noopener" class="btn-lg btn-ghost" style="width:100%;">
+              <i class="fas fa-bolt"></i><span>Pay with FunPay</span>
             </a>
+            <p class="pay-note">Direct from Moondiety with instant delivery and full Discord support.</p>
           </div>
 
-          <div class="pay-foot-note">
-            Reseller payments are handled by the reseller. Bought a key? Open a Discord ticket with your payment proof to claim your Premium role.
+          <div class="pay-panel" data-pay-panel="reseller" hidden>
+            <div class="pay-panel-head">
+              <span class="pay-panel-title">Card, Apple Pay &amp; More</span>
+              <span class="pay-live-pill muted">Reseller</span>
+            </div>
+            <div class="pay-chips" style="margin-top:0;">
+              <span class="pay-chip">Apple Pay</span>
+              <span class="pay-chip">Google Pay</span>
+              <span class="pay-chip">Card</span>
+              <span class="pay-chip">CashApp</span>
+              <span class="pay-chip">Pix</span>
+              <span class="pay-chip">Venmo</span>
+            </div>
+            <a href="https://lunor.wtf/product/moondiety" target="_blank" rel="noopener" class="btn-lg btn-white" style="width:100%;">
+              <i class="fas fa-credit-card"></i><span>Open Reseller Shop</span><i class="fas fa-chevron-right pill-chev"></i>
+            </a>
+            <p class="pay-note">Instant delivery via our authorized reseller. Payment issues are handled by the reseller; open a Discord ticket with proof to claim your Premium role.</p>
+          </div>
+
+          <div class="pay-panel" data-pay-panel="manual" hidden>
+            <div class="pay-panel-head">
+              <span class="pay-panel-title">Manual Ticket</span>
+              <span class="pay-live-pill muted">~24h</span>
+            </div>
+            <div class="pay-chips" style="margin-top:0;">
+              <span class="pay-chip">Revolut</span>
+              <span class="pay-chip">Paysafe</span>
+              <span class="pay-chip">Bank Transfer</span>
+              <span class="pay-chip">Zelle</span>
+              <span class="pay-chip">Stripe</span>
+              <span class="pay-chip">GCash</span>
+              <span class="pay-chip">PayMaya</span>
+              <span class="pay-chip">GoTyme</span>
+              <span class="pay-chip">Russian Methods</span>
+              <span class="pay-chip hi">Robux (2.5k)</span>
+              <span class="pay-chip hi">Gift Cards ($15)</span>
+            </div>
+            <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="btn-lg btn-white" style="width:100%;">
+              <i class="fab fa-discord"></i><span>Open Discord Ticket</span><i class="fas fa-chevron-right pill-chev"></i>
+            </a>
+            <p class="pay-note">Open a ticket in Discord. Staff will guide you through payment and activate your key and Premium role.</p>
           </div>
         </div>
       </div>
@@ -573,5 +580,24 @@
   </div>
 </footer>
 <script src="/assets/js/main.js?v=25"></script>
+<script>
+(function () {
+  var tabs = document.querySelectorAll('[data-pay-tab]');
+  var panels = document.querySelectorAll('[data-pay-panel]');
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      var target = tab.getAttribute('data-pay-tab');
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      panels.forEach(function (p) {
+        p.hidden = p.getAttribute('data-pay-panel') !== target;
+      });
+    });
+  });
+})();
+</script>
 </body>
 </html>
