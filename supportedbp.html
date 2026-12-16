@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <link rel="stylesheet" href="/assets/css/main.css?v=21">
+  <link rel="stylesheet" href="/assets/css/animations.css?v=19">
   <style>
     html, body {
       min-height: 100%;
@@ -22,6 +24,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/assets/css/main.css?v=21">
+  <link rel="stylesheet" href="/assets/css/animations.css?v=19">
   <style>
     :root {
       --bg: #000000;
@@ -84,37 +88,11 @@
       width: 100%;
       max-width: 1120px;
       margin: 0 auto;
-      padding: 24px 24px 56px;
-    }
-
-    .bp-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 22px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-    }
-
-    .bp-brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      color: #f4f4f6;
-      user-select: none;
-    }
-
-    .bp-brand img {
-      width: 24px;
-      height: 24px;
-      object-fit: contain;
-      filter: drop-shadow(0 0 12px rgba(235, 30, 85, 0.45));
+      padding: var(--nav-h) 24px 56px;
     }
 
     .bp-live-pill {
+      margin-bottom: 14px;
       display: inline-flex;
       align-items: center;
       gap: 8px;
@@ -461,7 +439,7 @@
 
     @media (max-width: 580px) {
       .bp-shell {
-        padding: 18px 16px 40px;
+        padding: var(--nav-h) 16px 40px;
       }
 
       .bp-hero {
@@ -503,20 +481,59 @@
     }
   </style>
 </head>
-<body>
+<body class="dark-theme">
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo" aria-label="Moondiety Home">
+      <img class="nav-mark-img" src="/media/logo.png" alt="Moondiety Logo" width="24" height="24">
+      <span class="nav-logo-name">Moondiety</span>
+    </a>
+    <div class="nav-links" role="navigation" aria-label="Main navigation">
+      <a href="/" class="nav-link">Home</a>
+      <a href="/games" class="nav-link">Games</a>
+      <a href="/leaderboard" class="nav-link">Rankings</a>
+      <a href="/#executors" class="nav-link">Executors</a>
+      <a href="/shop" class="nav-link">Premium</a>
+    </div>
+    <div class="nav-actions">
+      <a href="/dashboard" class="nav-account-pill" id="nav-account-btn">
+        <span class="nav-acc-avatar" id="nav-acc-avatar"><i class="fas fa-user"></i></span>
+        <span class="nav-acc-label" id="nav-acc-label">Dashboard</span>
+      </a>
+      <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div class="mobile-overlay" id="mobile-overlay"></div>
+<div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+  <div class="mobile-menu-header">
+    <div class="mobile-menu-brand">
+      <img src="/media/logo.png" alt="Moondiety" width="24" height="24">
+      <span>Moondiety</span>
+    </div>
+    <button class="mobile-close" id="mobile-close" aria-label="Close menu"><i class="fas fa-times"></i></button>
+  </div>
+  <div class="mobile-menu-body">
+    <a href="/" class="mobile-link"><span>Home</span><i class="fas fa-chevron-right mobile-link-arrow"></i></a>
+    <a href="/games" class="mobile-link"><span>Games</span><i class="fas fa-chevron-right mobile-link-arrow"></i></a>
+    <a href="/leaderboard" class="mobile-link"><span>Rankings</span><i class="fas fa-chevron-right mobile-link-arrow"></i></a>
+    <a href="/#executors" class="mobile-link"><span>Executors</span><i class="fas fa-chevron-right mobile-link-arrow"></i></a>
+    <a href="/shop" class="mobile-link"><span>Premium</span><i class="fas fa-chevron-right mobile-link-arrow"></i></a>
+  </div>
+  <div class="mobile-menu-footer">
+    <a href="/dashboard" class="btn-glass-pill btn-glass-pill-lg" style="width:100%;"><span>Dashboard</span><i class="fas fa-chevron-right pill-chev"></i></a>
+  </div>
+</div>
+
   <div class="bp-shell">
-    <header class="bp-topbar">
-      <div class="bp-brand">
-        <img src="/media/logo.png" alt="Moondiety" width="24" height="24">
-        <span>Moondiety</span>
-      </div>
+    <section class="bp-hero">
       <div class="bp-live-pill">
         <span class="bp-live-dot"></span>
         <span>45 Active</span>
       </div>
-    </header>
-
-    <section class="bp-hero">
       <h1 class="bp-title">Supported <span class="bp-title-italic">Services</span></h1>
       <p class="bp-sub">Paste any link below to check if it is supported, or browse all 45 active services.</p>
 
@@ -542,6 +559,7 @@
     <footer class="bp-footer">&copy; <span id="bp-year">2026</span> Moondiety</footer>
   </div>
 
+  <script src="/assets/js/main.js?v=25"></script>
   <script>
     (function () {
       var GROUPS = [
