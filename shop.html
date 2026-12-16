@@ -156,16 +156,135 @@
       text-decoration: underline;
       text-underline-offset: 3px;
     }
-    .manual-methods-group + .manual-methods-group {
+    .pay-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pay-group + .pay-group {
+      margin-top: 14px;
+    }
+    .pay-group-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      padding-left: 2px;
+    }
+    .pay-group-label.official {
+      color: var(--pink-light);
+    }
+    .pay-group-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--brand);
+      box-shadow: 0 0 8px var(--brand);
+    }
+    .pay-opt {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      text-decoration: none;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+    .pay-opt:hover {
+      background: rgba(255, 255, 255, 0.055);
+      border-color: rgba(255, 255, 255, 0.22);
+      transform: translateY(-1px);
+    }
+    .pay-opt.is-official {
+      background: linear-gradient(135deg, rgba(235, 30, 85, 0.12) 0%, rgba(255, 255, 255, 0.035) 100%);
+      border-color: rgba(235, 30, 85, 0.32);
+    }
+    .pay-opt.is-official:hover {
+      background: linear-gradient(135deg, rgba(235, 30, 85, 0.18) 0%, rgba(255, 255, 255, 0.05) 100%);
+      border-color: rgba(235, 30, 85, 0.55);
+    }
+    .pay-opt-ic {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      color: var(--text-light);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .pay-opt.is-official .pay-opt-ic {
+      background: rgba(235, 30, 85, 0.16);
+      border-color: rgba(235, 30, 85, 0.34);
+      color: var(--pink-light);
+    }
+    .pay-opt-body {
+      display: block;
+      flex: 1;
+      min-width: 0;
+    }
+    .pay-opt-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pay-opt-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+    .pay-opt-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .pay-opt-badge.good {
+      color: #34d399;
+      background: rgba(52, 211, 153, 0.1);
+      border-color: rgba(52, 211, 153, 0.28);
+    }
+    .pay-opt-sub {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-top: 3px;
+    }
+    .pay-opt-arr {
+      font-size: 11px;
+      color: var(--text-dim);
+      flex-shrink: 0;
+      transition: transform 0.18s ease, color 0.18s ease;
+    }
+    .pay-opt:hover .pay-opt-arr {
+      transform: translateX(2px);
+      color: #ffffff;
+    }
+    .pay-foot-note {
       margin-top: 12px;
       padding-top: 10px;
       border-top: 1px solid rgba(255, 255, 255, 0.06);
-    }
-    .manual-methods-note {
-      margin-top: 4px;
       font-size: 11.5px;
       color: var(--text-dim);
-      line-height: 1.45;
+      line-height: 1.5;
     }
     @media (max-width: 960px) {
       .shop-benefits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -264,37 +383,48 @@
           </ul>
         </div>
         <div class="plan-single-right">
-          <div class="plan-actions">
-            <a href="https://moondiety.mysellauth.com/product/moondiety-scripts-premium" target="_blank" rel="noopener" class="btn-lg btn-white">
-              <span>Instant Crypto Checkout</span><i class="fas fa-chevron-right pill-chev"></i>
+          <div class="pay-group">
+            <div class="pay-group-label official"><span class="pay-group-dot"></span><span>Official Shop</span></div>
+            <a href="https://moondiety.mysellauth.com/product/moondiety-scripts-premium" target="_blank" rel="noopener" class="pay-opt is-official">
+              <span class="pay-opt-ic"><i class="fas fa-coins"></i></span>
+              <span class="pay-opt-body">
+                <span class="pay-opt-top"><span class="pay-opt-title">Pay with Crypto</span><span class="pay-opt-badge good">INSTANT</span></span>
+                <span class="pay-opt-sub">USDT &middot; ETH &middot; Litecoin (LTC) &middot; Bitcoin (BTC)</span>
+              </span>
+              <i class="fas fa-chevron-right pay-opt-arr"></i>
             </a>
-            <a href="https://funpay.com/lots/offer?id=74581242" target="_blank" rel="noopener" class="btn-lg btn-ghost">
-              <i class="fas fa-bolt"></i><span>FunPay (Instant Delivery)</span>
-            </a>
-            <a href="https://lunor.wtf/product/moondiety" target="_blank" rel="noopener" class="btn-lg btn-ghost">
-              <i class="fas fa-store"></i><span>Reseller Shop (Instant Delivery)</span>
-            </a>
-            <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="btn-lg btn-ghost">
-              <i class="fab fa-discord"></i><span>Manual Payment (Open Ticket)</span>
+            <a href="https://funpay.com/lots/offer?id=74581242" target="_blank" rel="noopener" class="pay-opt is-official">
+              <span class="pay-opt-ic"><i class="fas fa-bolt"></i></span>
+              <span class="pay-opt-body">
+                <span class="pay-opt-top"><span class="pay-opt-title">Pay with FunPay</span><span class="pay-opt-badge good">INSTANT</span></span>
+                <span class="pay-opt-sub">Official FunPay listing</span>
+              </span>
+              <i class="fas fa-chevron-right pay-opt-arr"></i>
             </a>
           </div>
-          <div class="manual-methods-box">
-            <div class="manual-methods-group">
-              <div class="manual-methods-label">Official Crypto</div>
-              <div class="manual-methods-list">USDT &bull; ETH &bull; Litecoin (LTC) &bull; Bitcoin (BTC)</div>
-            </div>
-            <div class="manual-methods-group">
-              <div class="manual-methods-label">Reseller Shop Methods</div>
-              <div class="manual-methods-list">Apple Pay &bull; Google Pay &bull; CashApp &bull; Card &bull; Pix &bull; Venmo</div>
-              <div class="manual-methods-note">Reseller payments are handled by the reseller.</div>
-            </div>
-            <div class="manual-methods-group">
-              <div class="manual-methods-label">Manual Ticket Methods (~24h)</div>
-              <div class="manual-methods-list">
-                Russian Payment Methods &bull; Revolut &bull; Paysafe &bull; Bank Transfer &bull; Zelle &bull; Stripe &bull; Gift Cards ($15) &bull; Robux (2.5k) &bull; GCash &bull; PayMaya &bull; GoTyme
-              </div>
-              <div class="manual-methods-note" style="margin-top:8px;">Open a Discord ticket with your payment proof to claim your Premium role.</div>
-            </div>
+
+          <div class="pay-group">
+            <div class="pay-group-label"><span>Other Ways to Buy</span></div>
+            <a href="https://lunor.wtf/product/moondiety" target="_blank" rel="noopener" class="pay-opt">
+              <span class="pay-opt-ic"><i class="fas fa-credit-card"></i></span>
+              <span class="pay-opt-body">
+                <span class="pay-opt-top"><span class="pay-opt-title">Card, Apple Pay &amp; More</span><span class="pay-opt-badge">RESELLER</span></span>
+                <span class="pay-opt-sub">Apple Pay &middot; Google Pay &middot; CashApp &middot; Card &middot; Pix &middot; Venmo</span>
+              </span>
+              <i class="fas fa-chevron-right pay-opt-arr"></i>
+            </a>
+            <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="pay-opt">
+              <span class="pay-opt-ic"><i class="fab fa-discord"></i></span>
+              <span class="pay-opt-body">
+                <span class="pay-opt-top"><span class="pay-opt-title">Manual Payment</span><span class="pay-opt-badge">~24H</span></span>
+                <span class="pay-opt-sub">Revolut &middot; Paysafe &middot; Bank Transfer &middot; Zelle &middot; Stripe &middot; Gift Cards ($15) &middot; Robux (2.5k) &middot; GCash &middot; PayMaya &middot; GoTyme &middot; Russian methods</span>
+              </span>
+              <i class="fas fa-chevron-right pay-opt-arr"></i>
+            </a>
+          </div>
+
+          <div class="pay-foot-note">
+            Reseller payments are handled by the reseller. Bought a key? Open a Discord ticket with your payment proof to claim your Premium role.
           </div>
         </div>
       </div>
