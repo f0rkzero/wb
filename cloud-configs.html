@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cloud Configs | Moondiety</title>
+  <link rel="icon" href="/media/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/cloud-configs.css">
+  <script src="/assets/js/cloud-configs.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="/dashboard">Moondiety Dashboard</a>
+      <a href="https://api.moondiety.com/auth/login?next=cloud-configs" id="sign-in" hidden>Sign in with Discord</a>
+    </header>
+    <h1>Cloud Configs</h1>
+    <p id="notice" role="status" aria-live="polite"></p>
+    <div class="panels">
+      <section>
+        <h2>My Configs</h2>
+        <form id="editor">
+          <label>Name <input name="name" maxlength="60" required></label>
+          <label>Universe ID <input name="universeId" inputmode="numeric" pattern="[1-9][0-9]{0,15}" required></label>
+          <label>UI scale <input name="uiScale" type="number" min="0.6" max="1.4" step="0.01" value="1" required></label>
+          <label class="inline"><input name="islandVisible" type="checkbox" checked> Show Island</label>
+          <label>Import preset <input id="import-file" type="file" accept=".json,application/json"></label>
+          <div class="actions">
+            <button type="submit" id="save">Save to Cloud</button>
+            <button type="reset">New</button>
+            <button type="button" id="download-editor">Download JSON</button>
+          </div>
+        </form>
+        <ul id="mine"></ul>
+      </section>
+      <section>
+        <h2>Community</h2>
+        <form class="lookup" id="lookup">
+          <label>Share code <input name="code" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required></label>
+          <button type="submit">Find</button>
+        </form>
+        <ul id="found"></ul>
+        <form class="lookup" id="filter">
+          <label>Universe ID <input name="universeId" inputmode="numeric" pattern="[1-9][0-9]{0,15}" placeholder="All games"></label>
+          <button type="submit">Filter</button>
+        </form>
+        <ul id="public"></ul>
+        <button type="button" id="more" hidden>Next page</button>
+        <button type="button" id="previous" hidden>Previous page</button>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
