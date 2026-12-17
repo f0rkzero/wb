@@ -25,9 +25,11 @@
           <label>UI scale <input name="uiScale" type="number" min="0.6" max="1.4" step="0.01" value="1" required></label>
           <label class="inline"><input name="islandVisible" type="checkbox" checked> Show Island</label>
           <label>Import preset <input id="import-file" type="file" accept=".json,application/json"></label>
+          <label>Preset Text <textarea id="import-text" rows="3" maxlength="4096" spellcheck="false"></textarea></label>
           <div class="actions">
             <button type="submit" id="save">Save to Cloud</button>
             <button type="reset">New</button>
+            <button type="button" id="load-editor">Load into Editor</button>
             <button type="button" id="download-editor">Download JSON</button>
           </div>
         </form>

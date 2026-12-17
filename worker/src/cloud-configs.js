@@ -12,7 +12,7 @@ export async function cloudConfigs(req, env, url, getSession, json) {
   if (writing && req.headers.get("Origin") !== env.SITE_ORIGIN) return json({ error: "Invalid origin" }, 403);
   const session = isPublic ? null : await getSession(req, env);
   if (!isPublic && !session) return json({ error: "Sign in with Discord first" }, 401);
-  if (!env.CONFIGS_API_KEY || !(env.CONFIGS_API_URL || env.STATS_API_URL)) {
+  if (!env.CONFIGS_API_KEY || !env.STATS_API_URL) {
     return json({ error: "Cloud Configs is unavailable" }, 503);
   }
 
@@ -42,7 +42,7 @@ export async function cloudConfigs(req, env, url, getSession, json) {
   if (session) headers["X-Configs-Owner"] = session.discordId;
   if (body) headers["Content-Type"] = "application/json";
   try {
-    const base = (env.CONFIGS_API_URL || env.STATS_API_URL).replace(/\/+$/, "");
+    const base = env.STATS_API_URL.replace(/\/+$/, "");
     if (!base.startsWith("https://")) return json({ error: "Cloud Configs is unavailable" }, 503);
     const result = await fetch(`${base}${pathname}${url.search}`, {
       method: req.method, headers, body, redirect: "error", signal: AbortSignal.timeout(7000),
