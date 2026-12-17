@@ -440,9 +440,12 @@
 
     const side = el("aside", "vd-side");
     const c1 = el("div", "vd-cell vrow-accent");
-    const cTop = el("div", "vrow-top");
-    cTop.append(el("h3", "", "Cloud Configs"), el("span", "vsoon", "SOON"));
-    c1.append(cTop, el("p", "", "Save your settings online and use them on any device."));
+    c1.append(
+      el("h3", "", "Cloud Configs"),
+      el("p", "", "Sync your presets across devices or find a public preset by game or code."),
+      link("/cloud-configs.html#my-configs", "vcta-sec vd-rank-btn", "fas fa-cloud", "My Configs"),
+      link("/cloud-configs.html#community", "vcta-sec vd-rank-btn", "fas fa-users", "Community Configs")
+    );
 
     const cPriv = el("div", "vd-cell");
     const pTop = el("div", "vrow-top");
@@ -568,7 +571,7 @@
     else addSoon("Total Playtime");
     if (ready && g.totalRuns > 0) addLive(fmtNum(g.totalRuns), "Total Runs");
     else addSoon("Total Runs");
-    addLive(ready && g.gamesTracked > 0 ? fmtNum(g.gamesTracked) : "45+", "Games Supported");
+    addLive(ready && g.gamesTracked > 0 ? fmtNum(g.gamesTracked) : "35+", "Games Supported");
 
     box.appendChild(grid);
   };

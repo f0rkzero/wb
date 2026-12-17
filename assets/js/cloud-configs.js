@@ -4,6 +4,7 @@
   const save = document.querySelector("#save");
   const signIn = document.querySelector("#sign-in");
   const notice = document.querySelector("#notice");
+  const importText = document.querySelector("#import-text");
   const filter = document.querySelector("#filter");
   const more = document.querySelector("#more");
   const previous = document.querySelector("#previous");
@@ -106,6 +107,10 @@
       const actions = document.createElement("div");
       actions.className = "actions";
       actions.append(button(own ? "Edit" : "Use in Editor", () => fillEditor(item, own ? item.id : null)));
+      actions.append(button("Copy Preset", async () => {
+        await navigator.clipboard.writeText(JSON.stringify(payload(item)));
+        notice.textContent = "Preset copied.";
+      }));
       actions.append(button("Download JSON", () => download(item)));
       if (item.code) actions.append(button("Copy Code", async () => {
         await navigator.clipboard.writeText(item.code);
@@ -169,6 +174,12 @@
   document.querySelector("#download-editor").addEventListener("click", () => {
     if (editor.reportValidity()) download(fromEditor());
   });
+  document.querySelector("#load-editor").addEventListener("click", () => act(() => {
+    if (!importText.value.trim()) throw new Error("Paste a preset first");
+    fillEditor(JSON.parse(importText.value));
+    importText.value = "";
+    notice.textContent = "Preset loaded into the editor.";
+  }));
   document.querySelector("#import-file").addEventListener("change", event => act(async () => {
     const file = event.target.files[0];
     if (!file) return;
