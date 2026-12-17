@@ -55,7 +55,9 @@ export async function cloudConfigs(req, env, url, getSession, json) {
   if (body) headers["Content-Type"] = "application/json";
   try {
     const base = (env.CONFIGS_API_URL || env.STATS_API_URL).replace(/\/+$/, "");
-    if (!base.startsWith("https://")) return json({ error: "Cloud Configs is unavailable" }, 503);
+    if (!base.startsWith("https://") && base !== "http://c-pl-1.apexnodes.xyz:10002") {
+      return json({ error: "Cloud Configs is unavailable" }, 503);
+    }
     const result = await fetch(`${base}${pathname}${url.search}`, {
       method: req.method,
       headers,
