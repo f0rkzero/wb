@@ -16,9 +16,21 @@ export async function cloudConfigs(req, env, url, getSession, json) {
     return json({ error: "Cloud Configs is unavailable" }, 503);
   }
 
+  let cacheKey = null;
+  if (isPublic) {
+    cacheKey = new Request(`https://api.moondiety.com/_cache/cfg${pathname}${url.search}`);
+    try {
+      if (typeof caches !== "undefined" && caches.default) {
+        const hit = await caches.default.match(cacheKey);
+        if (hit) return json(await hit.json(), 200, "public, max-age=60");
+      }
+    } catch {}
+  }
+
   let body;
   if (writing && /^\/api\/configs\/mine(?:\/[0-9a-f]{32})?$/.test(pathname)) {
-    if (req.headers.get("Content-Type")?.split(";")[0] !== "application/json") {
+    const ct = (req.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+    if (ct !== "application/json") {
       return json({ error: "Expected JSON" }, 415);
     }
     if (!req.body) return json({ error: "Expected JSON" }, 400);
@@ -45,9 +57,34 @@ export async function cloudConfigs(req, env, url, getSession, json) {
     const base = (env.CONFIGS_API_URL || env.STATS_API_URL).replace(/\/+$/, "");
     if (!base.startsWith("https://")) return json({ error: "Cloud Configs is unavailable" }, 503);
     const result = await fetch(`${base}${pathname}${url.search}`, {
-      method: req.method, headers, body, redirect: "error", signal: AbortSignal.timeout(7000),
+      method: req.method,
+      headers,
+      body,
+      redirect: "error",
+      signal: AbortSignal.timeout(7000),
     });
-    return json(await result.json(), result.status);
+    const data = await result.json();
+    if (isPublic && result.ok && cacheKey) {
+      try {
+        if (typeof caches !== "undefined" && caches.default) {
+          await caches.default.put(
+            cacheKey,
+            new Response(JSON.stringify(data), {
+              headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=60" },
+            })
+          );
+        }
+      } catch {}
+      return json(data, result.status, "public, max-age=60");
+    }
+    if (writing && result.ok && /^\/api\/configs\/mine\/[0-9a-f]{32}\/(?:publish|unpublish|delete)$/.test(pathname)) {
+      try {
+        if (typeof caches !== "undefined" && caches.default) {
+          await caches.default.delete(new Request("https://api.moondiety.com/_cache/cfg/api/configs/public"));
+        }
+      } catch {}
+    }
+    return json(data, result.status);
   } catch {
     return json({ error: "Cloud Configs is unavailable" }, 502);
   }
