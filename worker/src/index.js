@@ -1,3 +1,5 @@
+import { cloudConfigs } from "./cloud-configs.js";
+
 const HWID_RE = /^[A-Za-z0-9:_-]{8,200}$/;
 const MAX_DEVICES = 8;
 const DISCORD = "https://discord.com/api/v10";
@@ -120,7 +122,7 @@ async function getSession(req, env) {
 async function login(req, env, url) {
   const next = url.searchParams.get("next") || "";
   const hwid = url.searchParams.get("hwid") || "";
-  const isWeb = next === "dashboard" || next === "leaderboard";
+  const isWeb = next === "dashboard" || next === "leaderboard" || next === "cloud-configs";
   let payload;
   if (isWeb) {
     payload = { mode: next };
@@ -169,7 +171,7 @@ async function callback(req, env, url) {
       return fail(env, "bad", [clear], "ck_mis");
     }
     st = cookieRes.data;
-    isWeb = st.mode === "dashboard" || st.mode === "leaderboard" || st.mode === "dash";
+    isWeb = st.mode === "dashboard" || st.mode === "leaderboard" || st.mode === "dash" || st.mode === "cloud-configs";
   }
   if (!st || (!isWeb && !HWID_RE.test(st.hwid || ""))) {
     console.error("[verify_fail]", "bad", "st_hwid");
@@ -269,7 +271,8 @@ async function callback(req, env, url) {
 
   const age = 30 * 24 * 60 * 60;
   const ses = await sign(env, { discordId: uid, exp: now + age * 1000 });
-  const dest = isWeb ? `${env.SITE_ORIGIN}/${st.mode === "dash" ? "dashboard" : st.mode}` : `${env.SITE_ORIGIN}/verified`;
+  const page = st.mode === "dash" ? "dashboard" : st.mode === "cloud-configs" ? "cloud-configs.html" : st.mode;
+  const dest = isWeb ? `${env.SITE_ORIGIN}/${page}` : `${env.SITE_ORIGIN}/verified`;
   return go(dest, [cookie("mv_session", ses, age), cookie("mv_in", "1", age, false), clear]);
 }
 
@@ -658,6 +661,7 @@ async function botUser(req, env, url) {
 async function route(req, env) {
   const url = new URL(req.url);
   const { pathname: path } = url;
+  if (path.startsWith("/api/configs/")) return cloudConfigs(req, env, url, getSession, json);
   const get = req.method === "GET";
   const post = req.method === "POST";
   if (get && path === "/auth/login") return login(req, env, url);
