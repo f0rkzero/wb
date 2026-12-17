@@ -12,7 +12,9 @@ export async function cloudConfigs(req, env, url, getSession, json) {
   if (writing && req.headers.get("Origin") !== env.SITE_ORIGIN) return json({ error: "Invalid origin" }, 403);
   const session = isPublic ? null : await getSession(req, env);
   if (!isPublic && !session) return json({ error: "Sign in with Discord first" }, 401);
-  if (!env.CONFIGS_API_KEY || !(env.CONFIGS_API_URL || env.STATS_API_URL)) {
+  const cfgKey = (env.CONFIGS_API_KEY || "").trim();
+  const cfgBaseRaw = (env.CONFIGS_API_URL || env.STATS_API_URL || "").trim();
+  if (!cfgKey || !cfgBaseRaw) {
     return json({ error: "Cloud Configs is unavailable" }, 503);
   }
 
@@ -50,11 +52,11 @@ export async function cloudConfigs(req, env, url, getSession, json) {
     body = buffer.subarray(0, bytes);
   }
 
-  const headers = { "X-Configs-Key": env.CONFIGS_API_KEY };
+  const headers = { "X-Configs-Key": cfgKey };
   if (session) headers["X-Configs-Owner"] = session.discordId;
   if (body) headers["Content-Type"] = "application/json";
   try {
-    const base = (env.CONFIGS_API_URL || env.STATS_API_URL).replace(/\/+$/, "");
+    const base = cfgBaseRaw.replace(/\/+$/, "");
     if (!base.startsWith("https://") && base !== "http://1.code.apexnodes.xyz:10002") {
       return json({ error: "Cloud Configs is unavailable" }, 503);
     }

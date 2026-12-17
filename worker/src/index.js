@@ -304,11 +304,13 @@ async function status(req, env, url) {
 }
 
 async function fetchStats(env, path, timeoutMs = 7000) {
-  if (!env.STATS_API_URL) return null;
+  const base = (env.STATS_API_URL || "").trim().replace(/\/+$/, "");
+  if (!base) return null;
   try {
     const headers = {};
-    if (env.STATS_API_KEY) headers["X-Stats-Key"] = env.STATS_API_KEY;
-    const r = await fetch(env.STATS_API_URL.replace(/\/+$/, "") + path, {
+    const key = (env.STATS_API_KEY || "").trim();
+    if (key) headers["X-Stats-Key"] = key;
+    const r = await fetch(base + path, {
       headers,
       signal: AbortSignal.timeout(timeoutMs),
     });
