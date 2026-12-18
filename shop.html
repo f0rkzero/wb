@@ -326,91 +326,239 @@
     .plan-ambient {
       position: relative;
       flex: 1;
-      min-height: 252px;
+      min-height: 236px;
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
-      mask-image: radial-gradient(closest-side, #000 68%, transparent 100%);
-      -webkit-mask-image: radial-gradient(closest-side, #000 68%, transparent 100%);
+      perspective: 900px;
     }
-    .plan-orb-canvas {
+    .pv-aura {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      pointer-events: none;
-    }
-    .plan-astral-stage {
-      position: relative;
-      z-index: 1;
-      width: 228px;
-      height: 228px;
-      display: grid;
-      place-items: center;
-      transform-style: preserve-3d;
-      transition: transform 0.2s ease-out;
-      pointer-events: none;
-    }
-    .plan-astral-glow {
-      position: absolute;
-      width: 160px;
-      height: 160px;
+      width: 78%;
+      aspect-ratio: 1;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(235, 30, 85, 0.38) 0%, rgba(235, 30, 85, 0.1) 52%, transparent 74%);
-      filter: blur(8px);
+      background: conic-gradient(from 0deg, rgba(235, 30, 85, 0), rgba(235, 30, 85, 0.34), rgba(255, 107, 138, 0), rgba(235, 30, 85, 0.26), rgba(235, 30, 85, 0));
+      filter: blur(48px);
+      opacity: 0.85;
+      animation: pvSpin 16s linear infinite;
+      pointer-events: none;
     }
-    .plan-ring-outer {
+    .pv-mark {
       position: absolute;
-      width: 224px;
-      height: 224px;
+      width: 320px;
+      height: 320px;
       object-fit: contain;
-      mix-blend-mode: screen;
-      opacity: 0.68;
-      filter: sepia(1) hue-rotate(306deg) saturate(5.2) brightness(0.95);
-      animation: spinCW 56s linear infinite;
+      opacity: 0.1;
+      animation: pvSpin 70s linear infinite;
+      pointer-events: none;
     }
-    .plan-ring-inner {
-      position: absolute;
-      width: 148px;
-      height: 148px;
-      object-fit: contain;
-      mix-blend-mode: screen;
-      opacity: 0.82;
-      filter: drop-shadow(0 0 10px rgba(235, 30, 85, 0.55));
-      animation: spinCCW 36s linear infinite;
-    }
-    .plan-emblem-aura {
-      position: absolute;
-      width: 66px;
-      height: 66px;
-      object-fit: contain;
-      mix-blend-mode: screen;
-      opacity: 0.42;
-      filter: sepia(1) hue-rotate(306deg) saturate(5) blur(6px);
-      animation: orbFloat 5s ease-in-out infinite;
-    }
-    .plan-orb-mark {
-      position: relative;
-      z-index: 2;
-      width: 54px;
-      height: 54px;
-      object-fit: contain;
-      filter: drop-shadow(0 0 22px rgba(235, 30, 85, 0.7));
-      animation: orbFloat 5s ease-in-out infinite;
-    }
-    @keyframes spinCW {
-      from { transform: rotate(0deg); }
+    @keyframes pvSpin {
       to { transform: rotate(360deg); }
     }
-    @keyframes spinCCW {
-      from { transform: rotate(360deg); }
-      to { transform: rotate(0deg); }
+    .pv-float {
+      position: absolute;
+      z-index: 2;
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: var(--pink-light);
+      background: rgba(235, 30, 85, 0.14);
+      border: 1px solid rgba(235, 30, 85, 0.38);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), 0 0 22px rgba(235, 30, 85, 0.22);
+      backdrop-filter: blur(6px);
+      animation: pvBob 4.6s ease-in-out infinite;
     }
-    @keyframes orbFloat {
-      0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-3px) scale(1.04); }
+    .pv-float-a { top: 10px; right: 6px; }
+    .pv-float-b { bottom: 6px; left: 8px; animation-delay: -2.2s; }
+    @keyframes pvBob {
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50% { transform: translateY(-9px) rotate(4deg); }
+    }
+    .pv-win {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 380px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: rgba(30, 12, 19, 0.84);
+      border: 1px solid rgba(235, 30, 85, 0.3);
+      box-shadow: 0 26px 54px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(8px);
+      transition: transform 0.2s ease-out;
+    }
+    .pv-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(0, 0, 0, 0.18);
+    }
+    .pv-head img {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .pv-ttl {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+      flex: 1;
+      min-width: 0;
+    }
+    .pv-ttl b {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .pv-ttl span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: var(--text-dim);
+    }
+    .pv-state {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: color 0.4s ease, background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+    .pv-state.open {
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(235, 30, 85, 0.55), rgba(255, 107, 138, 0.35));
+      border-color: rgba(255, 107, 138, 0.7);
+      box-shadow: 0 0 18px rgba(235, 30, 85, 0.5);
+    }
+    .pv-body {
+      display: grid;
+      grid-template-columns: 96px 1fr;
+    }
+    .pv-side {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 9px 8px;
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .pv-tab {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.04);
+      transition: background 0.4s ease, color 0.4s ease, box-shadow 0.4s ease;
+    }
+    .pv-tab i {
+      font-size: 10px;
+      width: 12px;
+      text-align: center;
+    }
+    .pv-tab .pv-lockic {
+      margin-left: auto;
+    }
+    .pv-tab.act {
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(235, 30, 85, 0.62), rgba(150, 18, 52, 0.7));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .pv-tab.locked {
+      opacity: 0.6;
+    }
+    .pv-tab.open {
+      opacity: 1;
+      color: #ffffff;
+      background: rgba(235, 30, 85, 0.22);
+      box-shadow: 0 0 0 1px rgba(235, 30, 85, 0.5), 0 0 16px rgba(235, 30, 85, 0.3);
+    }
+    .pv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 9px 10px;
+    }
+    .pv-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-light);
+      background: rgba(255, 255, 255, 0.05);
+      transition: background 0.4s ease, opacity 0.4s ease, box-shadow 0.4s ease;
+    }
+    .pv-rr {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pv-lockic {
+      font-size: 10px;
+      color: var(--text-dim);
+      transition: color 0.3s ease;
+    }
+    .pv-row.locked {
+      opacity: 0.62;
+    }
+    .pv-row.open .pv-lockic,
+    .pv-tab.open .pv-lockic {
+      color: var(--pink-light);
+    }
+    .pv-tab.open .pv-lockic {
+      margin-right: 2px;
+    }
+    .pv-row.flash {
+      animation: pvFlash 0.8s ease-out;
+    }
+    @keyframes pvFlash {
+      0% { box-shadow: 0 0 0 0 rgba(235, 30, 85, 0.7); background: rgba(235, 30, 85, 0.3); }
+      100% { box-shadow: 0 0 0 14px rgba(235, 30, 85, 0); background: rgba(255, 255, 255, 0.05); }
+    }
+    .pv-tgl {
+      position: relative;
+      width: 28px;
+      height: 15px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      transition: background 0.35s ease;
+      flex-shrink: 0;
+    }
+    .pv-tgl::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .pv-row.open .pv-tgl {
+      background: #eb1e55;
+    }
+    .pv-row.open .pv-tgl::after {
+      transform: translateX(13px);
     }
     @media (max-width: 960px) {
       .plan-ambient { display: none; }
@@ -515,13 +663,29 @@
           </div>
 
           <div class="plan-ambient" id="plan-ambient" aria-hidden="true">
-            <canvas id="plan-orb-canvas" class="plan-orb-canvas"></canvas>
-            <div class="plan-astral-stage" id="plan-astral-stage">
-              <span class="plan-astral-glow"></span>
-              <img class="plan-ring-outer" src="/media/shop/astral-ring.png" alt="" width="224" height="224">
-              <img class="plan-ring-inner" src="/media/shop/astral-ring.png" alt="" width="148" height="148">
-              <img class="plan-emblem-aura" src="/media/shop/logo-sharp.png" alt="" width="66" height="66">
-              <img class="plan-orb-mark" src="/media/logo.png" alt="" width="54" height="54">
+            <div class="pv-aura"></div>
+            <img class="pv-mark" src="/media/logo.png" alt="" width="320" height="320">
+            <span class="pv-float pv-float-a"><i class="fas fa-crown"></i></span>
+            <span class="pv-float pv-float-b"><i class="fas fa-bolt"></i></span>
+            <div class="pv-win">
+              <div class="pv-head">
+                <img src="/media/logo.png" alt="" width="20" height="20">
+                <div class="pv-ttl"><b>Moondiety</b><span>.gg/moondiety</span></div>
+                <span class="pv-state" id="pv-state"><i class="fas fa-lock" id="pv-state-ic"></i><span id="pv-state-txt">FREE</span></span>
+              </div>
+              <div class="pv-body">
+                <div class="pv-side">
+                  <div class="pv-tab act"><i class="fas fa-house"></i>Main</div>
+                  <div class="pv-tab"><i class="fas fa-crosshairs"></i>Combat</div>
+                  <div class="pv-tab locked" data-pv-lock><i class="fas fa-crown"></i>Premium<i class="fas fa-lock pv-lockic"></i></div>
+                </div>
+                <div class="pv-list">
+                  <div class="pv-row open"><span>Auto Collect</span><span class="pv-rr"><span class="pv-tgl"></span></span></div>
+                  <div class="pv-row open"><span>Silent Aim</span><span class="pv-rr"><span class="pv-tgl"></span></span></div>
+                  <div class="pv-row locked" data-pv-lock><span>Instant Steal</span><span class="pv-rr"><i class="fas fa-lock pv-lockic"></i><span class="pv-tgl"></span></span></div>
+                  <div class="pv-row locked" data-pv-lock><span>Extra Tools</span><span class="pv-rr"><i class="fas fa-lock pv-lockic"></i><span class="pv-tgl"></span></span></div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -765,68 +929,60 @@
     });
   });
   var amb = document.getElementById('plan-ambient');
-  var cvs = document.getElementById('plan-orb-canvas');
-  var stage = document.getElementById('plan-astral-stage');
-  if (amb && cvs && cvs.getContext) {
-    var ctx = cvs.getContext('2d');
-    var W = 380;
-    var H = 252;
-    var hovered = false;
-    var sparks = [];
-    for (var i = 0; i < 28; i++) {
-      sparks.push({
-        a: Math.random() * Math.PI * 2,
-        r: 34 + Math.random() * 102,
-        s: (0.003 + Math.random() * 0.008) * (i % 2 ? 1 : -1),
-        sz: 0.9 + Math.random() * 1.4,
-        c: i % 3 === 0 ? 'rgba(255,255,255,0.75)' : i % 2 === 0 ? 'rgba(255,107,138,0.8)' : 'rgba(235,30,85,0.85)'
-      });
+  if (amb && amb.offsetParent !== null) {
+    var pvWin = amb.querySelector('.pv-win');
+    var pvLocks = amb.querySelectorAll('[data-pv-lock]');
+    var pvState = document.getElementById('pv-state');
+    var pvStateIc = document.getElementById('pv-state-ic');
+    var pvStateTxt = document.getElementById('pv-state-txt');
+    var pvTimers = [];
+    function pvLater(fn, ms) { pvTimers.push(setTimeout(fn, ms)); }
+    function pvIcon(el, name) {
+      var ic = el.querySelector('.pv-lockic');
+      if (ic) ic.className = 'fas ' + name + ' pv-lockic';
     }
-    function sizeOrb() {
-      var r = amb.getBoundingClientRect();
-      if (!r.width || !r.height) return;
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = r.width;
-      H = r.height;
-      cvs.width = Math.round(W * dpr);
-      cvs.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    function pvLock(el) {
+      el.classList.add('locked');
+      el.classList.remove('open', 'flash');
+      pvIcon(el, 'fa-lock');
     }
-    sizeOrb();
-    window.addEventListener('resize', sizeOrb, { passive: true });
+    function pvUnlock(el) {
+      el.classList.remove('locked');
+      el.classList.add('open', 'flash');
+      pvIcon(el, 'fa-check');
+      setTimeout(function () { el.classList.remove('flash'); }, 850);
+    }
+    function pvPill(open) {
+      pvState.classList.toggle('open', open);
+      pvStateIc.className = open ? 'fas fa-crown' : 'fas fa-lock';
+      pvStateTxt.textContent = open ? 'PREMIUM' : 'FREE';
+    }
+    function pvCycle() {
+      pvTimers.forEach(clearTimeout);
+      pvTimers = [];
+      pvLocks.forEach(pvLock);
+      pvPill(false);
+      pvLater(function () { pvUnlock(pvLocks[1]); }, 1500);
+      pvLater(function () { pvUnlock(pvLocks[2]); }, 2150);
+      pvLater(function () { pvUnlock(pvLocks[0]); }, 2800);
+      pvLater(function () { pvPill(true); }, 3100);
+      pvLater(pvCycle, 7600);
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      pvLocks.forEach(pvUnlock);
+      pvPill(true);
+    } else {
+      pvCycle();
+    }
     amb.addEventListener('pointermove', function (e) {
       var r = amb.getBoundingClientRect();
-      if (!r.width || !r.height) return;
-      var nx = (e.clientX - r.left) / r.width - 0.5;
-      var ny = (e.clientY - r.top) / r.height - 0.5;
-      hovered = true;
-      if (stage) {
-        stage.style.transform = 'perspective(560px) rotateX(' + (-ny * 18).toFixed(2) + 'deg) rotateY(' + (nx * 18).toFixed(2) + 'deg) scale(1.03)';
-      }
+      var x = (e.clientX - r.left) / r.width - 0.5;
+      var y = (e.clientY - r.top) / r.height - 0.5;
+      pvWin.style.transform = 'rotateX(' + (-y * 9) + 'deg) rotateY(' + (x * 12) + 'deg)';
     });
     amb.addEventListener('pointerleave', function () {
-      hovered = false;
-      if (stage) stage.style.transform = '';
+      pvWin.style.transform = '';
     });
-    function drawSparks() {
-      if (amb.offsetParent !== null) {
-        ctx.clearRect(0, 0, W, H);
-        var cx = W * 0.5;
-        var cy = H * 0.5;
-        for (var j = 0; j < sparks.length; j++) {
-          var sp = sparks[j];
-          sp.a += sp.s * (hovered ? 1.8 : 1);
-          var px = cx + Math.cos(sp.a) * sp.r;
-          var py = cy + Math.sin(sp.a) * (sp.r * 0.72);
-          ctx.fillStyle = sp.c;
-          ctx.beginPath();
-          ctx.arc(px, py, sp.sz, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-      requestAnimationFrame(drawSparks);
-    }
-    requestAnimationFrame(drawSparks);
   }
 })();
 </script>
