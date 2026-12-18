@@ -231,6 +231,9 @@
       margin: 12px 0 16px;
     }
     .pay-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       padding: 5px 10px;
       border-radius: 7px;
       font-size: 11.5px;
@@ -238,6 +241,29 @@
       color: var(--text-light);
       background: rgba(255, 255, 255, 0.045);
       border: 1px solid rgba(255, 255, 255, 0.085);
+    }
+    .pay-chip img {
+      width: 13px;
+      height: 13px;
+      object-fit: contain;
+      display: block;
+      flex-shrink: 0;
+    }
+    .pay-chip i {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .pay-sub-lbl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin: 10px 0 6px;
+    }
+    .pay-sub-lbl:first-child {
+      margin-top: 0;
     }
     .pay-chip.hi {
       color: var(--pink-light);
@@ -378,32 +404,32 @@
               <i class="fas fa-coins"></i><span>Pay with Crypto</span><i class="fas fa-chevron-right pill-chev"></i>
             </a>
             <div class="pay-chips">
-              <span class="pay-chip">USDT</span>
-              <span class="pay-chip">ETH</span>
-              <span class="pay-chip">LTC</span>
-              <span class="pay-chip">BTC</span>
+              <span class="pay-chip"><img src="https://cdn.simpleicons.org/tether/26A17B" alt="" width="13" height="13">USDT</span>
+              <span class="pay-chip"><img src="https://cdn.simpleicons.org/ethereum/8C9EFF" alt="" width="13" height="13">ETH</span>
+              <span class="pay-chip"><img src="https://cdn.simpleicons.org/litecoin/B8B8C2" alt="" width="13" height="13">LTC</span>
+              <span class="pay-chip"><img src="https://cdn.simpleicons.org/bitcoin/F7931A" alt="" width="13" height="13">BTC</span>
             </div>
             <a href="https://funpay.com/lots/offer?id=74581242" target="_blank" rel="noopener" class="btn-lg btn-ghost" style="width:100%;">
               <i class="fas fa-bolt"></i><span>Pay with FunPay</span>
             </a>
             <div class="pay-or"><span>or resellers</span></div>
-            <a href="https://lunor.wtf/product/moondiety" target="_blank" rel="noopener" class="btn-lg btn-ghost" style="width:100%;">
-              <i class="fas fa-store"></i><span>Lunar Shop</span>
-            </a>
-            <div class="pay-chips" style="margin-bottom:10px;">
-              <span class="pay-chip">Apple Pay</span>
-              <span class="pay-chip">Google Pay</span>
-              <span class="pay-chip">Card</span>
-              <span class="pay-chip">CashApp</span>
-              <span class="pay-chip">Pix</span>
-              <span class="pay-chip">Venmo</span>
-            </div>
             <a href="https://exoticalstore.mysellauth.com/product/moondiety" target="_blank" rel="noopener" class="btn-lg btn-ghost" style="width:100%;">
               <i class="fas fa-store"></i><span>Exotical Store</span>
             </a>
+            <div class="pay-chips" style="margin-bottom:10px;">
+              <span class="pay-chip"><img src="https://cdn.simpleicons.org/paypal/3B9EFF" alt="" width="13" height="13">PayPal</span>
+              <span class="pay-chip"><i class="fas fa-credit-card"></i>Cards</span>
+            </div>
+            <a href="https://lunor.wtf/product/moondiety" target="_blank" rel="noopener" class="btn-lg btn-ghost" style="width:100%;">
+              <i class="fas fa-store"></i><span>Lunar Shop</span>
+            </a>
             <div class="pay-chips" style="margin-bottom:0;">
-              <span class="pay-chip">PayPal</span>
-              <span class="pay-chip">Cards</span>
+              <span class="pay-chip"><img src="https://cdn.simpleicons.org/applepay/FFFFFF" alt="" width="13" height="13">Apple Pay</span>
+              <span class="pay-chip"><img src="https://cdn.simpleicons.org/googlepay/FFFFFF" alt="" width="13" height="13">Google Pay</span>
+              <span class="pay-chip"><i class="fas fa-credit-card"></i>Card</span>
+              <span class="pay-chip"><img src="https://cdn.simpleicons.org/cashapp/00D632" alt="" width="13" height="13">CashApp</span>
+              <span class="pay-chip"><img src="https://cdn.simpleicons.org/pix/32BCAD" alt="" width="13" height="13">Pix</span>
+              <span class="pay-chip"><img src="https://cdn.simpleicons.org/venmo/4BA3E3" alt="" width="13" height="13">Venmo</span>
             </div>
             <p class="pay-note">After buying, run <b>/key redeem</b> and <b>/key role</b> in our Discord server to activate your key and claim your Premium role. Reseller payments are handled by that reseller.</p>
           </div>
@@ -413,15 +439,22 @@
               <span class="pay-panel-title">Manual Ticket</span>
               <span class="pay-live-pill muted">~24h</span>
             </div>
-            <div class="pay-chips" style="margin-top:0;">
+            <div class="pay-sub-lbl">Banks &amp; Cards</div>
+            <div class="pay-chips" style="margin-top:0;margin-bottom:0;">
               <span class="pay-chip">Revolut</span>
               <span class="pay-chip">Paysafe</span>
               <span class="pay-chip">Bank Transfer</span>
               <span class="pay-chip">Zelle</span>
               <span class="pay-chip">Stripe</span>
+            </div>
+            <div class="pay-sub-lbl">Philippines Wallets</div>
+            <div class="pay-chips" style="margin-top:0;margin-bottom:0;">
               <span class="pay-chip">GCash</span>
               <span class="pay-chip">PayMaya</span>
               <span class="pay-chip">GoTyme</span>
+            </div>
+            <div class="pay-sub-lbl">Other Methods</div>
+            <div class="pay-chips" style="margin-top:0;">
               <span class="pay-chip">Russian Methods</span>
               <span class="pay-chip">Robux</span>
               <span class="pay-chip">Gift Cards</span>
@@ -493,7 +526,7 @@
         <span class="faq-chevron"><i class="fas fa-chevron-down"></i></span>
       </button>
       <div class="faq-panel"><div class="faq-panel-inner">
-        <p class="faq-desc">Under the <strong>Instant</strong> tab, you can use our official <strong>Crypto</strong> checkout (USDT, ETH, LTC, BTC), <strong>FunPay</strong>, or our resellers: <strong>Lunar Shop</strong> (Apple Pay, Google Pay, Card, CashApp, Pix, Venmo) and <strong>Exotical Store</strong> (PayPal, Cards). Under the <strong>Manual</strong> tab, join <a href="https://discord.gg/moondiety" target="_blank" rel="noopener">discord.gg/moondiety</a> and open a manual payment ticket (~24h) for Revolut, Paysafe, Bank Transfer, Zelle, Stripe, Gift Cards, Robux, GCash, PayMaya, GoTyme, or Russian methods.</p>
+        <p class="faq-desc">Under the <strong>Instant</strong> tab, you can use our official <strong>Crypto</strong> checkout (USDT, ETH, LTC, BTC), <strong>FunPay</strong>, or our resellers: <strong>Exotical Store</strong> (PayPal, Cards) and <strong>Lunar Shop</strong> (Apple Pay, Google Pay, Card, CashApp, Pix, Venmo). Under the <strong>Manual</strong> tab, join <a href="https://discord.gg/moondiety" target="_blank" rel="noopener">discord.gg/moondiety</a> and open a manual payment ticket (~24h) for Revolut, Paysafe, Bank Transfer, Zelle, Stripe, Gift Cards, Robux, GCash, PayMaya, GoTyme, or Russian methods.</p>
       </div></div>
     </div>
 
