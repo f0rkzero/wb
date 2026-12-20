@@ -336,7 +336,7 @@ async function getLbUpstream(env, sort) {
       await caches.default.put(
         cacheKey,
         new Response(JSON.stringify(raw), {
-          headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" },
+          headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=1800" },
         })
       );
     }
@@ -547,13 +547,13 @@ async function getLeaderboardData(env, sort) {
       await caches.default.put(
         cacheKey,
         new Response(body, {
-          headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" },
+          headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=1800" },
         })
       );
       await caches.default.put(
         staleKey,
         new Response(body, {
-          headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=1800" },
+          headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=3600" },
         })
       );
     }
@@ -583,7 +583,7 @@ async function leaderboard(req, env, url) {
   }
 
   const meRow = meUser && Array.isArray(data.ranked) ? data.ranked.find((x) => x.discordId === meUser.discordId) || null : null;
-  const cc = isPub && data.ready ? "public, max-age=600" : "no-store";
+  const cc = isPub && data.ready ? "public, max-age=1800" : "no-store";
   return json({ ready: data.ready, sort: data.sort, entries: data.entries, me: meRow, user: meUser, global: data.global }, 200, cc);
 }
 
@@ -631,6 +631,7 @@ async function botUser(req, env, url) {
   if (!env.STATS_API_KEY || req.headers.get("X-Stats-Key") !== env.STATS_API_KEY) {
     return json({ error: "unauthorized" }, 401);
   }
+  return json({ error: "Rank check paused for today", paused: true }, 503);
   const uid = (url.searchParams.get("discordId") || "").trim();
   if (!/^\d{15,22}$/.test(uid)) return json({ error: "bad" }, 400);
   const user = await env.DB.prepare("SELECT discord_id, username, avatar, created_at FROM users WHERE discord_id = ?").bind(uid).first();
