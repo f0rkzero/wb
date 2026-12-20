@@ -813,7 +813,11 @@
 
     let data = { ready: false, sort, entries: [], me: null, user: null, global: {} };
     try {
-      const r = await fetch(API + "/api/leaderboard?sort=" + encodeURIComponent(sort), { credentials: "include" });
+      const isPub = document.cookie.indexOf("mv_in=1") === -1;
+      const r = await fetch(
+        API + "/api/leaderboard?sort=" + encodeURIComponent(sort) + (isPub ? "&pub=1" : ""),
+        { credentials: isPub ? "omit" : "include" }
+      );
       if (r.ok) {
         const parsed = await r.json();
         if (parsed && typeof parsed === "object") data = parsed;

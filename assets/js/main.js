@@ -183,7 +183,7 @@
       var raw = sessionStorage.getItem('md_nav_user');
       if (raw) {
         var cached = JSON.parse(raw);
-        if (cached && cached.ts && Date.now() - cached.ts < 300000) {
+        if (cached && cached.ts && Date.now() - cached.ts < 1800000) {
           renderNavAccount(cached);
           return;
         }

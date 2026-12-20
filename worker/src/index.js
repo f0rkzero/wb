@@ -583,7 +583,7 @@ async function leaderboard(req, env, url) {
   }
 
   const meRow = meUser && Array.isArray(data.ranked) ? data.ranked.find((x) => x.discordId === meUser.discordId) || null : null;
-  const cc = isPub && data.ready ? "public, max-age=300" : "no-store";
+  const cc = isPub && data.ready ? "public, max-age=600" : "no-store";
   return json({ ready: data.ready, sort: data.sort, entries: data.entries, me: meRow, user: meUser, global: data.global }, 200, cc);
 }
 
