@@ -643,11 +643,22 @@ async function botUser(req, env, url) {
   const { results } = await env.DB.prepare("SELECT hwid FROM devices WHERE discord_id = ? ORDER BY linked_at").bind(uid).all();
   const hwids = (results || []).map((d) => d.hwid).filter(Boolean);
   let stats = null;
+  let rank = null;
+  let totalRanked = 0;
   if (env.STATS_API_URL) {
     if (!hwids.length) {
       stats = { playtimeSec: 0, gamesPlayed: 0, runs: 0, streakDays: 0, topGame: "" };
     } else {
-      stats = await fetchStats(env, "/stats/user?hwids=" + encodeURIComponent(hwids.join(",")));
+      const [st, lb] = await Promise.all([
+        fetchStats(env, "/stats/user?hwids=" + encodeURIComponent(hwids.join(","))),
+        getLeaderboardData(env, "playtime").catch(() => null),
+      ]);
+      stats = st;
+      if (lb && Array.isArray(lb.ranked)) {
+        totalRanked = lb.ranked.length;
+        const hit = lb.ranked.find((x) => String(x.discordId) === uid);
+        if (hit) rank = hit.rank;
+      }
     }
   }
   return json({
@@ -659,6 +670,8 @@ async function botUser(req, env, url) {
     createdAt: user.created_at,
     devices: hwids.length,
     hwids,
+    rank,
+    totalRanked,
     stats,
   });
 }

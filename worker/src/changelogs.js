@@ -19,7 +19,7 @@ const LANG_TAGS = new Set([
   "bash", "sh", "cs", "py", "js", "ts", "xml", "toml"
 ]);
 
-const GAMES = [
+export const GAMES = [
   { id: "0", name: "Universal", hash: "77b23a38dbb3b594349bfb4e964a73d0", aliases: ["universal", "uni", "ui", "uilib", "ui lib", "lib", "library", "hub", "loader", "moondiety", "all", "global", "general"] },
   { id: "9167377564", name: "100 Days At Sea", hash: "fb490005b88eac44ee36afd7591c6a77", aliases: ["100 days at sea", "100 days", "100das"] },
   { id: "10770526777", name: "100 Miles Down the River", hash: "cff406510d0e592776479258cff69d2f", aliases: ["100 miles down the river", "100 miles", "100mdtr"] },
