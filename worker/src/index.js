@@ -137,6 +137,25 @@ async function fetchDiscordRetry(url, init) {
   return r;
 }
 
+function todayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+async function bumpVerifyMetric(env, col, amount = 1) {
+  const day = todayKey();
+  const metaKey = `verify_${col}`;
+  try {
+    await env.DB.batch([
+      env.DB.prepare(
+        `INSERT INTO verify_daily (day, ${col}) VALUES (?, ?) ON CONFLICT(day) DO UPDATE SET ${col} = ${col} + excluded.${col}`
+      ).bind(day, amount),
+      env.DB.prepare(
+        "INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = v + excluded.v"
+      ).bind(metaKey, amount),
+    ]);
+  } catch {}
+}
+
 function memberCacheReq(uid) {
   return new Request(`https://api.moondiety.com/_cache/member-ok/${uid}`);
 }
@@ -144,7 +163,7 @@ function memberCacheReq(uid) {
 async function login(req, env, url) {
   const next = url.searchParams.get("next") || "";
   const hwid = url.searchParams.get("hwid") || "";
-  const isWeb = next === "dashboard" || next === "leaderboard" || next === "cloud-configs";
+  const isWeb = next === "dashboard" || next === "leaderboard" || next === "cloud-configs" || next === "config";
   let payload;
   if (isWeb) {
     payload = { mode: next };
@@ -193,7 +212,7 @@ async function callback(req, env, url) {
       return fail(env, "bad", [clear], "ck_mis");
     }
     st = cookieRes.data;
-    isWeb = st.mode === "dashboard" || st.mode === "leaderboard" || st.mode === "dash" || st.mode === "cloud-configs";
+    isWeb = st.mode === "dashboard" || st.mode === "leaderboard" || st.mode === "dash" || st.mode === "cloud-configs" || st.mode === "config";
   }
   if (!st || (!isWeb && !HWID_RE.test(st.hwid || ""))) {
     console.error("[verify_fail]", "bad", "st_hwid");
@@ -240,6 +259,7 @@ async function callback(req, env, url) {
   const gm = await fetchDiscordRetry(`${DISCORD}/guilds/${env.GUILD_ID}/members/${uid}`, {
     headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}` },
   });
+  let didAutoJoin = false;
   if (gm.status === 429) return fail(env, "busy", [clear], "gm_429");
   if (!gm.ok) {
     const joinPayload = JSON.stringify({ access_token: tok });
@@ -268,8 +288,10 @@ async function callback(req, env, url) {
       if (jr.status === 403 || (jerr && jerr.code === 40007)) return fail(env, "banned", [clear], jcode);
       return fail(env, "bad", [clear], jcode);
     }
+    if (jr.status === 201) didAutoJoin = true;
   }
 
+  const existedUser = await env.DB.prepare("SELECT 1 AS ok FROM users WHERE discord_id = ?").bind(uid).first().catch(() => null);
   const now = Date.now();
   const encTok = rtok ? await encryptTok(env, rtok) : null;
   const userStmt = env.DB.prepare(
@@ -300,10 +322,12 @@ async function callback(req, env, url) {
       );
     }
   } catch {}
+  if (!existedUser) await bumpVerifyMetric(env, "new_users");
+  if (didAutoJoin) await bumpVerifyMetric(env, "auto_joined");
 
   const age = 30 * 24 * 60 * 60;
   const ses = await sign(env, { discordId: uid, exp: now + age * 1000 });
-  const page = st.mode === "dash" ? "dashboard" : st.mode === "cloud-configs" ? "cloud-configs.html" : st.mode;
+  const page = st.mode === "dash" ? "dashboard" : (st.mode === "cloud-configs" || st.mode === "config") ? "config" : st.mode;
   const dest = isWeb ? `${env.SITE_ORIGIN}/${page}` : `${env.SITE_ORIGIN}/verified`;
   return go(dest, [cookie("mv_session", ses, age), cookie("mv_in", "1", age, false), clear]);
 }
@@ -330,10 +354,12 @@ async function status(req, env, url, ctx) {
         headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}` },
       });
       if (r.status === 404) {
+        const hadLeft = await env.DB.prepare("SELECT left_at FROM users WHERE discord_id = ?").bind(uid).first().catch(() => null);
         await env.DB.batch([
           env.DB.prepare("DELETE FROM devices WHERE discord_id = ?").bind(uid),
           env.DB.prepare("UPDATE users SET left_at = COALESCE(left_at, ?) WHERE discord_id = ?").bind(now, uid),
         ]).catch(() => {});
+        if (!hadLeft || !hadLeft.left_at) await bumpVerifyMetric(env, "left_detected");
         return json({ verified: false, left: true });
       }
       if (r.ok && typeof caches !== "undefined" && caches.default) {
@@ -831,6 +857,7 @@ async function pullLeavers(env) {
       }
       if (tr.status === 400 || tr.status === 401) {
         await env.DB.prepare("UPDATE users SET refresh_tok = NULL, left_at = NULL WHERE discord_id = ?").bind(uid).run();
+        await bumpVerifyMetric(env, "pull_failed");
         continue;
       }
       if (!tr.ok) break;
@@ -853,8 +880,10 @@ async function pullLeavers(env) {
       }
       if (jr.status === 201 || jr.status === 204) {
         await env.DB.prepare("UPDATE users SET left_at = NULL, last_seen = ? WHERE discord_id = ?").bind(Date.now(), uid).run();
+        if (jr.status === 201) await bumpVerifyMetric(env, "pulled_back");
       } else if (jr.status === 400 || jr.status === 403) {
         await env.DB.prepare("UPDATE users SET left_at = NULL WHERE discord_id = ?").bind(uid).run();
+        await bumpVerifyMetric(env, "pull_failed");
       }
     } catch {}
   }
@@ -910,6 +939,7 @@ async function sweepLeavers(env) {
       }
       if (mr.status === 404) {
         await env.DB.prepare("UPDATE users SET left_at = COALESCE(left_at, ?) WHERE discord_id = ?").bind(now, uid).run();
+        await bumpVerifyMetric(env, "left_detected");
         lastChecked = uid;
         continue;
       }

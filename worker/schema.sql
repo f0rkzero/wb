@@ -153,3 +153,12 @@ CREATE TABLE IF NOT EXISTS config_likes (
 );
 
 CREATE INDEX IF NOT EXISTS idx_config_likes_user ON config_likes(user_id);
+
+CREATE TABLE IF NOT EXISTS verify_daily (
+  day TEXT PRIMARY KEY,
+  new_users INTEGER NOT NULL DEFAULT 0,
+  auto_joined INTEGER NOT NULL DEFAULT 0,
+  left_detected INTEGER NOT NULL DEFAULT 0,
+  pulled_back INTEGER NOT NULL DEFAULT 0,
+  pull_failed INTEGER NOT NULL DEFAULT 0
+);

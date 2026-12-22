@@ -118,6 +118,11 @@ export const SLASH_COMMANDS = [
       { name: "clear", description: "True to remove the banner now", type: 5, required: false },
     ],
   },
+  {
+    name: "verifystats",
+    description: "Owner only: verification joins, leavers, and pull-back stats",
+    default_member_permissions: "8",
+  },
 ];
 
 function hexToBytes(hex) {
@@ -716,10 +721,10 @@ async function buildConfigPayload(env, interaction) {
               { name: "Game", value: `**${comm.game_name}**`, inline: true },
               { name: "Likes / Uses", value: `\`${fmtNum(comm.likes)} likes · ${fmtNum(comm.uses)} uses\``, inline: true },
             ],
-            footer: { text: "moondiety.com/cloud-configs", icon_url: LOGO_URL },
+            footer: { text: "moondiety.com/config", icon_url: LOGO_URL },
           },
         ],
-        components: linkRow([{ label: "Explore Configs", url: `${SITE}/cloud-configs` }]),
+        components: linkRow([{ label: "Explore Configs", url: `${SITE}/config` }]),
       };
     }
 
@@ -744,10 +749,10 @@ async function buildConfigPayload(env, interaction) {
             { name: "Game", value: `**${gName}**`, inline: true },
             { name: "Type", value: row.kind === "ui" ? "UI Preset" : "Script Config", inline: true },
           ],
-          footer: { text: "moondiety.com/cloud-configs", icon_url: LOGO_URL },
+          footer: { text: "moondiety.com/config", icon_url: LOGO_URL },
         },
       ],
-      components: linkRow([{ label: "Cloud Configs", url: `${SITE}/cloud-configs` }]),
+      components: linkRow([{ label: "Configs", url: `${SITE}/config` }]),
     };
   }
 
@@ -773,14 +778,88 @@ async function buildConfigPayload(env, interaction) {
             { name: "Game", value: `**${gName}**`, inline: true },
             { name: "Type", value: row.kind === "script" ? "Script Config" : "UI Preset", inline: true },
           ],
-          footer: { text: "moondiety.com/cloud-configs", icon_url: LOGO_URL },
+          footer: { text: "moondiety.com/config", icon_url: LOGO_URL },
         },
       ],
-      components: linkRow([{ label: "Open Cloud Configs", url: `${SITE}/cloud-configs` }]),
+      components: linkRow([{ label: "Open Configs", url: `${SITE}/config` }]),
     };
   }
 
   return { content: "Enter a share code like `MD-ABC123` or a 10-digit preset code.", flags: 64 };
+}
+
+async function buildVerifyStatsPayload(env, interaction) {
+  const caller = (interaction.member && interaction.member.user) || interaction.user || {};
+  const allowed = String(env.BANNER_ADMIN_IDS || "").split(",").map((s) => s.trim()).filter(Boolean);
+  if (!allowed.length || !allowed.includes(String(caller.id || ""))) {
+    return { content: "Only the owner can view `/verifystats`.", flags: 64 };
+  }
+
+  const now = Date.now();
+  const dayAgo = now - 86400 * 1000;
+  const weekAgo = now - 7 * 86400 * 1000;
+  const rejoinDays = Math.max(1, Number(env.REJOIN_DAYS) || 7);
+  const pullCutoff = now - rejoinDays * 86400 * 1000;
+  const today = new Date().toISOString().slice(0, 10);
+
+  const [
+    totalRow,
+    devRow,
+    new24Row,
+    new7dRow,
+    leftNowRow,
+    readyPullRow,
+    tokRow,
+    metaRes,
+    dailyRes,
+  ] = await Promise.all([
+    env.DB.prepare("SELECT v AS n FROM meta WHERE k = 'users_count'").first().catch(() => null),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM devices").first().catch(() => null),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE created_at >= ?").bind(dayAgo).first().catch(() => null),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE created_at >= ?").bind(weekAgo).first().catch(() => null),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE left_at IS NOT NULL").first().catch(() => null),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE left_at IS NOT NULL AND left_at <= ? AND refresh_tok IS NOT NULL").bind(pullCutoff).first().catch(() => null),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE refresh_tok IS NOT NULL").first().catch(() => null),
+    env.DB.prepare("SELECT k, v FROM meta WHERE k LIKE 'verify_%'").all().catch(() => ({ results: [] })),
+    env.DB.prepare("SELECT day, new_users, auto_joined, left_detected, pulled_back, pull_failed FROM verify_daily ORDER BY day DESC LIMIT 7").all().catch(() => ({ results: [] })),
+  ]);
+
+  const metaMap = {};
+  for (const r of metaRes?.results || []) metaMap[r.k] = Number(r.v) || 0;
+  const days = dailyRes?.results || [];
+  const todayRow = days.find((d) => d.day === today) || { new_users: 0, auto_joined: 0, left_detected: 0, pulled_back: 0, pull_failed: 0 };
+
+  const histLines = days.slice(0, 5).map((d) => {
+    return `\`${d.day}\` · +${fmtNum(d.new_users)} new · ${fmtNum(d.auto_joined)} joined · ${fmtNum(d.left_detected)} left · ${fmtNum(d.pulled_back)} pulled`;
+  });
+
+  const fields = [
+    { name: "Total Verified", value: `**${fmtNum(totalRow?.n)}**`, inline: true },
+    { name: "Linked Devices", value: `\`${fmtNum(devRow?.n)}\``, inline: true },
+    { name: "Rejoin Tokens", value: `\`${fmtNum(tokRow?.n)}\``, inline: true },
+    { name: "New (24h / 7d)", value: `\`+${fmtNum(new24Row?.n)}\` / \`+${fmtNum(new7dRow?.n)}\``, inline: true },
+    { name: "Currently Left", value: `\`${fmtNum(leftNowRow?.n)}\` (${fmtNum(readyPullRow?.n)} ready to pull)`, inline: true },
+    { name: "Today Activity", value: `Joined \`${fmtNum(todayRow.auto_joined)}\` · Left \`${fmtNum(todayRow.left_detected)}\` · Pulled \`${fmtNum(todayRow.pulled_back)}\``, inline: true },
+    { name: "Tracked Totals (since enabled)", value: `Auto-Joined \`${fmtNum(metaMap.verify_auto_joined)}\` · Left \`${fmtNum(metaMap.verify_left_detected)}\` · Pulled Back \`${fmtNum(metaMap.verify_pulled_back)}\` · Pull Failed \`${fmtNum(metaMap.verify_pull_failed)}\``, inline: false },
+  ];
+
+  if (histLines.length) {
+    fields.push({ name: "Recent Days", value: histLines.join("\n"), inline: false });
+  }
+
+  return {
+    flags: 64,
+    embeds: [
+      {
+        color: COLOR_BRAND,
+        author: { name: "Verification & Auto-Rejoin Stats", icon_url: LOGO_URL },
+        description: `Auto-rejoin waits **${rejoinDays} days** after a user leaves before pulling them back.`,
+        fields,
+        footer: { text: "Only you can see this · api.moondiety.com", icon_url: LOGO_URL },
+        timestamp: new Date().toISOString(),
+      },
+    ],
+  };
 }
 
 async function editOriginal(appId, token, payload) {
@@ -824,6 +903,19 @@ export async function handleDiscordInteractions(req, env, ctx, deps) {
   if (name === "changelog") return deps.json({ type: 4, data: await buildChangelogPayload(env, interaction) });
   if (name === "games") return deps.json({ type: 4, data: await buildGamesPayload(env, interaction) });
   if (name === "config") return deps.json({ type: 4, data: await buildConfigPayload(env, interaction) });
+  if (name === "verifystats") {
+    if (ctx && typeof ctx.waitUntil === "function" && appId && token) {
+      ctx.waitUntil((async () => {
+        try {
+          await editOriginal(appId, token, await buildVerifyStatsPayload(env, interaction));
+        } catch {
+          await editOriginal(appId, token, { content: "Couldn't load verify stats right now." }).catch(() => {});
+        }
+      })());
+      return deps.json({ type: 5, data: { flags: 64 } });
+    }
+    return deps.json({ type: 4, data: await buildVerifyStatsPayload(env, interaction) });
+  }
 
   if (name === "banner") {
     const caller = (interaction.member && interaction.member.user) || interaction.user || {};

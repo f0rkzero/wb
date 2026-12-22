@@ -443,8 +443,8 @@
     c1.append(
       el("h3", "", "Cloud Configs"),
       el("p", "", "Sync your presets across devices or find a public preset by game or code."),
-      link("/cloud-configs.html#my-configs", "vcta-sec vd-rank-btn", "fas fa-cloud", "My Configs"),
-      link("/cloud-configs.html#community", "vcta-sec vd-rank-btn", "fas fa-users", "Community Configs")
+      link("/config", "vcta-sec vd-rank-btn", "fas fa-cloud", "Share a Config"),
+      link("/config#community", "vcta-sec vd-rank-btn", "fas fa-users", "Community Configs")
     );
 
     const cPriv = el("div", "vd-cell");
