@@ -57,3 +57,67 @@ CREATE TABLE IF NOT EXISTS changelog_versions (
   flow_ver INTEGER NOT NULL DEFAULT 0,
   updated_at INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS banners (
+  game_id TEXT PRIMARY KEY,
+  banner_id TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'info',
+  text TEXT NOT NULL,
+  until_ts INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS feedback (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind TEXT NOT NULL,
+  game_id TEXT NOT NULL,
+  ver TEXT NOT NULL,
+  executor TEXT NOT NULL,
+  text TEXT NOT NULL,
+  ip_hash TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_feedback_created ON feedback(created_at DESC);
+
+CREATE TABLE IF NOT EXISTS rate_limits (
+  k TEXT PRIMARY KEY,
+  last_ts INTEGER NOT NULL,
+  count INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS cloud_short_configs (
+  code TEXT PRIMARY KEY,
+  game_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  data TEXT NOT NULL,
+  data_hash TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'script',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_short_cfg_hash ON cloud_short_configs(game_id, data_hash);
+CREATE INDEX IF NOT EXISTS idx_short_cfg_game ON cloud_short_configs(game_id, updated_at DESC);
+
+CREATE TABLE IF NOT EXISTS cloud_presets (
+  id TEXT PRIMARY KEY,
+  owner_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  universe_id TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'ui',
+  version INTEGER NOT NULL DEFAULT 1,
+  settings TEXT NOT NULL,
+  code TEXT UNIQUE,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_presets_owner ON cloud_presets(owner_id, updated_at DESC);
+CREATE INDEX IF NOT EXISTS idx_presets_public ON cloud_presets(code, universe_id, updated_at DESC);
+
+CREATE TABLE IF NOT EXISTS user_prefs (
+  discord_id TEXT PRIMARY KEY,
+  data TEXT NOT NULL,
+  updated_at INTEGER NOT NULL
+);

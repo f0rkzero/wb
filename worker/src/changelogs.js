@@ -1,5 +1,8 @@
+import { getActiveBanner } from "./community.js";
+
 const DISCORD = "https://discord.com/api/v10";
 const FLOWAUTH = "https://flowauth.net/v1";
+const ENABLED_UI_FEATURES = ["feedback", "configs", "prefs"];
 const CACHE_ORIGIN = "https://api.moondiety.com/_cache/changelogs";
 const CHECK_EMOJI = "%E2%9C%85";
 const QUESTION_EMOJI = "%E2%9D%93";
@@ -487,14 +490,19 @@ async function fetchDiscordMessages(token, channelId, maxPages) {
   return { ok: true, messages: all, reachedEnd };
 }
 
-async function purgeCache(gameIds) {
+export async function purgeChangelogCache(gameIds) {
   if (typeof caches === "undefined" || !caches.default) return;
   try {
     await caches.default.delete(new Request(`${CACHE_ORIGIN}/all`));
-    for (const id of gameIds) {
+    const targets = gameIds ? [...gameIds] : GAMES.map((g) => g.id);
+    for (const id of targets) {
       await caches.default.delete(new Request(`${CACHE_ORIGIN}/game/${id}`));
     }
   } catch {}
+}
+
+async function purgeCache(gameIds) {
+  return purgeChangelogCache(gameIds);
 }
 
 export async function syncChangelogs(env, opts = {}) {
@@ -855,18 +863,21 @@ export async function handleChangelogs(req, env, url, json) {
 
   let rows = [];
   let flowVer = 0;
+  let statusBanner = null;
   try {
-    const [entriesRes, verRow] = await Promise.all([
+    const [entriesRes, verRow, banner] = await Promise.all([
       env.DB.prepare(
         "SELECT msg_id, game_name, ver, date, ts, changes FROM changelogs WHERE game_id = ? ORDER BY ts DESC, LENGTH(msg_id) DESC, msg_id DESC LIMIT 15"
       ).bind(gameId).all(),
       env.DB.prepare("SELECT flow_ver FROM changelog_versions WHERE game_id = ?").bind(gameId).first(),
+      getActiveBanner(env, gameId),
     ]);
     rows = entriesRes && entriesRes.results ? entriesRes.results : [];
     flowVer = Number(verRow?.flow_ver || 0);
+    statusBanner = banner;
   } catch {
     const known = BY_ID.get(gameId);
-    return json({ gameId, game: known ? known.name : "", latestVer: "", latestId: "", entries: [] }, 200, "public, max-age=30");
+    return json({ gameId, game: known ? known.name : "", latestVer: "", latestId: "", entries: [], on: ENABLED_UI_FEATURES }, 200, "public, max-age=30");
   }
 
   const known = BY_ID.get(gameId);
@@ -886,7 +897,9 @@ export async function handleChangelogs(req, env, url, json) {
     latestVer: bestVer > 0 ? String(bestVer) : (entries[0] ? entries[0].ver : ""),
     latestId: entries.length ? entries[0].id : "",
     entries,
+    on: ENABLED_UI_FEATURES,
   };
+  if (statusBanner) payload.status = statusBanner;
 
   try {
     if (typeof caches !== "undefined" && caches.default) {

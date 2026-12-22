@@ -1,4 +1,5 @@
 import { matchGame } from "./changelogs.js";
+import { setBanner, clearBanner } from "./community.js";
 
 const DISCORD = "https://discord.com/api/v10";
 const COLOR_BRAND = 0xeb1e55;
@@ -6,7 +7,7 @@ const COLOR_MUTED = 0x52525b;
 const MAX_DEVICES = 8;
 const enc = new TextEncoder();
 
-const SLASH_COMMANDS = [
+export const SLASH_COMMANDS = [
   {
     name: "rank",
     description: "Check Moondiety leaderboard rank and stats",
@@ -39,6 +40,48 @@ const SLASH_COMMANDS = [
         name: "game",
         description: "Game name or short tag (e.g. mm2, blox fruits, dead rails)",
         type: 3,
+        required: false,
+      },
+    ],
+  },
+  {
+    name: "banner",
+    description: "Admin: set or clear the live in-game news bar",
+    default_member_permissions: "32",
+    options: [
+      {
+        name: "text",
+        description: "Banner message shown inside the UI (max 120 chars)",
+        type: 3,
+        required: false,
+      },
+      {
+        name: "kind",
+        description: "Banner style",
+        type: 3,
+        required: false,
+        choices: [
+          { name: "Info (accent)", value: "info" },
+          { name: "Good (green)", value: "good" },
+          { name: "Warning (amber)", value: "warn" },
+        ],
+      },
+      {
+        name: "game",
+        description: "Optional game name/tag (leave empty for ALL games)",
+        type: 3,
+        required: false,
+      },
+      {
+        name: "hours",
+        description: "How many hours to show it (default 6, max 168)",
+        type: 10,
+        required: false,
+      },
+      {
+        name: "clear",
+        description: "Set true to clear the banner right now",
+        type: 5,
         required: false,
       },
     ],
@@ -401,6 +444,49 @@ export async function handleDiscordInteractions(req, env, ctx, deps) {
   if (name === "changelog") {
     const data = await buildChangelogPayload(env, interaction);
     return deps.json({ type: 4, data });
+  }
+
+  if (name === "banner") {
+    const clear = Boolean(getOption(interaction.data, "clear"));
+    const gameRaw = String(getOption(interaction.data, "game") || "").trim();
+    let targetId = "all";
+    let targetLabel = "All Games";
+    if (gameRaw) {
+      const m = matchGame(gameRaw);
+      if (!m) return deps.json({ type: 4, data: { content: `Unknown game "${gameRaw}".`, flags: 64 } });
+      targetId = m.id;
+      targetLabel = m.name;
+    }
+    if (clear) {
+      await clearBanner(env, gameRaw ? targetId : "every");
+      return deps.json({
+        type: 4,
+        data: { content: gameRaw ? `Cleared banner for **${targetLabel}**.` : "Cleared all active in-game banners.", flags: 64 },
+      });
+    }
+    const text = String(getOption(interaction.data, "text") || "").trim();
+    if (!text) {
+      return deps.json({ type: 4, data: { content: "Provide `text` to set a banner, or `clear: true` to remove it.", flags: 64 } });
+    }
+    const kind = String(getOption(interaction.data, "kind") || "info");
+    const hours = Number(getOption(interaction.data, "hours")) || 6;
+    const res = await setBanner(env, { gameId: targetId, kind, text, hours });
+    if (!res.ok) return deps.json({ type: 4, data: { content: res.error || "Failed to set banner.", flags: 64 } });
+    return deps.json({
+      type: 4,
+      data: {
+        flags: 64,
+        embeds: [{
+          color: kind === "warn" ? 0xf59e0b : kind === "good" ? 0x22c55e : COLOR_BRAND,
+          title: `Live Banner Set (${targetLabel})`,
+          description: res.status.text,
+          fields: [
+            { name: "Style", value: kind, inline: true },
+            { name: "Expires", value: `<t:${res.status.until}:R>`, inline: true },
+          ],
+        }],
+      },
+    });
   }
 
   if (name === "rank" || name === "stats") {

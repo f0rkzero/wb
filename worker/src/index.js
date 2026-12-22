@@ -1,6 +1,7 @@
 import { cloudConfigs } from "./cloud-configs.js";
 import { handleChangelogs, syncChangelogs } from "./changelogs.js";
 import { handleDiscordInteractions, registerDiscordCommands } from "./discord-commands.js";
+import { handleFeedback, handleStatus, handlePrefs } from "./community.js";
 
 const HWID_RE = /^[A-Za-z0-9:_-]{8,200}$/;
 const MAX_DEVICES = 8;
@@ -665,7 +666,10 @@ async function botUser(req, env, url) {
 async function route(req, env, ctx) {
   const url = new URL(req.url);
   const { pathname: path } = url;
-  if (path.startsWith("/api/configs/")) return cloudConfigs(req, env, url, getSession, json);
+  if (path === "/api/configs" || path.startsWith("/api/configs/")) return cloudConfigs(req, env, url, getSession, json);
+  if (path === "/api/feedback") return handleFeedback(req, env, json);
+  if (path === "/api/status") return handleStatus(req, env, url, json);
+  if (path === "/api/prefs") return handlePrefs(req, env, url, json);
   if (path === "/changelogs" || path.startsWith("/changelogs/") || path === "/api/changelogs" || path.startsWith("/api/changelogs/")) {
     return handleChangelogs(req, env, url, json);
   }
