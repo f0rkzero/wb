@@ -8,9 +8,12 @@ const MAX_DEVICES = 8;
 const DISCORD = "https://discord.com/api/v10";
 const STATS_SORTS = new Set(["playtime", "games", "runs", "streak"]);
 const SORT_FIELD = { playtime: "playtimeSec", games: "gamesPlayed", runs: "runs", streak: "streakDays" };
-const PULL_BATCH = 4;
-const SWEEP_BATCH = 25;
-const SWEEP_DELAY_MS = 150;
+const PULL_BATCH = 8;
+const SWEEP_BATCH = 40;
+const SWEEP_DELAY_MS = 120;
+const STATUS_CACHE_TTL = 600;
+const LAST_SEEN_STALE_MS = 10 * 60 * 1000;
+const LB_LIMIT = 10000;
 const enc = new TextEncoder();
 const sleep = (ms) => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : Promise.resolve());
 
@@ -122,6 +125,22 @@ async function getSession(req, env) {
   return ses && ses.discordId ? ses : null;
 }
 
+async function fetchDiscordRetry(url, init) {
+  let r = await fetch(url, init);
+  if (r.status === 429) {
+    const retryAfter = parseFloat(r.headers.get("Retry-After") || "0");
+    if (retryAfter > 0 && retryAfter <= 2.5) {
+      await sleep(Math.ceil(retryAfter * 1000) + 120);
+      r = await fetch(url, init);
+    }
+  }
+  return r;
+}
+
+function memberCacheReq(uid) {
+  return new Request(`https://api.moondiety.com/_cache/member-ok/${uid}`);
+}
+
 async function login(req, env, url) {
   const next = url.searchParams.get("next") || "";
   const hwid = url.searchParams.get("hwid") || "";
@@ -181,7 +200,7 @@ async function callback(req, env, url) {
     return fail(env, "bad", [clear], "st_hwid");
   }
 
-  const tr = await fetch(`${DISCORD}/oauth2/token`, {
+  const tr = await fetchDiscordRetry(`${DISCORD}/oauth2/token`, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
@@ -201,7 +220,7 @@ async function callback(req, env, url) {
   }
   const { access_token: tok, refresh_token: rtok } = await tr.json();
 
-  const mr = await fetch(`${DISCORD}/users/@me`, { headers: { Authorization: `Bearer ${tok}` } });
+  const mr = await fetchDiscordRetry(`${DISCORD}/users/@me`, { headers: { Authorization: `Bearer ${tok}` } });
   if (mr.status === 429) return fail(env, "busy", [clear], "me_429");
   if (!mr.ok) {
     console.error("[verify_fail]", "bad", `me_${mr.status}`);
@@ -218,21 +237,21 @@ async function callback(req, env, url) {
     }
   }
 
-  const gm = await fetch(`${DISCORD}/guilds/${env.GUILD_ID}/members/${uid}`, {
+  const gm = await fetchDiscordRetry(`${DISCORD}/guilds/${env.GUILD_ID}/members/${uid}`, {
     headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}` },
   });
   if (gm.status === 429) return fail(env, "busy", [clear], "gm_429");
   if (!gm.ok) {
     const joinPayload = JSON.stringify({ access_token: tok });
     const joinHeaders = { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`, "Content-Type": "application/json" };
-    let jr = await fetch(`${DISCORD}/guilds/${env.GUILD_ID}/members/${uid}`, {
+    let jr = await fetchDiscordRetry(`${DISCORD}/guilds/${env.GUILD_ID}/members/${uid}`, {
       method: "PUT",
       headers: joinHeaders,
       body: joinPayload,
     });
     if (jr.status === 404) {
       await sleep(500);
-      jr = await fetch(`${DISCORD}/guilds/${env.GUILD_ID}/members/${uid}`, {
+      jr = await fetchDiscordRetry(`${DISCORD}/guilds/${env.GUILD_ID}/members/${uid}`, {
         method: "PUT",
         headers: joinHeaders,
         body: joinPayload,
@@ -253,24 +272,34 @@ async function callback(req, env, url) {
 
   const now = Date.now();
   const encTok = rtok ? await encryptTok(env, rtok) : null;
+  const userStmt = env.DB.prepare(
+    "INSERT INTO users (discord_id, username, avatar, created_at, last_seen, refresh_tok, left_at) VALUES (?, ?, ?, ?, ?, ?, NULL) " +
+      "ON CONFLICT(discord_id) DO UPDATE SET username = excluded.username, avatar = excluded.avatar, last_seen = excluded.last_seen, " +
+      "refresh_tok = COALESCE(excluded.refresh_tok, users.refresh_tok), left_at = NULL"
+  ).bind(uid, user.username || "", user.avatar || null, now, now, encTok);
+  const devStmt = !isWeb
+    ? env.DB.prepare(
+        "INSERT INTO devices (hwid, discord_id, linked_at, last_seen) VALUES (?, ?, ?, ?) " +
+          "ON CONFLICT(hwid) DO UPDATE SET discord_id = excluded.discord_id, linked_at = CASE WHEN devices.discord_id = excluded.discord_id THEN devices.linked_at ELSE excluded.linked_at END, last_seen = excluded.last_seen"
+      ).bind(st.hwid, uid, now, now)
+    : null;
   try {
-    await env.DB.prepare(
-      "INSERT INTO users (discord_id, username, avatar, created_at, last_seen, refresh_tok, left_at) VALUES (?, ?, ?, ?, ?, ?, NULL) " +
-        "ON CONFLICT(discord_id) DO UPDATE SET username = excluded.username, avatar = excluded.avatar, last_seen = excluded.last_seen, " +
-        "refresh_tok = COALESCE(excluded.refresh_tok, users.refresh_tok), left_at = NULL"
-    ).bind(uid, user.username || "", user.avatar || null, now, now, encTok).run();
+    await env.DB.batch(devStmt ? [userStmt, devStmt] : [userStmt]);
   } catch {
     await env.DB.prepare(
       "INSERT INTO users (discord_id, username, avatar, created_at, last_seen) VALUES (?, ?, ?, ?, ?) " +
         "ON CONFLICT(discord_id) DO UPDATE SET username = excluded.username, avatar = excluded.avatar, last_seen = excluded.last_seen"
     ).bind(uid, user.username || "", user.avatar || null, now, now).run();
+    if (devStmt) await devStmt.run();
   }
-  if (!isWeb) {
-    await env.DB.prepare(
-      "INSERT INTO devices (hwid, discord_id, linked_at, last_seen) VALUES (?, ?, ?, ?) " +
-        "ON CONFLICT(hwid) DO UPDATE SET discord_id = excluded.discord_id, linked_at = CASE WHEN devices.discord_id = excluded.discord_id THEN devices.linked_at ELSE excluded.linked_at END, last_seen = excluded.last_seen"
-    ).bind(st.hwid, uid, now, now).run();
-  }
+  try {
+    if (typeof caches !== "undefined" && caches.default) {
+      await caches.default.put(
+        memberCacheReq(uid),
+        new Response("1", { headers: { "Cache-Control": `public, max-age=${STATUS_CACHE_TTL}` } })
+      );
+    }
+  } catch {}
 
   const age = 30 * 24 * 60 * 60;
   const ses = await sign(env, { discordId: uid, exp: now + age * 1000 });
@@ -279,30 +308,53 @@ async function callback(req, env, url) {
   return go(dest, [cookie("mv_session", ses, age), cookie("mv_in", "1", age, false), clear]);
 }
 
-async function status(req, env, url) {
+async function status(req, env, url, ctx) {
   const hwid = url.searchParams.get("hwid") || "";
   if (!HWID_RE.test(hwid)) return json({ verified: false });
-  const dev = await env.DB.prepare("SELECT discord_id FROM devices WHERE hwid = ?").bind(hwid).first();
+  const dev = await env.DB.prepare("SELECT discord_id, last_seen FROM devices WHERE hwid = ?").bind(hwid).first();
   if (!dev) return json({ verified: false });
-  try {
-    const r = await fetch(`${DISCORD}/guilds/${env.GUILD_ID}/members/${dev.discord_id}`, {
-      headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}` },
-    });
-    if (r.status === 404) {
-      await env.DB.prepare("DELETE FROM devices WHERE discord_id = ?").bind(dev.discord_id).run();
-      try {
-        await env.DB.prepare("UPDATE users SET left_at = COALESCE(left_at, ?) WHERE discord_id = ?").bind(Date.now(), dev.discord_id).run();
-      } catch {}
-      return json({ verified: false, left: true });
-    }
-  } catch {
-    return json({ verified: true });
-  }
+
+  const uid = String(dev.discord_id);
   const now = Date.now();
-  await env.DB.prepare("UPDATE devices SET last_seen = ? WHERE hwid = ?").bind(now, hwid).run();
+  let memberOk = false;
   try {
-    await env.DB.prepare("UPDATE users SET left_at = NULL WHERE discord_id = ? AND left_at IS NOT NULL").bind(dev.discord_id).run();
+    if (typeof caches !== "undefined" && caches.default) {
+      const hit = await caches.default.match(memberCacheReq(uid));
+      if (hit) memberOk = true;
+    }
   } catch {}
+
+  if (!memberOk) {
+    try {
+      const r = await fetchDiscordRetry(`${DISCORD}/guilds/${env.GUILD_ID}/members/${uid}`, {
+        headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}` },
+      });
+      if (r.status === 404) {
+        await env.DB.batch([
+          env.DB.prepare("DELETE FROM devices WHERE discord_id = ?").bind(uid),
+          env.DB.prepare("UPDATE users SET left_at = COALESCE(left_at, ?) WHERE discord_id = ?").bind(now, uid),
+        ]).catch(() => {});
+        return json({ verified: false, left: true });
+      }
+      if (r.ok && typeof caches !== "undefined" && caches.default) {
+        await caches.default.put(
+          memberCacheReq(uid),
+          new Response("1", { headers: { "Cache-Control": `public, max-age=${STATUS_CACHE_TTL}` } })
+        ).catch(() => {});
+      }
+    } catch {
+      return json({ verified: true });
+    }
+  }
+
+  if (now - (Number(dev.last_seen) || 0) > LAST_SEEN_STALE_MS) {
+    const touch = env.DB.batch([
+      env.DB.prepare("UPDATE devices SET last_seen = ? WHERE hwid = ?").bind(now, hwid),
+      env.DB.prepare("UPDATE users SET left_at = NULL WHERE discord_id = ? AND left_at IS NOT NULL").bind(uid),
+    ]).catch(() => {});
+    if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(touch);
+    else await touch;
+  }
   return json({ verified: true });
 }
 
@@ -325,14 +377,17 @@ async function fetchStats(env, path, timeoutMs = 7000) {
 }
 
 async function getLbUpstream(env, sort) {
-  const cacheKey = new Request(`https://api.moondiety.com/_cache/stats-lb-1000/${sort}`);
+  const cacheKey = new Request(`https://api.moondiety.com/_cache/stats-lb-10k/${sort}`);
   try {
     if (typeof caches !== "undefined" && caches.default) {
       const hit = await caches.default.match(cacheKey);
       if (hit) return await hit.json();
     }
   } catch {}
-  const raw = await fetchStats(env, `/stats/leaderboard?sort=${sort}&limit=1000`, 15000);
+  let raw = await fetchStats(env, `/stats/leaderboard?sort=${sort}&limit=${LB_LIMIT}`, 20000);
+  if (!raw || !Array.isArray(raw.entries)) {
+    raw = await fetchStats(env, `/stats/leaderboard?sort=${sort}&limit=1000`, 15000);
+  }
   if (!raw || !Array.isArray(raw.entries)) return null;
   try {
     if (typeof caches !== "undefined" && caches.default) {
@@ -428,8 +483,8 @@ async function getVerifiedUsersCount(env) {
 }
 
 async function getLeaderboardData(env, sort) {
-  const cacheKey = new Request(`https://api.moondiety.com/_cache/lb-v2/${sort}`);
-  const staleKey = new Request(`https://api.moondiety.com/_cache/lb-v2-stale/${sort}`);
+  const cacheKey = new Request(`https://api.moondiety.com/_cache/lb-v3/${sort}`);
+  const staleKey = new Request(`https://api.moondiety.com/_cache/lb-v3-stale/${sort}`);
   try {
     if (typeof caches !== "undefined" && caches.default) {
       const hit = await caches.default.match(cacheKey);
@@ -474,20 +529,27 @@ async function getLeaderboardData(env, sort) {
   }
 
   const rows = [];
-  for (let i = 0; i < hwids.length; i += 80) {
-    const chunk = hwids.slice(i, i + 80);
-    const ph = chunk.map(() => "?").join(",");
-    let res;
-    try {
-      res = await env.DB.prepare(
-        `SELECT d.hwid, d.discord_id, u.username, u.avatar, u.hide_lb FROM devices d JOIN users u ON u.discord_id = d.discord_id WHERE d.hwid IN (${ph})`
-      ).bind(...chunk).all();
-    } catch {
-      res = await env.DB.prepare(
-        `SELECT d.hwid, d.discord_id, u.username, u.avatar FROM devices d JOIN users u ON u.discord_id = d.discord_id WHERE d.hwid IN (${ph})`
-      ).bind(...chunk).all();
-    }
-    if (res && Array.isArray(res.results)) rows.push(...res.results);
+  const chunks = [];
+  for (let i = 0; i < hwids.length; i += 95) chunks.push(hwids.slice(i, i + 95));
+  for (let b = 0; b < chunks.length; b += 8) {
+    const batch = chunks.slice(b, b + 8);
+    const settled = await Promise.all(
+      batch.map(async (chunk) => {
+        const ph = chunk.map(() => "?").join(",");
+        try {
+          const res = await env.DB.prepare(
+            `SELECT d.hwid, d.discord_id, u.username, u.avatar, u.hide_lb FROM devices d JOIN users u ON u.discord_id = d.discord_id WHERE d.hwid IN (${ph})`
+          ).bind(...chunk).all();
+          return res && Array.isArray(res.results) ? res.results : [];
+        } catch {
+          const res = await env.DB.prepare(
+            `SELECT d.hwid, d.discord_id, u.username, u.avatar FROM devices d JOIN users u ON u.discord_id = d.discord_id WHERE d.hwid IN (${ph})`
+          ).bind(...chunk).all().catch(() => null);
+          return res && Array.isArray(res.results) ? res.results : [];
+        }
+      })
+    );
+    for (const part of settled) rows.push(...part);
   }
 
   const byUser = new Map();
@@ -523,11 +585,20 @@ async function getLeaderboardData(env, sort) {
 
   const field = SORT_FIELD[sort];
   const list = [...byUser.values()].sort((a, b) => (b[field] - a[field]) || (b.playtimeSec - a.playtimeSec));
-  const ranked = list.map((x, idx) => ({
+  const entries = list.slice(0, 100).map((x, idx) => ({
     rank: idx + 1,
     discordId: x.discordId,
     username: x.username,
     avatar: x.avatar,
+    playtimeSec: x.playtimeSec,
+    gamesPlayed: x.gamesPlayed,
+    runs: x.runs,
+    streakDays: x.streakDays,
+    topGame: x.topGame,
+  }));
+  const ranked = list.slice(0, LB_LIMIT).map((x, idx) => ({
+    rank: idx + 1,
+    discordId: x.discordId,
     playtimeSec: x.playtimeSec,
     gamesPlayed: x.gamesPlayed,
     runs: x.runs,
@@ -543,7 +614,7 @@ async function getLeaderboardData(env, sort) {
     gamesTracked: ug && typeof ug.gamesTracked === "number" ? ug.gamesTracked : 0,
   };
 
-  const result = { ready: true, sort, entries: ranked.slice(0, 100), ranked, global: globalStats };
+  const result = { ready: true, sort, entries, ranked, global: globalStats };
   try {
     if (typeof caches !== "undefined" && caches.default) {
       const body = JSON.stringify(result);
@@ -601,8 +672,8 @@ async function privacy(req, env) {
       if (typeof caches !== "undefined" && caches.default) {
         await Promise.all(
           [...STATS_SORTS].flatMap((s) => [
-            caches.default.delete(new Request(`https://api.moondiety.com/_cache/lb-v2/${s}`)),
-            caches.default.delete(new Request(`https://api.moondiety.com/_cache/lb-v2-stale/${s}`)),
+            caches.default.delete(new Request(`https://api.moondiety.com/_cache/lb-v3/${s}`)),
+            caches.default.delete(new Request(`https://api.moondiety.com/_cache/lb-v3-stale/${s}`)),
           ])
         );
       }
@@ -679,7 +750,7 @@ async function botUser(req, env, url) {
 async function route(req, env, ctx) {
   const url = new URL(req.url);
   const { pathname: path } = url;
-  if (path === "/api/configs" || path.startsWith("/api/configs/")) return cloudConfigs(req, env, url, getSession, json);
+  if (path === "/api/configs" || path.startsWith("/api/configs/")) return cloudConfigs(req, env, url, getSession, json, ctx);
   if (path === "/api/feedback") return handleFeedback(req, env, json);
   if (path === "/api/status") return handleStatus(req, env, url, json);
   if (path === "/api/prefs") return handlePrefs(req, env, url, json);
@@ -696,7 +767,7 @@ async function route(req, env, ctx) {
   const post = req.method === "POST";
   if (get && path === "/auth/login") return login(req, env, url);
   if (get && path === "/auth/callback") return callback(req, env, url);
-  if (get && path === "/api/device/status") return status(req, env, url);
+  if (get && path === "/api/device/status") return status(req, env, url, ctx);
   if (get && path === "/api/me") return me(req, env);
   if (get && path === "/api/leaderboard") return leaderboard(req, env, url);
   if (get && path === "/api/bot/user") return botUser(req, env, url);
@@ -710,7 +781,7 @@ async function pullLeavers(env) {
   if (env.AUTO_REJOIN === "0") return false;
   const days = Math.max(1, Number(env.REJOIN_DAYS) || 7);
   const cutoff = Date.now() - days * 86400 * 1000;
-  const delayMs = env.PULL_DELAY_MS !== undefined ? Number(env.PULL_DELAY_MS) : 4000;
+  const delayMs = env.PULL_DELAY_MS !== undefined ? Number(env.PULL_DELAY_MS) : 1500;
   let hit429 = false;
   let rows;
   try {

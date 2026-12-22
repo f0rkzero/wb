@@ -1,56 +1,276 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cloud Configs | Moondiety</title>
-  <link rel="icon" href="/media/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/css/cloud-configs.css?v=2">
-  <script src="/assets/js/cloud-configs.js?v=2" defer></script>
+  <meta charset="UTF-8">
+  <style>
+    html, body {
+      min-height: 100%;
+      background-color: #000000 !important;
+      overscroll-behavior: none;
+    }
+  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Community Configs | Moondiety</title>
+  <meta name="description" content="Explore, upvote, and share game and UI configs made by verified Moondiety players.">
+  <meta name="theme-color" content="#000000">
+  <link rel="apple-touch-icon" sizes="180x180" href="/media/apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="/media/favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/media/favicon-96x96.png">
+  <link rel="shortcut icon" href="/media/favicon.ico">
+  <link rel="manifest" href="/media/site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/assets/css/main.css?v=22">
+  <link rel="stylesheet" href="/assets/css/animations.css?v=19">
+  <link rel="stylesheet" href="/assets/css/verify.css?v=20">
+  <link rel="stylesheet" href="/assets/css/cloud-configs.css?v=3">
 </head>
-<body>
-  <main>
-    <header>
-      <a href="/dashboard">Moondiety Dashboard</a>
-      <a href="https://api.moondiety.com/auth/login?next=cloud-configs" id="sign-in" hidden>Sign in with Discord</a>
+<body class="dark-theme vpage" data-page="cloud-configs">
+<div class="toast" id="toast" role="alert">
+  <i class="toast-icon fas fa-check-circle toast-icon-success"></i>
+  <span class="toast-text">Code copied</span>
+</div>
+
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo" aria-label="Moondiety Home">
+      <img class="nav-mark-img" src="/media/logo.png" alt="Moondiety Logo" width="24" height="24">
+      <span class="nav-logo-name">Moondiety</span>
+    </a>
+    <div class="nav-links" role="navigation" aria-label="Main navigation">
+      <a href="/" class="nav-link">Home</a>
+      <a href="/games" class="nav-link">Games</a>
+      <a href="/leaderboard" class="nav-link">Rankings</a>
+      <a href="/cloud-configs" class="nav-link active">Configs</a>
+      <a href="/shop" class="nav-link">Premium</a>
+    </div>
+    <div class="nav-actions">
+      <a href="/dashboard" class="nav-account-pill" id="nav-account-btn">
+        <span class="nav-acc-avatar" id="nav-acc-avatar"><i class="fas fa-user"></i></span>
+        <span class="nav-acc-label" id="nav-acc-label">Dashboard</span>
+      </a>
+      <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div class="mobile-overlay" id="mobile-overlay"></div>
+<div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+  <div class="mobile-menu-header">
+    <div class="mobile-menu-brand">
+      <img src="/media/logo.png" alt="Moondiety" width="24" height="24">
+      <span>Moondiety</span>
+    </div>
+    <button class="mobile-close" id="mobile-close" aria-label="Close menu"><i class="fas fa-times"></i></button>
+  </div>
+  <div class="mobile-menu-body">
+    <a href="/" class="mobile-link"><span>Home</span><i class="fas fa-chevron-right mobile-link-arrow"></i></a>
+    <a href="/games" class="mobile-link"><span>Games</span><i class="fas fa-chevron-right mobile-link-arrow"></i></a>
+    <a href="/leaderboard" class="mobile-link"><span>Rankings</span><i class="fas fa-chevron-right mobile-link-arrow"></i></a>
+    <a href="/cloud-configs" class="mobile-link active"><span>Configs</span><i class="fas fa-chevron-right mobile-link-arrow"></i></a>
+    <a href="/shop" class="mobile-link"><span>Premium</span><i class="fas fa-chevron-right mobile-link-arrow"></i></a>
+  </div>
+  <div class="mobile-menu-footer">
+    <a href="/dashboard" class="btn-glass-pill btn-glass-pill-lg" style="width:100%;"><span>Dashboard</span><i class="fas fa-chevron-right pill-chev"></i></a>
+  </div>
+</div>
+
+<main class="vmain">
+  <div class="vwrap vwrap-wide">
+    <header class="vhero cfg-hero">
+      <h1 class="vtitle">Community <span class="serif-italic">Configs</span></h1>
+      <p class="vhero-sub">Browse game and UI configs shared by verified players. Upvote the good ones so the best setups stay at the top.</p>
+      <div class="cfg-hero-acts">
+        <button type="button" class="btn-glass-pill" id="cfg-open-share">
+          <span>Share a Config</span>
+          <i class="fas fa-plus pill-chev"></i>
+        </button>
+        <a href="https://api.moondiety.com/auth/login?next=cloud-configs" class="btn-ghost-pill" id="cfg-signin-btn" hidden>
+          <i class="fab fa-discord"></i>
+          <span>Sign in to Like &amp; Upload</span>
+        </a>
+      </div>
     </header>
-    <h1>Cloud Configs</h1>
-    <p id="notice" role="status" aria-live="polite"></p>
-    <div class="panels">
-      <section id="my-configs">
-        <h2>My Configs</h2>
-        <form id="editor">
-          <label>Name <input name="name" maxlength="60" required></label>
-          <label>Universe ID <input name="universeId" inputmode="numeric" pattern="[1-9][0-9]{0,15}" required></label>
-          <label>UI scale <input name="uiScale" type="number" min="0.6" max="1.4" step="0.01" value="1" required></label>
-          <label class="inline"><input name="islandVisible" type="checkbox" checked> Show Island</label>
-          <label>Import preset <input id="import-file" type="file" accept=".json,application/json"></label>
-          <label>Preset Text <textarea id="import-text" rows="3" maxlength="4096" spellcheck="false"></textarea></label>
-          <div class="actions">
-            <button type="submit" id="save">Save to Cloud</button>
-            <button type="reset">New</button>
-            <button type="button" id="load-editor">Load into Editor</button>
-            <button type="button" id="download-editor">Download JSON</button>
+
+    <section class="vshell cfg-share-shell" id="cfg-share-panel" hidden>
+      <div class="vshell-bar">
+        <div class="vshell-brand">
+          <img src="/media/logo.png" alt="" width="16" height="16">
+          <span>SHARE A CONFIG</span>
+        </div>
+        <button type="button" class="cfg-close-btn" id="cfg-close-share" aria-label="Close"><i class="fas fa-times"></i></button>
+      </div>
+
+      <div class="cfg-share-body">
+        <div class="cfg-signin-gate" id="cfg-share-gate" hidden>
+          <p>Sign in with your verified Discord account to publish configs and like setups.</p>
+          <a href="https://api.moondiety.com/auth/login?next=cloud-configs" class="btn-glass-pill">
+            <i class="fab fa-discord"></i>
+            <span>Sign in with Discord</span>
+          </a>
+        </div>
+
+        <form class="cfg-form" id="cfg-publish-form" hidden>
+          <div class="cfg-mode-tabs" role="tablist">
+            <button type="button" class="cfg-mode-tab active" data-mode="code">From Short Code (MD-...)</button>
+            <button type="button" class="cfg-mode-tab" data-mode="json">Paste Config JSON</button>
+          </div>
+
+          <div class="cfg-form-grid">
+            <label class="cfg-field">
+              <span>Title</span>
+              <input name="title" type="text" maxlength="50" placeholder="e.g. Fast Sea 3 Level + Chest Farm" required>
+            </label>
+            <label class="cfg-field">
+              <span>Type</span>
+              <select name="kind">
+                <option value="script">Script Config</option>
+                <option value="ui">UI Look</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="cfg-form-grid" id="cfg-code-row">
+            <label class="cfg-field cfg-field-full">
+              <span>Short Code from Roblox UI</span>
+              <input name="code" type="text" maxlength="16" placeholder="MD-ABC123" autocomplete="off">
+              <small>Copy a config inside Moondiety and click Get Short Code, then paste it here.</small>
+            </label>
+          </div>
+
+          <div class="cfg-form-grid" id="cfg-json-row" hidden>
+            <label class="cfg-field">
+              <span>Game</span>
+              <select name="gameId" id="cfg-form-game"></select>
+            </label>
+            <label class="cfg-field cfg-field-full">
+              <span>Config JSON</span>
+              <textarea name="data" rows="4" maxlength="65536" spellcheck="false" placeholder='Paste your exported Moondiety config JSON here...'></textarea>
+              <small>Links and webhooks are blocked automatically.</small>
+            </label>
+          </div>
+
+          <label class="cfg-field">
+            <span>What is this config for?</span>
+            <textarea name="description" rows="2" maxlength="240" placeholder="Tell players what features are turned on, best farm spot, legit/rage settings, etc." required></textarea>
+          </label>
+
+          <p class="cfg-form-msg" id="cfg-form-msg" role="status" aria-live="polite"></p>
+
+          <div class="cfg-form-acts">
+            <button type="submit" class="btn-glass-pill" id="cfg-submit-btn">
+              <span>Publish to Community</span>
+              <i class="fas fa-chevron-right pill-chev"></i>
+            </button>
+            <button type="button" class="btn-ghost-pill" id="cfg-cancel-share">Cancel</button>
           </div>
         </form>
-        <ul id="mine"></ul>
-      </section>
-      <section id="community">
-        <h2>Community</h2>
-        <form class="lookup" id="lookup">
-          <label>Share code <input name="code" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required></label>
-          <button type="submit">Find</button>
-        </form>
-        <ul id="found"></ul>
-        <form class="lookup" id="filter">
-          <label>Universe ID <input name="universeId" inputmode="numeric" pattern="[1-9][0-9]{0,15}" placeholder="All games"></label>
-          <button type="submit">Filter</button>
-        </form>
-        <ul id="public"></ul>
-        <button type="button" id="more" hidden>Next page</button>
-        <button type="button" id="previous" hidden>Previous page</button>
-      </section>
+      </div>
+    </section>
+
+    <section class="vshell cfg-toolbar-shell" id="community">
+      <div class="cfg-toolbar">
+        <div class="cfg-tool-left">
+          <div class="game-search-wrap cfg-search-wrap">
+            <i class="fas fa-search"></i>
+            <input type="search" id="cfg-search" class="game-search-input" placeholder="Search configs or MD- code...">
+          </div>
+          <select id="cfg-game-filter" class="cfg-select" aria-label="Filter by game"></select>
+          <div class="ps-sort-tabs" role="tablist" aria-label="Filter type">
+            <button type="button" class="ps-sort-tab active" data-kind="">All</button>
+            <button type="button" class="ps-sort-tab" data-kind="script">Script</button>
+            <button type="button" class="ps-sort-tab" data-kind="ui">UI Look</button>
+          </div>
+        </div>
+
+        <div class="cfg-tool-right">
+          <div class="ps-sort-tabs" role="tablist" aria-label="Sort configs">
+            <button type="button" class="ps-sort-tab active" data-sort="top">Most Liked</button>
+            <button type="button" class="ps-sort-tab" data-sort="new">Newest</button>
+            <button type="button" class="ps-sort-tab" data-sort="uses">Most Used</button>
+          </div>
+          <button type="button" class="cfg-mine-btn" id="cfg-mine-toggle" hidden>My Uploads</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="cfg-grid" id="cfg-grid" aria-live="polite">
+      <div class="cfg-empty">Loading community configs...</div>
+    </section>
+
+    <div class="cfg-pager" id="cfg-pager" hidden>
+      <button type="button" class="exec-head-toggle" id="cfg-prev" hidden>Previous</button>
+      <span class="cfg-page-label" id="cfg-page-label">Page 1</span>
+      <button type="button" class="exec-head-toggle" id="cfg-next" hidden>Next page</button>
     </div>
-  </main>
+  </div>
+</main>
+
+<div class="footer-watermark-stage">
+  <div class="footer-watermark-inner" aria-hidden="true">
+    <div class="footer-watermark-word">MOONDIETY</div>
+  </div>
+  <div class="footer-watermark-shine"></div>
+</div>
+<div class="footer-horizon"></div>
+
+<footer class="footer vfooter">
+  <div class="footer-inner">
+    <div class="footer-brand-col">
+      <div class="footer-brand">
+        <img src="/media/logo.png" alt="Moondiety Logo" width="24" height="24">
+        <span class="footer-brand-name">Moondiety</span>
+      </div>
+      <p class="footer-tagline">One keyless script for 50 Roblox games and Universal Hub.</p>
+      <div class="footer-status"><span class="footer-status-dot"></span><span>Loader online &middot; Keyless</span></div>
+      <div class="footer-socials">
+        <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="footer-social" aria-label="Discord"><i class="fab fa-discord"></i></a>
+        <a href="https://youtube.com/@moondiety_script?si=3a6-FptuSGqq0xjt" target="_blank" rel="noopener" class="footer-social" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+        <a href="https://scriptblox.com/u/Moondiety" target="_blank" rel="noopener" class="footer-social" aria-label="ScriptBlox"><i class="fas fa-scroll"></i></a>
+      </div>
+    </div>
+    <div class="footer-links-col">
+      <h4 class="footer-heading">Product</h4>
+      <a href="/#scripts" class="footer-link">Loader Script</a>
+      <a href="/games" class="footer-link">Supported Games</a>
+      <a href="/#updates" class="footer-link">Recent Updates</a>
+      <a href="/cloud-configs" class="footer-link">Community Configs</a>
+    </div>
+    <div class="footer-links-col">
+      <h4 class="footer-heading">Account</h4>
+      <a href="/dashboard" class="footer-link">My Dashboard</a>
+      <a href="/leaderboard" class="footer-link">Global Rankings</a>
+      <a href="/verify" class="footer-link">Discord Verify</a>
+    </div>
+    <div class="footer-links-col">
+      <h4 class="footer-heading">Resources</h4>
+      <a href="/shop" class="footer-link">Premium</a>
+      <a href="/shop#faq" class="footer-link">FAQ</a>
+      <a href="/tos" class="footer-link">Terms of Service</a>
+    </div>
+    <div class="footer-links-col">
+      <h4 class="footer-heading">Community</h4>
+      <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="footer-link">Discord Server</a>
+      <a href="https://youtube.com/@moondiety_script?si=3a6-FptuSGqq0xjt" target="_blank" rel="noopener" class="footer-link">YouTube</a>
+      <a href="https://scriptblox.com/u/Moondiety" target="_blank" rel="noopener" class="footer-link">ScriptBlox</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">
+      <span>&copy; <span class="js-year">2026</span> Moondiety Scripts. All rights reserved.</span>
+    </div>
+    <div class="footer-legal">
+      <a href="/tos" class="footer-link" style="font-size:12px;">Terms of Service</a>
+      <span style="margin:0 8px;opacity:0.4;">&middot;</span>
+      <span>Not affiliated with or endorsed by Roblox Corporation.</span>
+    </div>
+  </div>
+</footer>
+<script src="/assets/js/main.js?v=27"></script>
+<script src="/assets/js/cloud-configs.js?v=3"></script>
 </body>
 </html>

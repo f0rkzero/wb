@@ -1,18 +1,28 @@
+import { GAMES, matchGame } from "./changelogs.js";
+
+const DISCORD = "https://discord.com/api/v10";
 const MAX_SHORT_BODY = 68 * 1024;
 const MAX_SHORT_DATA = 64 * 1024;
 const MAX_PRESET_BODY = 68 * 1024;
 const MAX_PRESETS_PER_USER = 25;
+const MAX_COMMUNITY_PER_USER = 10;
 const PAGE_SIZE = 12;
 const SHORT_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const CACHE_ORIGIN = "https://api.moondiety.com/_cache/cfg";
 const HWID_RE = /^[A-Za-z0-9:_-]{8,200}$/;
 const SHORT_CODE_RE = /^\/api\/configs\/(MD-[A-Z0-9]{4,12})$/i;
+const SHORT_LIKE_RE = /^\/api\/configs\/(MD-[A-Z0-9]{4,12})\/like$/i;
+const SHORT_DEL_RE = /^\/api\/configs\/(MD-[A-Z0-9]{4,12})\/delete$/i;
+const EXPLORE_RE = /^\/api\/configs\/explore$/;
+const PUBLISH_RE = /^\/api\/configs\/publish$/;
 const PUBLIC_LIST_RE = /^\/api\/configs\/public$/;
 const PUBLIC_CODE_RE = /^\/api\/configs\/public\/([0-9]{10})$/;
 const MINE_BASE_RE = /^\/api\/configs\/mine$/;
 const MINE_ID_RE = /^\/api\/configs\/mine\/([0-9a-f]{32})$/;
 const MINE_ACT_RE = /^\/api\/configs\/mine\/([0-9a-f]{32})\/(publish|unpublish|delete)$/;
 const enc = new TextEncoder();
+
+const GAME_BY_ID = new Map(GAMES.map((g) => [g.id, g]));
 
 async function sha256Hex(str) {
   const buf = await crypto.subtle.digest("SHA-256", enc.encode(str));
@@ -40,7 +50,24 @@ function randomHex32() {
 }
 
 function hasBlockedLink(str) {
-  return String(str || "").toLowerCase().includes("http");
+  const low = String(str || "").toLowerCase();
+  return low.includes("http") || low.includes("discord.gg/") || low.includes("discord.com/invite");
+}
+
+function isAdminUser(env, discordId) {
+  if (!discordId) return false;
+  const list = String(env.BANNER_ADMIN_IDS || "").split(",").map((s) => s.trim()).filter(Boolean);
+  return list.includes(String(discordId));
+}
+
+function avatarUrl(uid, hash) {
+  if (hash) return `https://cdn.discordapp.com/avatars/${uid}/${hash}.png?size=64`;
+  try {
+    const idx = Number((BigInt(String(uid)) >> 22n) % 6n);
+    return `https://cdn.discordapp.com/embed/avatars/${idx}.png`;
+  } catch {
+    return "https://moondiety.com/media/logo.png";
+  }
 }
 
 async function readJsonLimited(req, maxBytes) {
@@ -98,13 +125,21 @@ async function checkUploadRate(env, req, bucket, limitPerWindow, windowSec) {
 
 async function resolveOwner(req, env, getSession) {
   const ses = await getSession(req, env);
-  if (ses && ses.discordId) return { discordId: ses.discordId, via: "cookie" };
+  if (ses && ses.discordId) return { discordId: String(ses.discordId), via: "cookie" };
   const hwid = (req.headers.get("X-Moondiety-Hwid") || "").trim();
   if (hwid && HWID_RE.test(hwid)) {
     const dev = await env.DB.prepare("SELECT discord_id FROM devices WHERE hwid = ?").bind(hwid).first().catch(() => null);
     if (dev && dev.discord_id) return { discordId: String(dev.discord_id), via: "hwid" };
   }
   return null;
+}
+
+async function fetchUserProfile(env, discordId) {
+  const row = await env.DB.prepare("SELECT username, avatar FROM users WHERE discord_id = ?").bind(discordId).first().catch(() => null);
+  return {
+    username: (row && row.username) || "Verified User",
+    avatar: row && row.avatar ? String(row.avatar) : null,
+  };
 }
 
 function serializePresetRow(r, includeOwner = false) {
@@ -125,6 +160,24 @@ function serializePresetRow(r, includeOwner = false) {
   };
   if (includeOwner) out.ownerId = r.owner_id;
   return out;
+}
+
+function serializeCommunityRow(r, likedSet, viewerId, admin) {
+  return {
+    code: String(r.code),
+    gameId: String(r.game_id),
+    game: String(r.game_name || ""),
+    kind: r.kind === "ui" ? "ui" : "script",
+    title: String(r.title),
+    description: String(r.description),
+    author: String(r.author_name || "Player"),
+    avatar: avatarUrl(r.author_id, r.author_avatar),
+    likes: Math.max(0, Number(r.likes) || 0),
+    uses: Math.max(0, Number(r.uses) || 0),
+    liked: Boolean(likedSet && likedSet.has(String(r.code))),
+    canDelete: Boolean(viewerId && (String(r.author_id) === String(viewerId) || admin)),
+    createdAt: Number(r.created_at) || 0,
+  };
 }
 
 function validatePresetBody(body) {
@@ -155,6 +208,29 @@ function validatePresetBody(body) {
   return { ok: true, name, universeId, kind, version, settingsJson: encoded };
 }
 
+async function purgeExploreCache(gameId, code) {
+  if (typeof caches === "undefined" || !caches.default) return;
+  try {
+    const keys = [
+      `${CACHE_ORIGIN}/explore?gameId=&kind=&sort=top&page=0`,
+      `${CACHE_ORIGIN}/explore?gameId=&kind=&sort=new&page=0`,
+      `${CACHE_ORIGIN}/explore?gameId=&kind=&sort=uses&page=0`,
+      `${CACHE_ORIGIN}/explore?gameId=&kind=script&sort=top&page=0`,
+      `${CACHE_ORIGIN}/explore?gameId=&kind=ui&sort=top&page=0`,
+    ];
+    if (gameId) {
+      keys.push(
+        `${CACHE_ORIGIN}/explore?gameId=${gameId}&kind=&sort=top&page=0`,
+        `${CACHE_ORIGIN}/explore?gameId=${gameId}&kind=&sort=new&page=0`,
+        `${CACHE_ORIGIN}/explore?gameId=${gameId}&kind=script&sort=top&page=0`,
+        `${CACHE_ORIGIN}/explore?gameId=${gameId}&kind=ui&sort=top&page=0`
+      );
+    }
+    if (code) keys.push(`${CACHE_ORIGIN}/short/${code.toUpperCase()}`);
+    await Promise.all(keys.map((k) => caches.default.delete(new Request(k))));
+  } catch {}
+}
+
 async function purgePublicCache(code) {
   if (typeof caches === "undefined" || !caches.default) return;
   try {
@@ -162,6 +238,32 @@ async function purgePublicCache(code) {
     await caches.default.delete(new Request(`${CACHE_ORIGIN}/api/configs/public?universeId=&page=0`));
     if (code) await caches.default.delete(new Request(`${CACHE_ORIGIN}/api/configs/public/${code}`));
   } catch {}
+}
+
+async function notifyNewCommunityConfig(env, item) {
+  const token = (env.CHANGELOG_BOT_TOKEN || "").trim();
+  const ch = (env.CHANGELOG_LOG_CHANNEL_ID || "").trim();
+  if (!token || !ch) return;
+  await fetch(`${DISCORD}/channels/${ch}/messages`, {
+    method: "POST",
+    headers: { Authorization: `Bot ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      allowed_mentions: { parse: [] },
+      embeds: [{
+        color: 0xeb1e55,
+        title: `New Community Config · ${item.code}`,
+        description: `**${item.title}**\n${item.description}`,
+        fields: [
+          { name: "Game", value: `${item.game} (\`${item.gameId}\`)`, inline: true },
+          { name: "Type", value: item.kind === "ui" ? "UI Look" : "Script Config", inline: true },
+          { name: "Author", value: `<@${item.authorId}> (${item.author})`, inline: true },
+        ],
+        footer: { text: `Remove anytime with /config code:${item.code} delete:true` },
+        timestamp: new Date().toISOString(),
+      }],
+    }),
+    signal: AbortSignal.timeout(5000),
+  }).catch(() => {});
 }
 
 async function handleShortCreate(req, env, json) {
@@ -212,7 +314,7 @@ async function handleShortCreate(req, env, json) {
   return json({ error: "Could not allocate code" }, 500);
 }
 
-async function handleShortGet(codeRaw, env, json) {
+async function handleShortGet(codeRaw, env, json, ctx) {
   const code = codeRaw.toUpperCase();
   const cacheKey = new Request(`${CACHE_ORIGIN}/short/${code}`);
   try {
@@ -222,12 +324,47 @@ async function handleShortGet(codeRaw, env, json) {
     }
   } catch {}
 
+  const comm = await env.DB.prepare(
+    "SELECT code, game_id, game_name, kind, title, description, data, author_name, likes, uses FROM community_configs WHERE code = ?"
+  ).bind(code).first().catch(() => null);
+
+  if (comm) {
+    const bump = env.DB.prepare("UPDATE community_configs SET uses = uses + 1 WHERE code = ?").bind(code).run().catch(() => {});
+    if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(bump);
+    else await bump;
+
+    const payload = {
+      code: String(comm.code),
+      gameId: String(comm.game_id),
+      game: String(comm.game_name || ""),
+      kind: comm.kind === "ui" ? "ui" : "script",
+      name: String(comm.title),
+      title: String(comm.title),
+      description: String(comm.description),
+      author: String(comm.author_name || "Player"),
+      likes: Number(comm.likes) || 0,
+      uses: (Number(comm.uses) || 0) + 1,
+      data: String(comm.data),
+    };
+    try {
+      if (typeof caches !== "undefined" && caches.default) {
+        await caches.default.put(
+          cacheKey,
+          new Response(JSON.stringify(payload), {
+            headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=300" },
+          })
+        );
+      }
+    } catch {}
+    return json(payload, 200, "public, max-age=300");
+  }
+
   const row = await env.DB.prepare(
     "SELECT game_id, name, data, kind FROM cloud_short_configs WHERE code = ?"
   ).bind(code).first().catch(() => null);
   if (!row) return json({ error: "Not found" }, 404);
 
-  const payload = { gameId: String(row.game_id), name: String(row.name), data: String(row.data) };
+  const payload = { code, gameId: String(row.game_id), name: String(row.name), data: String(row.data) };
   try {
     if (typeof caches !== "undefined" && caches.default) {
       await caches.default.put(
@@ -241,7 +378,272 @@ async function handleShortGet(codeRaw, env, json) {
   return json(payload, 200, "public, max-age=300");
 }
 
-export async function cloudConfigs(req, env, url, getSession, json) {
+async function handleExplore(req, env, url, getSession, json) {
+  const gameId = (url.searchParams.get("gameId") || url.searchParams.get("universeId") || "").trim();
+  if (gameId && !/^\d{1,20}$/.test(gameId)) return json({ error: "Invalid gameId" }, 400);
+  const kindRaw = (url.searchParams.get("kind") || "").trim();
+  const kind = kindRaw === "script" || kindRaw === "ui" ? kindRaw : "";
+  const sortRaw = (url.searchParams.get("sort") || "top").trim();
+  const sort = sortRaw === "new" || sortRaw === "uses" ? sortRaw : "top";
+  const q = (url.searchParams.get("q") || "").trim().slice(0, 60);
+  const mineOnly = url.searchParams.get("mine") === "1";
+  const page = Math.max(0, Math.min(50, parseInt(url.searchParams.get("page") || "0", 10) || 0));
+  const offset = page * PAGE_SIZE;
+
+  const owner = await resolveOwner(req, env, getSession);
+  if (mineOnly && !owner) return json({ error: "Sign in with Discord first" }, 401);
+
+  const canCache = !owner && !q && !mineOnly;
+  const cacheKey = canCache
+    ? new Request(`${CACHE_ORIGIN}/explore?gameId=${gameId}&kind=${kind}&sort=${sort}&page=${page}`)
+    : null;
+  if (cacheKey) {
+    try {
+      if (typeof caches !== "undefined" && caches.default) {
+        const hit = await caches.default.match(cacheKey);
+        if (hit) return json(await hit.json(), 200, "public, max-age=60");
+      }
+    } catch {}
+  }
+
+  let where = [];
+  let binds = [];
+  if (gameId) {
+    where.push("game_id = ?");
+    binds.push(gameId);
+  }
+  if (kind) {
+    where.push("kind = ?");
+    binds.push(kind);
+  }
+  if (mineOnly && owner) {
+    where.push("author_id = ?");
+    binds.push(owner.discordId);
+  }
+  if (q) {
+    const likeQ = `%${q.toLowerCase()}%`;
+    where.push("(LOWER(title) LIKE ? OR LOWER(description) LIKE ? OR LOWER(game_name) LIKE ? OR LOWER(author_name) LIKE ? OR UPPER(code) = ?)");
+    binds.push(likeQ, likeQ, likeQ, likeQ, q.toUpperCase());
+  }
+
+  const orderSql = sort === "new"
+    ? "created_at DESC"
+    : sort === "uses"
+      ? "uses DESC, likes DESC, created_at DESC"
+      : "likes DESC, uses DESC, created_at DESC";
+  const whereSql = where.length ? `WHERE ${where.join(" AND ")}` : "";
+  const sql = `SELECT code, game_id, game_name, kind, title, description, author_id, author_name, author_avatar, likes, uses, created_at FROM community_configs ${whereSql} ORDER BY ${orderSql} LIMIT ? OFFSET ?`;
+
+  const res = await env.DB.prepare(sql).bind(...binds, PAGE_SIZE + 1, offset).all().catch(() => ({ results: [] }));
+  const rows = res && Array.isArray(res.results) ? res.results : [];
+  const more = rows.length > PAGE_SIZE;
+  const pageRows = rows.slice(0, PAGE_SIZE);
+
+  let likedSet = null;
+  if (owner && pageRows.length) {
+    const codes = pageRows.map((r) => String(r.code));
+    const ph = codes.map(() => "?").join(",");
+    const lr = await env.DB.prepare(
+      `SELECT code FROM config_likes WHERE user_id = ? AND code IN (${ph})`
+    ).bind(owner.discordId, ...codes).all().catch(() => ({ results: [] }));
+    likedSet = new Set((lr.results || []).map((x) => String(x.code)));
+  }
+
+  const admin = owner ? isAdminUser(env, owner.discordId) : false;
+  const items = pageRows.map((r) => serializeCommunityRow(r, likedSet, owner ? owner.discordId : null, admin));
+  const payload = { items, more, page, signedIn: Boolean(owner) };
+
+  if (cacheKey) {
+    try {
+      if (typeof caches !== "undefined" && caches.default) {
+        await caches.default.put(
+          cacheKey,
+          new Response(JSON.stringify(payload), {
+            headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=60" },
+          })
+        );
+      }
+    } catch {}
+    return json(payload, 200, "public, max-age=60");
+  }
+  return json(payload);
+}
+
+async function handleCommunityPublish(req, env, getSession, json, ctx) {
+  const origin = req.headers.get("Origin");
+  if (origin && origin !== env.SITE_ORIGIN && !(env.DEV && origin === "http://localhost:8080")) {
+    return json({ error: "Invalid origin" }, 403);
+  }
+  const owner = await resolveOwner(req, env, getSession);
+  if (!owner) return json({ error: "Verify or sign in with Discord first" }, 401);
+
+  const rl = await checkUploadRate(env, req, "commpub", 6, 600);
+  if (!rl.ok) return json({ error: "Slow down a bit before posting another config", wait: rl.wait }, 429);
+
+  const parsed = await readJsonLimited(req, MAX_SHORT_BODY);
+  if (!parsed.ok) return json({ error: parsed.error }, parsed.status);
+  const body = parsed.data;
+
+  const title = typeof body.title === "string" ? body.title.replace(/\s+/g, " ").trim() : "";
+  if (title.length < 3 || title.length > 50) return json({ error: "Title must be 3 to 50 characters" }, 400);
+  if (hasBlockedLink(title)) return json({ error: "Links are not allowed in titles" }, 400);
+
+  const description = typeof body.description === "string" ? body.description.replace(/\s+/g, " ").trim() : "";
+  if (description.length < 10 || description.length > 240) {
+    return json({ error: "Description must be 10 to 240 characters" }, 400);
+  }
+  if (hasBlockedLink(description)) return json({ error: "Links are not allowed in descriptions" }, 400);
+
+  let gameId = String(body.gameId ?? body.universeId ?? "").trim();
+  let kind = body.kind === "ui" ? "ui" : "script";
+  let data = typeof body.data === "string" ? body.data.trim() : "";
+  let preferredCode = "";
+
+  const srcCode = typeof body.code === "string" ? body.code.trim().toUpperCase() : "";
+  if (srcCode && /^MD-[A-Z0-9]{4,12}$/.test(srcCode)) {
+    const sc = await env.DB.prepare(
+      "SELECT code, game_id, data, kind FROM cloud_short_configs WHERE code = ?"
+    ).bind(srcCode).first().catch(() => null);
+    if (!sc) return json({ error: `Short code ${srcCode} not found` }, 404);
+    gameId = String(sc.game_id);
+    data = String(sc.data);
+    if (!body.kind) kind = sc.kind === "ui" ? "ui" : "script";
+    preferredCode = String(sc.code);
+  }
+
+  if (!/^\d{1,20}$/.test(gameId)) return json({ error: "Pick a valid game" }, 400);
+  if (!data || data.length > MAX_SHORT_DATA) return json({ error: "Config data must be 1B to 64KB" }, 400);
+  if (hasBlockedLink(data)) return json({ error: "Links are not allowed in configs" }, 400);
+  try {
+    const check = JSON.parse(data);
+    if (!check || typeof check !== "object") return json({ error: "Config data must be valid JSON" }, 400);
+  } catch {
+    return json({ error: "Config data must be valid JSON" }, 400);
+  }
+
+  const admin = isAdminUser(env, owner.discordId);
+  if (!admin) {
+    const cnt = await env.DB.prepare("SELECT COUNT(*) AS c FROM community_configs WHERE author_id = ?").bind(owner.discordId).first();
+    if (Number(cnt?.c || 0) >= MAX_COMMUNITY_PER_USER) {
+      return json({ error: `You can share up to ${MAX_COMMUNITY_PER_USER} configs. Delete an old one first.` }, 400);
+    }
+  }
+
+  const dataHash = await sha256Hex(`${gameId}\n${data}`);
+  const dup = await env.DB.prepare(
+    "SELECT code FROM community_configs WHERE game_id = ? AND data_hash = ? LIMIT 1"
+  ).bind(gameId, dataHash).first().catch(() => null);
+  if (dup && dup.code) {
+    return json({ error: `This exact config is already shared under ${dup.code}`, code: dup.code }, 409);
+  }
+
+  const known = GAME_BY_ID.get(gameId) || (body.game ? matchGame(String(body.game)) : null);
+  const gameName = known ? known.name : (gameId === "0" ? "Universal" : `Game ${gameId}`);
+  const profile = await fetchUserProfile(env, owner.discordId);
+  const now = Date.now();
+
+  let finalCode = "";
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const candidate = attempt === 0 && preferredCode ? preferredCode : randomShortCode();
+    try {
+      await env.DB.prepare(
+        "INSERT INTO community_configs (code, game_id, game_name, kind, title, description, data, data_hash, author_id, author_name, author_avatar, likes, uses, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?)"
+      ).bind(
+        candidate, gameId, gameName, kind, title, description, data, dataHash,
+        owner.discordId, profile.username, profile.avatar, now, now
+      ).run();
+      finalCode = candidate;
+      break;
+    } catch (err) {
+      if (attempt === 5) return json({ error: "Could not publish config" }, 500);
+    }
+  }
+
+  await purgeExploreCache(gameId, finalCode);
+  const saved = {
+    code: finalCode,
+    gameId,
+    game: gameName,
+    kind,
+    title,
+    description,
+    author: profile.username,
+    authorId: owner.discordId,
+    avatar: avatarUrl(owner.discordId, profile.avatar),
+    likes: 0,
+    uses: 0,
+    liked: false,
+    canDelete: true,
+    createdAt: now,
+  };
+  const notifyTask = notifyNewCommunityConfig(env, saved);
+  if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(notifyTask);
+  else await notifyTask;
+
+  return json({ ok: true, code: finalCode, item: saved }, 201);
+}
+
+async function handleCommunityLike(codeRaw, req, env, getSession, json) {
+  const origin = req.headers.get("Origin");
+  if (origin && origin !== env.SITE_ORIGIN && !(env.DEV && origin === "http://localhost:8080")) {
+    return json({ error: "Invalid origin" }, 403);
+  }
+  const owner = await resolveOwner(req, env, getSession);
+  if (!owner) return json({ error: "Verify or sign in with Discord to like configs" }, 401);
+
+  const code = codeRaw.toUpperCase();
+  const cfg = await env.DB.prepare("SELECT code, game_id, likes FROM community_configs WHERE code = ?").bind(code).first().catch(() => null);
+  if (!cfg) return json({ error: "Config not found" }, 404);
+
+  const existing = await env.DB.prepare(
+    "SELECT 1 AS ok FROM config_likes WHERE code = ? AND user_id = ?"
+  ).bind(code, owner.discordId).first().catch(() => null);
+
+  let liked;
+  if (existing) {
+    liked = false;
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM config_likes WHERE code = ? AND user_id = ?").bind(code, owner.discordId),
+      env.DB.prepare("UPDATE community_configs SET likes = MAX(0, likes - 1) WHERE code = ?").bind(code),
+    ]);
+  } else {
+    liked = true;
+    await env.DB.batch([
+      env.DB.prepare("INSERT OR IGNORE INTO config_likes (code, user_id, created_at) VALUES (?, ?, ?)").bind(code, owner.discordId, Date.now()),
+      env.DB.prepare("UPDATE community_configs SET likes = likes + 1 WHERE code = ?").bind(code),
+    ]);
+  }
+
+  const updated = await env.DB.prepare("SELECT likes FROM community_configs WHERE code = ?").bind(code).first().catch(() => null);
+  await purgeExploreCache(String(cfg.game_id), code);
+  return json({ ok: true, liked, likes: Math.max(0, Number(updated?.likes ?? cfg.likes) || 0) });
+}
+
+async function handleCommunityDelete(codeRaw, req, env, getSession, json) {
+  const origin = req.headers.get("Origin");
+  if (origin && origin !== env.SITE_ORIGIN && !(env.DEV && origin === "http://localhost:8080")) {
+    return json({ error: "Invalid origin" }, 403);
+  }
+  const owner = await resolveOwner(req, env, getSession);
+  if (!owner) return json({ error: "Sign in with Discord first" }, 401);
+
+  const code = codeRaw.toUpperCase();
+  const cfg = await env.DB.prepare("SELECT code, game_id, author_id FROM community_configs WHERE code = ?").bind(code).first().catch(() => null);
+  if (!cfg) return json({ error: "Config not found" }, 404);
+
+  if (String(cfg.author_id) !== owner.discordId && !isAdminUser(env, owner.discordId)) {
+    return json({ error: "You can only delete your own configs" }, 403);
+  }
+
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM community_configs WHERE code = ?").bind(code),
+    env.DB.prepare("DELETE FROM config_likes WHERE code = ?").bind(code),
+  ]);
+  await purgeExploreCache(String(cfg.game_id), code);
+  return json({ ok: true });
+}
+
+export async function cloudConfigs(req, env, url, getSession, json, ctx) {
   const pathname = url.pathname.replace(/\/+$/, "");
 
   if (pathname === "/api/configs") {
@@ -249,10 +651,32 @@ export async function cloudConfigs(req, env, url, getSession, json) {
     return handleShortCreate(req, env, json);
   }
 
+  if (EXPLORE_RE.test(pathname)) {
+    if (req.method !== "GET") return json({ error: "Method not allowed" }, 405);
+    return handleExplore(req, env, url, getSession, json);
+  }
+
+  if (PUBLISH_RE.test(pathname)) {
+    if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+    return handleCommunityPublish(req, env, getSession, json, ctx);
+  }
+
+  const likeMatch = pathname.match(SHORT_LIKE_RE);
+  if (likeMatch) {
+    if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+    return handleCommunityLike(likeMatch[1], req, env, getSession, json);
+  }
+
+  const delMatch = pathname.match(SHORT_DEL_RE);
+  if (delMatch) {
+    if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+    return handleCommunityDelete(delMatch[1], req, env, getSession, json);
+  }
+
   const shortMatch = pathname.match(SHORT_CODE_RE);
   if (shortMatch) {
     if (req.method !== "GET") return json({ error: "Method not allowed" }, 405);
-    return handleShortGet(shortMatch[1], env, json);
+    return handleShortGet(shortMatch[1], env, json, ctx);
   }
 
   if (PUBLIC_LIST_RE.test(pathname)) {

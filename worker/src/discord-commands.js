@@ -93,6 +93,7 @@ export const SLASH_COMMANDS = [
     description: "Look up a Cloud Config share code",
     options: [
       { name: "code", description: "Code like MD-ABC123 or 10-digit code", type: 3, required: true },
+      { name: "delete", description: "Owner only: remove a community config", type: 5, required: false },
     ],
   },
   {
@@ -351,7 +352,7 @@ async function buildRankPayload(env, interaction, mode, deps) {
   } else if (!hwids.length) {
     rankLine = "No device linked yet";
   } else if (Number(stats.playtimeSec) > 0 || Number(stats.runs) > 0) {
-    rankLine = "Outside Top 1,000  ·  keep playing to climb in";
+    rankLine = `Outside Top ${fmtNum(Math.max(1000, totalRanked))}  ·  keep playing to climb in`;
   } else {
     rankLine = "No runs tracked yet";
   }
@@ -680,8 +681,48 @@ function buildScriptPayload() {
 async function buildConfigPayload(env, interaction) {
   const rawCode = String(getOption(interaction.data, "code") || "").trim();
   const upper = rawCode.toUpperCase();
+  const wantDel = Boolean(getOption(interaction.data, "delete"));
+
+  if (wantDel) {
+    const caller = (interaction.member && interaction.member.user) || interaction.user || {};
+    const allowed = String(env.BANNER_ADMIN_IDS || "").split(",").map((s) => s.trim()).filter(Boolean);
+    if (!allowed.length || !allowed.includes(String(caller.id || ""))) {
+      return { content: "Only the owner can delete community configs.", flags: 64 };
+    }
+    const existing = await env.DB.prepare("SELECT code, title FROM community_configs WHERE code = ?").bind(upper).first().catch(() => null);
+    if (!existing) return { content: `No community config found for \`${upper}\`.`, flags: 64 };
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM community_configs WHERE code = ?").bind(upper),
+      env.DB.prepare("DELETE FROM config_likes WHERE code = ?").bind(upper),
+    ]);
+    return { content: `Removed community config **${existing.title}** (\`${upper}\`).`, flags: 64 };
+  }
 
   if (/^MD-[A-Z0-9]{4,12}$/.test(upper)) {
+    const comm = await env.DB.prepare(
+      "SELECT code, game_id, game_name, kind, title, description, author_name, likes, uses FROM community_configs WHERE code = ?"
+    ).bind(upper).first().catch(() => null);
+    if (comm) {
+      const media = gameMedia(comm.game_name, comm.game_id);
+      return {
+        embeds: [
+          {
+            color: COLOR_BRAND,
+            author: { name: `${comm.title} · by ${comm.author_name}`, icon_url: LOGO_URL },
+            description: `${comm.description}\n\nPaste \`${comm.code}\` into **Configs** inside the Moondiety menu to load it.`,
+            thumbnail: { url: media.thumb },
+            fields: [
+              { name: "Code", value: `\`${comm.code}\``, inline: true },
+              { name: "Game", value: `**${comm.game_name}**`, inline: true },
+              { name: "Likes / Uses", value: `\`${fmtNum(comm.likes)} likes · ${fmtNum(comm.uses)} uses\``, inline: true },
+            ],
+            footer: { text: "moondiety.com/cloud-configs", icon_url: LOGO_URL },
+          },
+        ],
+        components: linkRow([{ label: "Explore Configs", url: `${SITE}/cloud-configs` }]),
+      };
+    }
+
     const row = await env.DB.prepare(
       "SELECT code, game_id, name, kind, updated_at FROM cloud_short_configs WHERE code = ?"
     ).bind(upper).first().catch(() => null);

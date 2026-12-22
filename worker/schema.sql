@@ -121,3 +121,35 @@ CREATE TABLE IF NOT EXISTS user_prefs (
   data TEXT NOT NULL,
   updated_at INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS community_configs (
+  code TEXT PRIMARY KEY,
+  game_id TEXT NOT NULL,
+  game_name TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'script',
+  title TEXT NOT NULL,
+  description TEXT NOT NULL,
+  data TEXT NOT NULL,
+  data_hash TEXT NOT NULL,
+  author_id TEXT NOT NULL,
+  author_name TEXT NOT NULL,
+  author_avatar TEXT,
+  likes INTEGER NOT NULL DEFAULT 0,
+  uses INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_comm_cfg_top ON community_configs(game_id, likes DESC, uses DESC, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_comm_cfg_new ON community_configs(game_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_comm_cfg_author ON community_configs(author_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_comm_cfg_all_top ON community_configs(likes DESC, uses DESC, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS config_likes (
+  code TEXT NOT NULL,
+  user_id TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (code, user_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_config_likes_user ON config_likes(user_id);

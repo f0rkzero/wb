@@ -1,208 +1,411 @@
 (() => {
   const API = "https://api.moondiety.com/api/configs";
-  const editor = document.querySelector("#editor");
-  const save = document.querySelector("#save");
-  const signIn = document.querySelector("#sign-in");
-  const notice = document.querySelector("#notice");
-  const importText = document.querySelector("#import-text");
-  const filter = document.querySelector("#filter");
-  const more = document.querySelector("#more");
-  const previous = document.querySelector("#previous");
-  let editedId = null;
-  let page = 0;
-  let universe = "";
-  let busy = false;
+  const GAMES = [
+    ["0", "Universal Hub"],
+    ["994732206", "Blox Fruits"],
+    ["66654135", "Murder Mystery 2"],
+    ["7018190066", "Dead Rails"],
+    ["383310974", "Adopt Me"],
+    ["7436755782", "Grow A Garden"],
+    ["10200395747", "Grow A Garden 2"],
+    ["7326934954", "99 Nights In The Forest"],
+    ["5750914919", "Fisch"],
+    ["6035872082", "Rivals"],
+    ["3647333358", "Evade"],
+    ["4777817887", "Blade Ball"],
+    ["6331902150", "Forsaken"],
+    ["2440500124", "Doors"],
+    ["7633926880", "Bloxstrike"],
+    ["7219654364", "Murderers VS Sheriffs Duels"],
+    ["3808081382", "The Strongest Battlegrounds"],
+    ["3508322461", "Jujutsu Shenanigans"],
+    ["7709344486", "Steal A Brainrot"],
+    ["10563114921", "Steal an Egg"],
+    ["8316902627", "Plant vs Brainrot"],
+    ["7008097940", "Ink Game"],
+    ["5569032992", "Dandy's World"],
+    ["601130232", "Bee Swarm Simulator"],
+    ["1686885941", "Brookhaven"],
+    ["2668101271", "Fling Things and People"],
+    ["16680835", "Notoriety"],
+    ["703124385", "Tower of Hell"],
+    ["9167377564", "100 Days At Sea"],
+    ["10770526777", "100 Miles Down the River"],
+    ["10230942274", "Ability Arena"],
+    ["10774764208", "Anime Pixel Legends"],
+    ["10774649708", "Chop a Tree and Grow an Egg"],
+    ["10771421858", "Dont Splash"],
+    ["10267363348", "Drain The Lake"],
+    ["9363735110", "Escape Tsunami for Brainrots"],
+    ["10747719434", "Feed A Mosquito"],
+    ["10774254581", "Find The Anomality"],
+    ["10774244015", "KIT PVP FFA"],
+    ["9312646406", "Land or Die!"],
+    ["3717264063", "Nico's Nextbots"],
+    ["10776816185", "Road To Area 51"],
+    ["10776692342", "Snipe For Animals"],
+    ["9534705677", "Sniper Arena"],
+    ["767752328", "SPTS"],
+    ["10775182046", "Throw a Seed"],
+    ["10775691788", "Throw An Egg Into Space"],
+    ["10766972131", "Throw Food For Animals"],
+    ["10777723704", "Unstable SMP FFA"],
+    ["10773416193", "Voxel Wars"],
+  ];
 
-  async function call(path, method = "GET", payload) {
-    const options = { method, credentials: "include" };
-    if (payload) {
-      options.headers = { "Content-Type": "application/json" };
-      options.body = JSON.stringify(payload);
+  const byId = (id) => document.getElementById(id);
+  const gridEl = byId("cfg-grid");
+  const gameFilter = byId("cfg-game-filter");
+  const formGame = byId("cfg-form-game");
+  const searchInp = byId("cfg-search");
+  const mineBtn = byId("cfg-mine-toggle");
+  const signInBtn = byId("cfg-signin-btn");
+  const sharePanel = byId("cfg-share-panel");
+  const shareGate = byId("cfg-share-gate");
+  const publishForm = byId("cfg-publish-form");
+  const codeRow = byId("cfg-code-row");
+  const jsonRow = byId("cfg-json-row");
+  const formMsg = byId("cfg-form-msg");
+  const submitBtn = byId("cfg-submit-btn");
+  const pagerEl = byId("cfg-pager");
+  const prevBtn = byId("cfg-prev");
+  const nextBtn = byId("cfg-next");
+  const pageLabel = byId("cfg-page-label");
+
+  const state = {
+    gameId: "",
+    kind: "",
+    sort: "top",
+    q: "",
+    mine: false,
+    page: 0,
+    signedIn: false,
+    mode: "code",
+  };
+
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  function toast(msg, err) {
+    if (typeof window.showToast === "function") window.showToast(msg, err);
+  }
+
+  function ago(ms) {
+    const t = Number(ms) || 0;
+    if (!t) return "";
+    const s = Math.max(0, Math.floor((Date.now() - t) / 1000));
+    if (s < 60) return "just now";
+    if (s < 3600) return Math.floor(s / 60) + "m ago";
+    if (s < 86400) return Math.floor(s / 3600) + "h ago";
+    if (s < 2592000) return Math.floor(s / 86400) + "d ago";
+    return Math.floor(s / 2592000) + "mo ago";
+  }
+
+  function fillGames() {
+    const optAll = document.createElement("option");
+    optAll.value = "";
+    optAll.textContent = "All Games";
+    gameFilter.appendChild(optAll);
+    for (const [id, name] of GAMES) {
+      const o1 = document.createElement("option");
+      o1.value = id;
+      o1.textContent = name;
+      gameFilter.appendChild(o1);
+      const o2 = document.createElement("option");
+      o2.value = id;
+      o2.textContent = name;
+      formGame.appendChild(o2);
     }
-    const response = await fetch(API + path, options);
-    const data = await response.json();
-    if (!response.ok) {
-      if (response.status === 401) signIn.hidden = false;
-      const error = new Error(data.error || "Request failed");
-      error.status = response.status;
-      throw error;
+  }
+
+  function updateAuthUI() {
+    signInBtn.hidden = state.signedIn;
+    mineBtn.hidden = !state.signedIn;
+    shareGate.hidden = state.signedIn;
+    publishForm.hidden = !state.signedIn;
+  }
+
+  function copyCode(code) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(() => toast("Copied " + code)).catch(() => toast("Copied " + code));
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch {}
+      ta.remove();
+      toast("Copied " + code);
     }
-    return data;
   }
 
-  async function act(callback) {
-    if (busy) return;
-    busy = true;
-    notice.textContent = "";
-    try {
-      await callback();
-    } catch (error) {
-      notice.textContent = error.message;
-    } finally {
-      busy = false;
+  function renderCards(items) {
+    gridEl.textContent = "";
+    if (!items.length) {
+      gridEl.appendChild(
+        el("div", "cfg-empty", state.mine ? "You haven't shared any configs yet." : "No configs shared here yet. Click Share a Config to be the first!")
+      );
+      return;
     }
-  }
 
-  function payload(item) {
-    return { name: item.name, universeId: item.universeId, version: item.version, settings: item.settings };
-  }
-
-  function fromEditor() {
-    return {
-      name: editor.elements.name.value.trim(),
-      universeId: editor.elements.universeId.value,
-      version: 1,
-      settings: { uiScale: editor.elements.uiScale.valueAsNumber, islandVisible: editor.elements.islandVisible.checked },
-    };
-  }
-
-  function fillEditor(item, id = null) {
-    const settings = item?.settings;
-    if (typeof item?.name !== "string" || !/^[1-9][0-9]{0,15}$/.test(item.universeId) || item.version !== 1 ||
-        typeof settings?.uiScale !== "number" || settings.uiScale < .6 || settings.uiScale > 1.4 ||
-        typeof settings.islandVisible !== "boolean" || Object.keys(settings).length !== 2) {
-      throw new Error("Invalid interface preset");
-    }
-    editedId = id;
-    editor.elements.name.value = item.name;
-    editor.elements.universeId.value = item.universeId;
-    editor.elements.universeId.readOnly = Boolean(id);
-    editor.elements.uiScale.value = settings.uiScale;
-    editor.elements.islandVisible.checked = settings.islandVisible;
-    save.textContent = id ? "Save Changes" : "Save to Cloud";
-    editor.elements.name.focus();
-  }
-
-  function download(item) {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(payload(item), null, 2)], { type: "application/json" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "moondiety-preset.json";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
-  function button(text, action) {
-    const element = document.createElement("button");
-    element.type = "button";
-    element.textContent = text;
-    element.addEventListener("click", () => act(action));
-    return element;
-  }
-
-  function render(selector, items, own, emptyMessage = "No presets yet.") {
-    const list = document.querySelector(selector);
-    list.replaceChildren();
-    if (!items.length && emptyMessage) {
-      const empty = document.createElement("li");
-      empty.textContent = emptyMessage;
-      list.append(empty);
-    }
     for (const item of items) {
-      const row = document.createElement("li");
-      const title = document.createElement("strong");
-      title.textContent = item.name;
-      const detail = document.createElement("small");
-      detail.textContent = `Universe ${item.universeId}${item.code ? ` · Code ${item.code}` : ""}`;
-      const actions = document.createElement("div");
-      actions.className = "actions";
-      actions.append(button(own ? "Edit" : "Use in Editor", () => fillEditor(item, own ? item.id : null)));
-      actions.append(button("Copy Preset", async () => {
-        await navigator.clipboard.writeText(JSON.stringify(payload(item)));
-        notice.textContent = "Preset copied.";
-      }));
-      actions.append(button("Download JSON", () => download(item)));
-      if (item.code) actions.append(button("Copy Code", async () => {
-        await navigator.clipboard.writeText(item.code);
-        notice.textContent = `Copied ${item.code}.`;
-      }));
-      if (own) {
-        actions.append(button(item.code ? "Unpublish" : "Publish", async () => {
-          const action = item.code ? "unpublish" : "publish";
-          const result = await call(`/mine/${item.id}/${action}`, "POST");
-          await Promise.all([loadMine(), loadPublic(universe, 0)]);
-          notice.textContent = item.code ? "Preset unpublished." : `Published with code ${result.code}.`;
-        }));
-        actions.append(button("Delete", async () => {
-          if (!window.confirm(`Delete “${item.name}” and remove its public copy?`)) return;
-          await call(`/mine/${item.id}/delete`, "POST");
-          if (editedId === item.id) editor.reset();
-          await Promise.all([loadMine(), loadPublic(universe, 0)]);
-          notice.textContent = "Preset deleted.";
-        }));
+      const card = el("article", "cfg-card");
+
+      const top = el("div", "cfg-card-top");
+      const badges = el("div", "cfg-badges");
+      badges.append(
+        el("span", "cfg-game-pill", item.game || "Moondiety"),
+        el("span", "cfg-kind-pill", item.kind === "ui" ? "UI Look" : "Script")
+      );
+      top.append(badges, el("span", "cfg-code-pill", item.code));
+
+      const title = el("h3", "cfg-title", item.title);
+      const desc = el("p", "cfg-desc", item.description);
+
+      const meta = el("div", "cfg-meta");
+      const author = el("div", "cfg-author");
+      const img = document.createElement("img");
+      img.src = item.avatar || "/media/logo.png";
+      img.alt = "";
+      img.loading = "lazy";
+      img.onerror = () => { img.onerror = null; img.src = "/media/logo.png"; };
+      const byText = item.author + (item.createdAt ? " · " + ago(item.createdAt) : "");
+      author.append(img, el("span", "cfg-author-name", byText));
+      meta.append(author, el("span", "cfg-uses", (item.uses || 0) + " uses"));
+
+      const actions = el("div", "cfg-actions");
+      const likeBtn = el("button", "cfg-like-btn" + (item.liked ? " is-liked" : ""));
+      likeBtn.type = "button";
+      const heart = el("i", item.liked ? "fas fa-heart" : "far fa-heart");
+      const likeCount = el("span", "", String(item.likes || 0));
+      likeBtn.append(heart, likeCount);
+      likeBtn.addEventListener("click", async () => {
+        if (!state.signedIn) {
+          toast("Sign in with Discord to upvote configs", true);
+          return;
+        }
+        likeBtn.disabled = true;
+        try {
+          const r = await fetch(`${API}/${encodeURIComponent(item.code)}/like`, { method: "POST", credentials: "include" });
+          const d = await r.json();
+          if (!r.ok) {
+            toast(d.error || "Could not like", true);
+            return;
+          }
+          item.liked = d.liked;
+          item.likes = d.likes;
+          likeBtn.classList.toggle("is-liked", Boolean(d.liked));
+          heart.className = d.liked ? "fas fa-heart" : "far fa-heart";
+          likeCount.textContent = String(d.likes);
+        } catch {
+          toast("Network error", true);
+        } finally {
+          likeBtn.disabled = false;
+        }
+      });
+
+      const copyBtn = el("button", "cfg-copy-btn", "Copy " + item.code);
+      copyBtn.type = "button";
+      copyBtn.addEventListener("click", () => copyCode(item.code));
+
+      actions.append(likeBtn, copyBtn);
+
+      if (item.canDelete) {
+        const delBtn = el("button", "cfg-del-btn");
+        delBtn.type = "button";
+        delBtn.title = "Delete config";
+        delBtn.appendChild(el("i", "fas fa-trash"));
+        delBtn.addEventListener("click", async () => {
+          if (!window.confirm(`Delete "${item.title}" (${item.code})?`)) return;
+          delBtn.disabled = true;
+          try {
+            const r = await fetch(`${API}/${encodeURIComponent(item.code)}/delete`, { method: "POST", credentials: "include" });
+            if (r.ok) {
+              toast("Config deleted");
+              loadConfigs();
+            } else {
+              const d = await r.json().catch(() => ({}));
+              toast(d.error || "Could not delete", true);
+            }
+          } catch {
+            toast("Network error", true);
+          } finally {
+            delBtn.disabled = false;
+          }
+        });
+        actions.appendChild(delBtn);
       }
-      row.append(title, detail, actions);
-      list.append(row);
+
+      card.append(top, title, desc, meta, actions);
+      gridEl.appendChild(card);
     }
   }
 
-  async function loadMine() {
+  let seq = 0;
+  async function loadConfigs() {
+    const id = ++seq;
+    const qs = new URLSearchParams();
+    if (state.gameId) qs.set("gameId", state.gameId);
+    if (state.kind) qs.set("kind", state.kind);
+    qs.set("sort", state.sort);
+    if (state.q) qs.set("q", state.q);
+    if (state.mine) qs.set("mine", "1");
+    qs.set("page", String(state.page));
+
+    const hasCookie = document.cookie.indexOf("mv_in=1") !== -1;
     try {
-      const { items } = await call("/mine");
-      signIn.hidden = true;
-      render("#mine", items, true);
-    } catch (error) {
-      if (error.status !== 401) throw error;
-      render("#mine", [], true, "Sign in to see your cloud presets.");
+      const r = await fetch(`${API}/explore?${qs}`, { credentials: hasCookie || state.mine ? "include" : "omit" });
+      const data = await r.json();
+      if (id !== seq) return;
+      if (!r.ok) {
+        gridEl.textContent = "";
+        gridEl.appendChild(el("div", "cfg-empty", data.error || "Could not load configs right now."));
+        pagerEl.hidden = true;
+        return;
+      }
+      state.signedIn = Boolean(data.signedIn || hasCookie);
+      updateAuthUI();
+      renderCards(Array.isArray(data.items) ? data.items : []);
+      const showPager = state.page > 0 || Boolean(data.more);
+      pagerEl.hidden = !showPager;
+      prevBtn.hidden = state.page === 0;
+      nextBtn.hidden = !data.more;
+      pageLabel.textContent = "Page " + (state.page + 1);
+    } catch {
+      if (id !== seq) return;
+      gridEl.textContent = "";
+      gridEl.appendChild(el("div", "cfg-empty", "Could not reach api.moondiety.com right now."));
+      pagerEl.hidden = true;
     }
   }
 
-  async function loadPublic(nextUniverse, nextPage) {
-    const query = new URLSearchParams({ universeId: nextUniverse, page: nextPage });
-    const result = await call(`/public?${query}`);
-    universe = nextUniverse;
-    page = nextPage;
-    render("#public", result.items, false);
-    more.hidden = !result.more;
-    previous.hidden = page === 0;
-  }
+  byId("cfg-open-share").addEventListener("click", () => {
+    sharePanel.hidden = !sharePanel.hidden;
+    updateAuthUI();
+    if (!sharePanel.hidden) sharePanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+  byId("cfg-close-share").addEventListener("click", () => { sharePanel.hidden = true; });
+  byId("cfg-cancel-share").addEventListener("click", () => { sharePanel.hidden = true; });
 
-  editor.addEventListener("submit", event => {
-    event.preventDefault();
-    act(async () => {
-      const item = await call(editedId ? `/mine/${editedId}` : "/mine", "POST", fromEditor());
-      fillEditor(item, item.id);
-      await loadMine();
-      notice.textContent = "Preset saved to Cloud.";
+  document.querySelectorAll(".cfg-mode-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.mode = btn.dataset.mode;
+      document.querySelectorAll(".cfg-mode-tab").forEach((b) => b.classList.toggle("active", b === btn));
+      codeRow.hidden = state.mode !== "code";
+      jsonRow.hidden = state.mode !== "json";
     });
   });
-  editor.addEventListener("reset", () => {
-    editedId = null;
-    editor.elements.universeId.readOnly = false;
-    save.textContent = "Save to Cloud";
+
+  publishForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    formMsg.textContent = "";
+    formMsg.classList.remove("is-ok");
+    const fd = new FormData(publishForm);
+    const body = {
+      title: String(fd.get("title") || "").trim(),
+      description: String(fd.get("description") || "").trim(),
+      kind: String(fd.get("kind") || "script"),
+    };
+    if (state.mode === "code") {
+      body.code = String(fd.get("code") || "").trim().toUpperCase();
+      if (!/^MD-[A-Z0-9]{4,12}$/.test(body.code)) {
+        formMsg.textContent = "Enter a valid short code like MD-ABC123.";
+        return;
+      }
+    } else {
+      body.gameId = String(fd.get("gameId") || "0");
+      body.data = String(fd.get("data") || "").trim();
+      if (!body.data) {
+        formMsg.textContent = "Paste your config JSON first.";
+        return;
+      }
+    }
+
+    submitBtn.disabled = true;
+    try {
+      const r = await fetch(`${API}/publish`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const d = await r.json();
+      if (!r.ok) {
+        formMsg.textContent = d.error || "Could not publish config.";
+        return;
+      }
+      formMsg.classList.add("is-ok");
+      formMsg.textContent = `Published! Share code: ${d.code}`;
+      toast("Published " + d.code);
+      publishForm.reset();
+      state.page = 0;
+      state.sort = "new";
+      document.querySelectorAll("[data-sort]").forEach((b) => b.classList.toggle("active", b.dataset.sort === "new"));
+      loadConfigs();
+    } catch {
+      formMsg.textContent = "Network error, try again.";
+    } finally {
+      submitBtn.disabled = false;
+    }
   });
-  document.querySelector("#download-editor").addEventListener("click", () => {
-    if (editor.reportValidity()) download(fromEditor());
+
+  gameFilter.addEventListener("change", () => {
+    state.gameId = gameFilter.value;
+    state.page = 0;
+    loadConfigs();
   });
-  document.querySelector("#load-editor").addEventListener("click", () => act(() => {
-    if (!importText.value.trim()) throw new Error("Paste a preset first");
-    fillEditor(JSON.parse(importText.value));
-    importText.value = "";
-    notice.textContent = "Preset loaded into the editor.";
-  }));
-  document.querySelector("#import-file").addEventListener("change", event => act(async () => {
-    const file = event.target.files[0];
-    if (!file) return;
-    event.target.value = "";
-    if (file.size > 4096) throw new Error("Preset is too large");
-    fillEditor(JSON.parse(await file.text()));
-  }));
-  document.querySelector("#lookup").addEventListener("submit", event => {
-    event.preventDefault();
-    act(async () => {
-      render("#found", [], false, "");
-      const item = await call(`/public/${event.target.elements.code.value}`);
-      render("#found", [item], false);
+
+  document.querySelectorAll("[data-kind]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.kind = btn.dataset.kind;
+      state.page = 0;
+      document.querySelectorAll("[data-kind]").forEach((b) => b.classList.toggle("active", b === btn));
+      loadConfigs();
     });
   });
-  filter.addEventListener("submit", event => {
-    event.preventDefault();
-    act(() => loadPublic(filter.elements.universeId.value, 0));
+
+  document.querySelectorAll("[data-sort]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.sort = btn.dataset.sort;
+      state.page = 0;
+      document.querySelectorAll("[data-sort]").forEach((b) => b.classList.toggle("active", b === btn));
+      loadConfigs();
+    });
   });
-  more.addEventListener("click", () => act(() => loadPublic(universe, page + 1)));
-  previous.addEventListener("click", () => act(() => loadPublic(universe, page - 1)));
-  act(() => Promise.allSettled([loadMine(), loadPublic("", 0)]).then(results => {
-    const failed = results.find(result => result.status === "rejected");
-    if (failed) throw failed.reason;
-  }));
+
+  mineBtn.addEventListener("click", () => {
+    state.mine = !state.mine;
+    state.page = 0;
+    mineBtn.classList.toggle("active", state.mine);
+    loadConfigs();
+  });
+
+  let searchTimer = null;
+  searchInp.addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      state.q = searchInp.value.trim();
+      state.page = 0;
+      loadConfigs();
+    }, 260);
+  });
+
+  prevBtn.addEventListener("click", () => {
+    if (state.page > 0) {
+      state.page--;
+      loadConfigs();
+    }
+  });
+  nextBtn.addEventListener("click", () => {
+    state.page++;
+    loadConfigs();
+  });
+
+  fillGames();
+  updateAuthUI();
+  loadConfigs();
 })();
