@@ -267,7 +267,7 @@
         pagerEl.hidden = true;
         return;
       }
-      state.signedIn = Boolean(data.signedIn || hasCookie);
+      state.signedIn = (hasCookie || state.mine) ? Boolean(data.signedIn) : false;
       updateAuthUI();
       renderCards(Array.isArray(data.items) ? data.items : []);
       const showPager = state.page > 0 || Boolean(data.more);

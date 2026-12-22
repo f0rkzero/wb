@@ -71,8 +71,6 @@ function avatarUrl(uid, hash) {
 }
 
 async function readJsonLimited(req, maxBytes) {
-  const ct = (req.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
-  if (ct && ct !== "application/json") return { error: "Expected JSON", status: 415 };
   if (!req.body) return { error: "Expected JSON", status: 400 };
   const reader = req.body.getReader();
   const chunks = [];
@@ -208,6 +206,10 @@ function validatePresetBody(body) {
   return { ok: true, name, universeId, kind, version, settingsJson: encoded };
 }
 
+export async function purgeConfigCache(gameId, code) {
+  return purgeExploreCache(gameId, code);
+}
+
 async function purgeExploreCache(gameId, code) {
   if (typeof caches === "undefined" || !caches.default) return;
   try {
@@ -320,7 +322,14 @@ async function handleShortGet(codeRaw, env, json, ctx) {
   try {
     if (typeof caches !== "undefined" && caches.default) {
       const hit = await caches.default.match(cacheKey);
-      if (hit) return json(await hit.json(), 200, "public, max-age=300");
+      if (hit) {
+        const cached = await hit.json();
+        if (cached && cached.title) {
+          const bumpHit = env.DB.prepare("UPDATE community_configs SET uses = uses + 1 WHERE code = ?").bind(code).run().catch(() => {});
+          if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(bumpHit);
+        }
+        return json(cached, 200, "public, max-age=300");
+      }
     }
   } catch {}
 
@@ -604,13 +613,13 @@ async function handleCommunityLike(codeRaw, req, env, getSession, json) {
     liked = false;
     await env.DB.batch([
       env.DB.prepare("DELETE FROM config_likes WHERE code = ? AND user_id = ?").bind(code, owner.discordId),
-      env.DB.prepare("UPDATE community_configs SET likes = MAX(0, likes - 1) WHERE code = ?").bind(code),
+      env.DB.prepare("UPDATE community_configs SET likes = (SELECT COUNT(*) FROM config_likes WHERE code = ?) WHERE code = ?").bind(code, code),
     ]);
   } else {
     liked = true;
     await env.DB.batch([
       env.DB.prepare("INSERT OR IGNORE INTO config_likes (code, user_id, created_at) VALUES (?, ?, ?)").bind(code, owner.discordId, Date.now()),
-      env.DB.prepare("UPDATE community_configs SET likes = likes + 1 WHERE code = ?").bind(code),
+      env.DB.prepare("UPDATE community_configs SET likes = (SELECT COUNT(*) FROM config_likes WHERE code = ?) WHERE code = ?").bind(code, code),
     ]);
   }
 

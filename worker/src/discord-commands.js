@@ -1,5 +1,6 @@
 import { GAMES, matchGame } from "./changelogs.js";
 import { setBanner, clearBanner } from "./community.js";
+import { purgeConfigCache } from "./cloud-configs.js";
 
 const DISCORD = "https://discord.com/api/v10";
 const SITE = "https://moondiety.com";
@@ -694,12 +695,13 @@ async function buildConfigPayload(env, interaction) {
     if (!allowed.length || !allowed.includes(String(caller.id || ""))) {
       return { content: "Only the owner can delete community configs.", flags: 64 };
     }
-    const existing = await env.DB.prepare("SELECT code, title FROM community_configs WHERE code = ?").bind(upper).first().catch(() => null);
+    const existing = await env.DB.prepare("SELECT code, game_id, title FROM community_configs WHERE code = ?").bind(upper).first().catch(() => null);
     if (!existing) return { content: `No community config found for \`${upper}\`.`, flags: 64 };
     await env.DB.batch([
       env.DB.prepare("DELETE FROM community_configs WHERE code = ?").bind(upper),
       env.DB.prepare("DELETE FROM config_likes WHERE code = ?").bind(upper),
     ]);
+    await purgeConfigCache(String(existing.game_id || ""), upper);
     return { content: `Removed community config **${existing.title}** (\`${upper}\`).`, flags: 64 };
   }
 

@@ -93,7 +93,7 @@ function cors(req, env, res) {
   res.headers.set("Access-Control-Allow-Origin", origin);
   res.headers.set("Access-Control-Allow-Credentials", "true");
   res.headers.set("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
-  res.headers.set("Access-Control-Allow-Headers", "Content-Type");
+  res.headers.set("Access-Control-Allow-Headers", "Content-Type, X-Moondiety-Hwid");
   res.headers.append("Vary", "Origin");
   return res;
 }
@@ -682,7 +682,8 @@ async function leaderboard(req, env, url) {
     }
   }
 
-  const meRow = meUser && Array.isArray(data.ranked) ? data.ranked.find((x) => x.discordId === meUser.discordId) || null : null;
+  const meHit = meUser && Array.isArray(data.ranked) ? data.ranked.find((x) => x.discordId === meUser.discordId) || null : null;
+  const meRow = meHit ? { ...meHit, username: meUser.username, avatar: meUser.avatar } : null;
   const cc = isPub && data.ready ? "public, max-age=1800" : "no-store";
   return json({ ready: data.ready, sort: data.sort, entries: data.entries, me: meRow, user: meUser, global: data.global }, 200, cc);
 }

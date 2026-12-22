@@ -493,11 +493,9 @@ async function fetchDiscordMessages(token, channelId, maxPages) {
 export async function purgeChangelogCache(gameIds) {
   if (typeof caches === "undefined" || !caches.default) return;
   try {
-    await caches.default.delete(new Request(`${CACHE_ORIGIN}/all`));
     const targets = gameIds ? [...gameIds] : GAMES.map((g) => g.id);
-    for (const id of targets) {
-      await caches.default.delete(new Request(`${CACHE_ORIGIN}/game/${id}`));
-    }
+    const reqs = [new Request(`${CACHE_ORIGIN}/all`), ...targets.map((id) => new Request(`${CACHE_ORIGIN}/game/${id}`))];
+    await Promise.all(reqs.map((r) => caches.default.delete(r)));
   } catch {}
 }
 
