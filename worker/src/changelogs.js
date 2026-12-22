@@ -5,6 +5,11 @@ const CHECK_EMOJI = "%E2%9C%85";
 const QUESTION_EMOJI = "%E2%9D%93";
 const REACT_WINDOW_MS = 14 * 86400 * 1000;
 const MAX_REACTIONS_PER_RUN = 12;
+const MAX_AUDIT_LOGS_PER_RUN = 10;
+const COLOR_NEW = 0x22c55e;
+const COLOR_EDIT = 0x3b82f6;
+const COLOR_DEL = 0xef4444;
+const COLOR_WARN = 0xf59e0b;
 const LANG_TAGS = new Set([
   "txt", "text", "md", "markdown", "diff", "yaml", "yml",
   "ini", "lua", "luau", "json", "fix", "arm", "ansi",
@@ -229,6 +234,162 @@ function cmpSnowflake(a, b) {
   return sa < sb ? -1 : sa > sb ? 1 : 0;
 }
 
+function fmtVerLabel(raw) {
+  const t = String(raw || "").replace(/^[vV]/, "");
+  if (t.includes(".")) return `v${t}`;
+  const n = parseInt(t, 10);
+  if (!Number.isFinite(n) || n < 1) return "v2.1";
+  return `v${((20 + n) / 10).toFixed(1)}`;
+}
+
+function authorIcon(author) {
+  if (!author || !author.id) return undefined;
+  if (author.avatar) return `https://cdn.discordapp.com/avatars/${author.id}/${author.avatar}.png?size=64`;
+  try {
+    const idx = Number((BigInt(String(author.id)) >> 22n) % 6n);
+    return `https://cdn.discordapp.com/embed/avatars/${idx}.png`;
+  } catch {
+    return undefined;
+  }
+}
+
+function formatChangesBlock(changes) {
+  if (!Array.isArray(changes) || !changes.length) return "_No lines_";
+  const shown = changes.slice(0, 12).map((c) => `- ${c}`);
+  if (changes.length > 12) shown.push(`*+${changes.length - 12} more lines*`);
+  return shown.join("\n").slice(0, 1800);
+}
+
+function buildAuditEmbed(ev, guildId, sourceChannelId) {
+  const jumpUrl = guildId && sourceChannelId && ev.msgId
+    ? `https://discord.com/channels/${guildId}/${sourceChannelId}/${ev.msgId}`
+    : null;
+  const author = ev.author || null;
+  const authorName = author ? (author.global_name || author.username || "Unknown") : "Unknown";
+  const authorTag = author && author.id ? `<@${author.id}> (${authorName})` : authorName;
+
+  if (ev.type === "new") {
+    const fields = [
+      { name: "Posted By", value: authorTag, inline: true },
+      { name: "Target Script", value: `**${ev.gameName}** (\`${ev.gameId}\`)`, inline: true },
+      { name: "Version", value: `**${fmtVerLabel(ev.ver)}** (#${ev.ver})`, inline: true },
+    ];
+    if (jumpUrl) fields.push({ name: "Source Message", value: `[Jump to #update-logs](${jumpUrl})`, inline: false });
+    return {
+      color: COLOR_NEW,
+      author: { name: `New Update Pushed by ${authorName}`, icon_url: authorIcon(author) },
+      title: `${ev.gameName} ${fmtVerLabel(ev.ver)}`,
+      description: formatChangesBlock(ev.changes),
+      fields,
+      footer: { text: `Message ID: ${ev.msgId}` },
+      timestamp: ev.timestamp || new Date().toISOString(),
+    };
+  }
+
+  if (ev.type === "edit") {
+    const fields = [
+      { name: "Posted By", value: authorTag, inline: true },
+      { name: "Target Script", value: `**${ev.gameName}** (\`${ev.gameId}\`)`, inline: true },
+      { name: "Version", value: `**${fmtVerLabel(ev.ver)}** (#${ev.ver})`, inline: true },
+    ];
+    if (ev.prevGameName && ev.prevGameName !== ev.gameName) {
+      fields.push({ name: "Moved From", value: `${ev.prevGameName} (\`${ev.prevGameId}\`)`, inline: true });
+    }
+    if (jumpUrl) fields.push({ name: "Source Message", value: `[Jump to #update-logs](${jumpUrl})`, inline: false });
+    return {
+      color: COLOR_EDIT,
+      author: { name: `Update Edited by ${authorName}`, icon_url: authorIcon(author) },
+      title: `${ev.gameName} ${fmtVerLabel(ev.ver)} (Updated)`,
+      description: formatChangesBlock(ev.changes),
+      fields,
+      footer: { text: `Message ID: ${ev.msgId}` },
+      timestamp: ev.timestamp || new Date().toISOString(),
+    };
+  }
+
+  if (ev.type === "delete") {
+    return {
+      color: COLOR_DEL,
+      title: `Update Removed - ${ev.gameName} ${fmtVerLabel(ev.ver)}`,
+      description: formatChangesBlock(ev.changes),
+      fields: [
+        { name: "Target Script", value: `**${ev.gameName}** (\`${ev.gameId}\`)`, inline: true },
+        { name: "Version", value: `**${fmtVerLabel(ev.ver)}**`, inline: true },
+        { name: "Reason", value: ev.reason || "Deleted in #update-logs", inline: true },
+      ],
+      footer: { text: `Message ID: ${ev.msgId}` },
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  const fields = [
+    { name: "Posted By", value: authorTag, inline: true },
+    { name: "Typed Game Name", value: `\`${String(ev.gameRaw || "").slice(0, 120)}\``, inline: true },
+  ];
+  if (jumpUrl) fields.push({ name: "Fix It", value: `[Jump to message and edit the game name](${jumpUrl})`, inline: false });
+  return {
+    color: COLOR_WARN,
+    author: { name: `Unmatched Changelog by ${authorName}`, icon_url: authorIcon(author) },
+    title: "Could Not Match Game Name",
+    description: formatChangesBlock(ev.changes),
+    fields,
+    footer: { text: `Message ID: ${ev.msgId}` },
+    timestamp: ev.timestamp || new Date().toISOString(),
+  };
+}
+
+async function sendAuditLogs(env, events) {
+  const token = (env.CHANGELOG_BOT_TOKEN || "").trim();
+  const logChannelId = (env.CHANGELOG_LOG_CHANNEL_ID || "").trim();
+  if (!token || !logChannelId || !events.length) return { sent: 0 };
+
+  const guildId = (env.GUILD_ID || "").trim();
+  const srcChannelId = (env.CHANGELOG_CHANNEL_ID || "").trim();
+  const slice = events.slice(0, MAX_AUDIT_LOGS_PER_RUN);
+  let sent = 0;
+
+  for (let i = 0; i < slice.length; i += 5) {
+    const embeds = slice.slice(i, i + 5).map((ev) => buildAuditEmbed(ev, guildId, srcChannelId));
+    try {
+      const r = await fetch(`${DISCORD}/channels/${logChannelId}/messages`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bot ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ embeds }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (r.ok) sent += embeds.length;
+      if (r.status === 429 || r.status === 403 || r.status === 404) break;
+      if (i + 5 < slice.length) await sleep(350);
+    } catch {
+      break;
+    }
+  }
+  return { sent };
+}
+
+async function loadUnmatchedLogMap(env) {
+  try {
+    const row = await env.DB.prepare("SELECT v FROM kv WHERE k = 'changelog_unmatched_logged'").first();
+    if (row && typeof row.v === "string") {
+      const parsed = JSON.parse(row.v);
+      if (parsed && typeof parsed === "object") return parsed;
+    }
+  } catch {}
+  return {};
+}
+
+async function saveUnmatchedLogMap(env, map) {
+  try {
+    const keys = Object.keys(map).sort((a, b) => cmpSnowflake(b, a)).slice(0, 60);
+    const trimmed = {};
+    for (const k of keys) trimmed[k] = map[k];
+    await env.DB.prepare("INSERT OR REPLACE INTO kv (k, v) VALUES ('changelog_unmatched_logged', ?)").bind(JSON.stringify(trimmed)).run();
+  } catch {}
+}
+
 function hasMyReaction(msg, emojiName) {
   const list = msg && Array.isArray(msg.reactions) ? msg.reactions : [];
   return list.some((r) => r && r.me && r.emoji && r.emoji.name === emojiName);
@@ -372,7 +533,7 @@ export async function syncChangelogs(env, opts = {}) {
   const existingByMsg = new Map();
   const maxVerByGame = new Map();
   const existingGames = new Set();
-  const { results: existingRows } = await env.DB.prepare("SELECT msg_id, game_id, ver, changes, ts FROM changelogs").all();
+  const { results: existingRows } = await env.DB.prepare("SELECT msg_id, game_id, game_name, ver, changes, ts FROM changelogs").all();
   for (const r of existingRows || []) {
     existingByMsg.set(String(r.msg_id), r);
     existingGames.add(String(r.game_id));
@@ -381,6 +542,11 @@ export async function syncChangelogs(env, opts = {}) {
       maxVerByGame.set(String(r.game_id), n);
     }
   }
+
+  const isBackfill = existingCount === 0;
+  const unmatchedLogged = await loadUnmatchedLogMap(env);
+  let unmatchedDirty = false;
+  const auditEvents = [];
 
   const ordered = [...messages].reverse();
   const parsedItems = ordered.map((msg) => ({ msg, parsed: parseChangelogMessage(msg.content || "") }));
@@ -418,6 +584,30 @@ export async function syncChangelogs(env, opts = {}) {
         deletedIds.add(String(msg.id));
         touchedGames.add(String(prev.game_id));
         removed++;
+        if (!isBackfill) {
+          auditEvents.push({
+            type: "delete",
+            msgId: msg.id,
+            gameId: String(prev.game_id),
+            gameName: String(prev.game_name || ""),
+            ver: String(prev.ver || "1"),
+            changes: parseChangesSafe(prev.changes),
+            reason: "Edited to an unknown game name",
+          });
+        }
+      }
+      const sig = String(msg.edited_timestamp || msg.timestamp || "1");
+      if (!isBackfill && recent && unmatchedLogged[msg.id] !== sig) {
+        unmatchedLogged[msg.id] = sig;
+        unmatchedDirty = true;
+        auditEvents.push({
+          type: "unmatched",
+          msgId: msg.id,
+          author: msg.author || null,
+          gameRaw: parsed.gameRaw,
+          changes: parsed.changes,
+          timestamp: msg.edited_timestamp || msg.timestamp,
+        });
       }
       if (recent && reactionCalls < MAX_REACTIONS_PER_RUN) {
         if (hasMyReaction(msg, "✅")) {
@@ -437,6 +627,10 @@ export async function syncChangelogs(env, opts = {}) {
 
     matched++;
     validIds.add(msg.id);
+    if (unmatchedLogged[msg.id]) {
+      delete unmatchedLogged[msg.id];
+      unmatchedDirty = true;
+    }
     const gid = parsed.game.id;
     const tsMs = Date.parse(msg.timestamp || "") || nowMs;
     const tsSec = Math.floor(tsMs / 1000);
@@ -473,6 +667,20 @@ export async function syncChangelogs(env, opts = {}) {
       if (prev && String(prev.game_id) !== gid) touchedGames.add(String(prev.game_id));
       touchedGames.add(gid);
       upserted++;
+      if (!isBackfill) {
+        auditEvents.push({
+          type: prev ? "edit" : "new",
+          msgId: msg.id,
+          author: msg.author || null,
+          gameId: gid,
+          gameName: parsed.game.name,
+          prevGameId: prev ? String(prev.game_id) : null,
+          prevGameName: prev ? String(prev.game_name || "") : null,
+          ver: verStr,
+          changes: parsed.changes,
+          timestamp: msg.edited_timestamp || msg.timestamp,
+        });
+      }
     }
 
     if (recent && reactionCalls < MAX_REACTIONS_PER_RUN) {
@@ -498,11 +706,29 @@ export async function syncChangelogs(env, opts = {}) {
       dbStmts.push(env.DB.prepare("DELETE FROM changelogs WHERE msg_id = ?").bind(id));
       touchedGames.add(String(r.game_id));
       removed++;
+      if (!isBackfill) {
+        auditEvents.push({
+          type: "delete",
+          msgId: id,
+          gameId: String(r.game_id),
+          gameName: String(r.game_name || ""),
+          ver: String(r.ver || "1"),
+          changes: parseChangesSafe(r.changes),
+          reason: "Deleted in #update-logs",
+        });
+      }
     }
   }
 
   for (let i = 0; i < dbStmts.length; i += 50) {
     await env.DB.batch(dbStmts.slice(i, i + 50));
+  }
+  if (unmatchedDirty) await saveUnmatchedLogMap(env, unmatchedLogged);
+
+  let auditSent = 0;
+  if (auditEvents.length) {
+    const auditRes = await sendAuditLogs(env, auditEvents);
+    auditSent = auditRes.sent;
   }
 
   if (touchedGames.size || flowRes.ok) {
@@ -519,6 +745,7 @@ export async function syncChangelogs(env, opts = {}) {
     unmatched,
     upserted,
     removed,
+    auditSent,
     flowauthSynced: flowRes.ok,
   };
 }
@@ -542,6 +769,30 @@ export async function handleChangelogs(req, env, url, json) {
     const pages = Math.min(5, Math.max(1, Number(url.searchParams.get("pages")) || 0)) || undefined;
     const summary = await syncChangelogs(env, { manual: true, pages });
     return json(summary, summary.ok ? 200 : 500);
+  }
+
+  if (req.method === "POST" && (path === "/api/changelogs/test-log" || path === "/changelogs/test-log")) {
+    const expected = (env.CHANGELOG_SYNC_KEY || env.STATS_API_KEY || "").trim();
+    const provided = (req.headers.get("X-Admin-Key") || req.headers.get("X-Stats-Key") || "").trim();
+    if (!expected || provided !== expected) return json({ error: "unauthorized" }, 401);
+    const token = (env.CHANGELOG_BOT_TOKEN || "").trim();
+    const logCh = (env.CHANGELOG_LOG_CHANNEL_ID || "").trim();
+    if (!token || !logCh) return json({ ok: false, error: "not_configured" }, 503);
+    const r = await fetch(`${DISCORD}/channels/${logCh}/messages`, {
+      method: "POST",
+      headers: { Authorization: `Bot ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        embeds: [{
+          color: COLOR_NEW,
+          title: "Moondiety Changelog Audit Log Connected",
+          description: "New updates, edits, deletions, and unmatched game names from `#update-logs` will be logged here automatically every 5 minutes.",
+          footer: { text: "api.moondiety.com" },
+          timestamp: new Date().toISOString(),
+        }],
+      }),
+    });
+    const detail = r.ok ? null : await r.text().catch(() => "");
+    return json({ ok: r.ok, status: r.status, detail }, r.ok ? 200 : 502);
   }
 
   if (req.method !== "GET") return json({ error: "Method not allowed" }, 405);
