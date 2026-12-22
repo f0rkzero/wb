@@ -1,4 +1,6 @@
 import { cloudConfigs } from "./cloud-configs.js";
+import { handleChangelogs, syncChangelogs } from "./changelogs.js";
+import { handleDiscordInteractions, registerDiscordCommands } from "./discord-commands.js";
 
 const HWID_RE = /^[A-Za-z0-9:_-]{8,200}$/;
 const MAX_DEVICES = 8;
@@ -631,7 +633,6 @@ async function botUser(req, env, url) {
   if (!env.STATS_API_KEY || req.headers.get("X-Stats-Key") !== env.STATS_API_KEY) {
     return json({ error: "unauthorized" }, 401);
   }
-  return json({ error: "Rank check paused for today", paused: true }, 503);
   const uid = (url.searchParams.get("discordId") || "").trim();
   if (!/^\d{15,22}$/.test(uid)) return json({ error: "bad" }, 400);
   const user = await env.DB.prepare("SELECT discord_id, username, avatar, created_at FROM users WHERE discord_id = ?").bind(uid).first();
@@ -661,10 +662,19 @@ async function botUser(req, env, url) {
   });
 }
 
-async function route(req, env) {
+async function route(req, env, ctx) {
   const url = new URL(req.url);
   const { pathname: path } = url;
   if (path.startsWith("/api/configs/")) return cloudConfigs(req, env, url, getSession, json);
+  if (path === "/changelogs" || path.startsWith("/changelogs/") || path === "/api/changelogs" || path.startsWith("/api/changelogs/")) {
+    return handleChangelogs(req, env, url, json);
+  }
+  if (path === "/api/discord/interactions") {
+    return handleDiscordInteractions(req, env, ctx, { fetchStats, getLeaderboardData, json });
+  }
+  if (path === "/api/discord/register") {
+    return registerDiscordCommands(req, env, { json });
+  }
   const get = req.method === "GET";
   const post = req.method === "POST";
   if (get && path === "/auth/login") return login(req, env, url);
@@ -833,11 +843,11 @@ async function sweepLeavers(env) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     if (req.method === "OPTIONS") return cors(req, env, new Response(null, { status: 204 }));
     let res;
     try {
-      res = await route(req, env);
+      res = await route(req, env, ctx);
     } catch {
       res = json({ error: "server" }, 500);
     }
@@ -848,5 +858,6 @@ export default {
       const hit429 = await pullLeavers(env);
       if (!hit429) await sweepLeavers(env);
     })());
+    ctx.waitUntil(syncChangelogs(env).catch(() => {}));
   },
 };

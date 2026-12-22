@@ -4682,6 +4682,210 @@ section.page-hero {
   }
 }
 
+.updates-head-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.updates-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.updates-filter-btn {
+  padding: 6px 13px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: #07080b;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.updates-filter-btn:hover {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.updates-filter-btn.active {
+  color: #ffffff;
+  background: rgba(235, 30, 85, 0.14);
+  border-color: rgba(235, 30, 85, 0.45);
+}
+
+.updates-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.update-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 14px;
+  background: #07080b;
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.update-card:hover {
+  border-color: rgba(235, 30, 85, 0.42);
+  transform: translateY(-2px);
+}
+
+.update-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.update-card-title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.update-game-link {
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.16s ease;
+}
+
+.update-game-link:hover {
+  color: var(--pink-light);
+}
+
+.update-date {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.update-ver-pill {
+  flex-shrink: 0;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pink-light);
+  background: rgba(235, 30, 85, 0.12);
+  border: 1px solid rgba(235, 30, 85, 0.34);
+}
+
+.update-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.update-list li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 13px;
+  line-height: 1.48;
+  color: var(--text-light);
+  word-break: break-word;
+}
+
+.update-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 7px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+
+.update-expand {
+  align-self: flex-start;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--pink-light);
+  opacity: 0.9;
+  transition: opacity 0.16s ease;
+}
+
+.update-expand:hover {
+  opacity: 1;
+}
+
+.updates-foot {
+  display: flex;
+  justify-content: center;
+  margin-top: 22px;
+}
+
+.updates-empty {
+  grid-column: 1 / -1;
+  padding: 32px 20px;
+  border-radius: 14px;
+  background: #07080b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+.update-card--skeleton {
+  pointer-events: none;
+}
+
+.update-skel-line {
+  display: block;
+  height: 11px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.update-skel-line.w24 { width: 24%; }
+.update-skel-line.w54 { width: 54%; }
+.update-skel-line.w58 { width: 58%; }
+.update-skel-line.w60 { width: 60%; }
+.update-skel-line.w64 { width: 64%; }
+.update-skel-line.w66 { width: 66%; }
+.update-skel-line.w72 { width: 72%; }
+.update-skel-line.w76 { width: 76%; }
+.update-skel-line.w78 { width: 78%; }
+.update-skel-line.w86 { width: 86%; }
+.update-skel-line.w88 { width: 88%; }
+.update-skel-line.w90 { width: 90%; }
+
+@media (max-width: 980px) {
+  .updates-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .updates-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .update-card {
+    padding: 15px;
+  }
+}
+
 @media (max-width: 420px) {
   .v2-dev-badge {
     display: none;

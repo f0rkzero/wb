@@ -1431,6 +1431,186 @@
 
   initHomeLeaderboard();
 
+  function initHomeChangelogs() {
+    var gridEl = document.getElementById('home-updates-grid');
+    var filtersEl = document.getElementById('home-updates-filters');
+    var tagEl = document.getElementById('home-updates-tag');
+    var footEl = document.getElementById('home-updates-foot');
+    var moreBtn = document.getElementById('home-updates-more');
+    if (!gridEl) return;
+
+    var allEntries = [];
+    var activeGame = 'all';
+    var showAll = false;
+    var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    function makeNode(tag, cls, text) {
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text !== undefined) n.textContent = text;
+      return n;
+    }
+
+    function fmtVer(raw) {
+      var t = String(raw || '').replace(/^[vV]/, '');
+      if (t.indexOf('.') !== -1) return 'v' + t;
+      var n = parseInt(t, 10);
+      if (!n || n < 1) return 'v2.1';
+      return 'v' + ((20 + n) / 10).toFixed(1);
+    }
+
+    function fmtWhen(entry) {
+      var ts = Number(entry && entry.ts) || 0;
+      if (ts > 1e11) ts = Math.floor(ts / 1000);
+      if (ts > 1e9) {
+        var d = new Date(ts * 1000);
+        var now = new Date();
+        var sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+        var hr = d.getHours();
+        var mn = d.getMinutes();
+        var clock = ((hr + 11) % 12 + 1) + ':' + (mn < 10 ? '0' + mn : mn) + (hr >= 12 ? ' PM' : ' AM');
+        if (sameDay) return 'Today, ' + clock;
+        var yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+        if (d.getFullYear() === yest.getFullYear() && d.getMonth() === yest.getMonth() && d.getDate() === yest.getDate()) {
+          return 'Yesterday, ' + clock;
+        }
+        return MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+      }
+      return String((entry && entry.date) || '');
+    }
+
+    function gameSlug(name, gameId) {
+      if (String(gameId) === '0') return 'universal-hub';
+      return String(name || '')
+        .toLowerCase()
+        .replace(/['’]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    }
+
+    function renderFilters() {
+      if (!filtersEl) return;
+      var seen = {};
+      var games = [];
+      allEntries.forEach(function (e) {
+        if (!e || !e.game || seen[e.gameId]) return;
+        seen[e.gameId] = true;
+        games.push({ id: String(e.gameId), name: e.game });
+      });
+      if (games.length < 2) {
+        filtersEl.hidden = true;
+        return;
+      }
+      filtersEl.textContent = '';
+      filtersEl.hidden = false;
+
+      var allBtn = makeNode('button', 'updates-filter-btn' + (activeGame === 'all' ? ' active' : ''), 'All updates');
+      allBtn.type = 'button';
+      allBtn.addEventListener('click', function () {
+        activeGame = 'all';
+        showAll = false;
+        renderFilters();
+        renderCards();
+      });
+      filtersEl.appendChild(allBtn);
+
+      games.slice(0, 6).forEach(function (g) {
+        var btn = makeNode('button', 'updates-filter-btn' + (activeGame === g.id ? ' active' : ''), g.name);
+        btn.type = 'button';
+        btn.addEventListener('click', function () {
+          activeGame = g.id;
+          showAll = false;
+          renderFilters();
+          renderCards();
+        });
+        filtersEl.appendChild(btn);
+      });
+    }
+
+    function renderCards() {
+      gridEl.textContent = '';
+      var filtered = activeGame === 'all'
+        ? allEntries
+        : allEntries.filter(function (e) { return String(e.gameId) === activeGame; });
+
+      if (!filtered.length) {
+        gridEl.appendChild(makeNode('div', 'updates-empty', 'No updates posted here yet. Join our Discord to see live changes.'));
+        if (footEl) footEl.hidden = true;
+        return;
+      }
+
+      var limit = showAll ? Math.min(18, filtered.length) : Math.min(6, filtered.length);
+      filtered.slice(0, limit).forEach(function (entry) {
+        var card = makeNode('article', 'update-card');
+        var head = makeNode('div', 'update-card-head');
+        var titleWrap = makeNode('div', 'update-card-title');
+        var link = makeNode('a', 'update-game-link', entry.game || 'Moondiety');
+        link.href = '/games?game=' + encodeURIComponent(gameSlug(entry.game, entry.gameId));
+        titleWrap.append(link, makeNode('span', 'update-date', fmtWhen(entry)));
+        head.append(titleWrap, makeNode('span', 'update-ver-pill', fmtVer(entry.ver)));
+
+        var changes = Array.isArray(entry.changes) ? entry.changes : [];
+        var list = makeNode('ul', 'update-list');
+        var maxLines = 4;
+        changes.slice(0, maxLines).forEach(function (line) {
+          list.appendChild(makeNode('li', '', String(line)));
+        });
+
+        card.append(head, list);
+
+        if (changes.length > maxLines) {
+          var expand = makeNode('button', 'update-expand', '+' + (changes.length - maxLines) + ' more changes');
+          expand.type = 'button';
+          expand.addEventListener('click', function () {
+            changes.slice(maxLines).forEach(function (line) {
+              list.appendChild(makeNode('li', '', String(line)));
+            });
+            expand.remove();
+          });
+          card.appendChild(expand);
+        }
+
+        gridEl.appendChild(card);
+      });
+
+      if (footEl && moreBtn) {
+        if (filtered.length > 6) {
+          footEl.hidden = false;
+          moreBtn.textContent = showAll ? 'Show less' : 'Show more updates (' + Math.min(18, filtered.length) + ')';
+        } else {
+          footEl.hidden = true;
+        }
+      }
+    }
+
+    if (moreBtn) {
+      moreBtn.addEventListener('click', function () {
+        showAll = !showAll;
+        renderCards();
+      });
+    }
+
+    fetch('https://api.moondiety.com/changelogs')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        var list = data && Array.isArray(data.entries) ? data.entries : [];
+        allEntries = list;
+        if (tagEl && list.length) {
+          tagEl.className = 'ps-tag good';
+          tagEl.textContent = 'LIVE';
+        }
+        renderFilters();
+        renderCards();
+      })
+      .catch(function () {
+        gridEl.textContent = '';
+        gridEl.appendChild(makeNode('div', 'updates-empty', 'Live updates load from api.moondiety.com once synced.'));
+        if (footEl) footEl.hidden = true;
+      });
+  }
+
+  initHomeChangelogs();
+
   var execToggle = document.getElementById('exec-toggle');
   var execMarquee = document.getElementById('exec-marquee');
   var execGrid = document.getElementById('executors-track');

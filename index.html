@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="/assets/css/main.css?v=21">
+  <link rel="stylesheet" href="/assets/css/main.css?v=22">
   <link rel="stylesheet" href="/assets/css/animations.css?v=19">
 </head>
 <body class="dark-theme">
@@ -881,6 +881,48 @@
 
 <div class="hairline-rule"></div>
 
+<section id="updates" class="section">
+  <div class="section-head">
+    <div>
+      <div class="updates-head-top">
+        <h2 class="section-title serif-display">Latest <span class="serif-italic">updates.</span></h2>
+        <span class="ps-tag" id="home-updates-tag">UPDATES</span>
+      </div>
+      <p class="section-desc">Synced straight from our Discord update log whenever a game gets fixes or new features.</p>
+    </div>
+    <a href="https://discord.gg/moondiety" target="_blank" rel="noopener" class="btn-glass-pill"><span>Join #update-logs</span><i class="fas fa-chevron-right pill-chev"></i></a>
+  </div>
+
+  <div class="updates-filters" id="home-updates-filters" hidden></div>
+
+  <div class="updates-grid" id="home-updates-grid">
+    <div class="update-card update-card--skeleton">
+      <div class="update-card-head"><span class="update-skel-line w60"></span><span class="update-skel-line w24"></span></div>
+      <div class="update-skel-line w90"></div>
+      <div class="update-skel-line w78"></div>
+      <div class="update-skel-line w66"></div>
+    </div>
+    <div class="update-card update-card--skeleton">
+      <div class="update-card-head"><span class="update-skel-line w54"></span><span class="update-skel-line w24"></span></div>
+      <div class="update-skel-line w86"></div>
+      <div class="update-skel-line w72"></div>
+      <div class="update-skel-line w60"></div>
+    </div>
+    <div class="update-card update-card--skeleton">
+      <div class="update-card-head"><span class="update-skel-line w58"></span><span class="update-skel-line w24"></span></div>
+      <div class="update-skel-line w88"></div>
+      <div class="update-skel-line w76"></div>
+      <div class="update-skel-line w64"></div>
+    </div>
+  </div>
+
+  <div class="updates-foot" id="home-updates-foot" hidden>
+    <button type="button" class="exec-head-toggle" id="home-updates-more">Show more updates</button>
+  </div>
+</section>
+
+<div class="hairline-rule"></div>
+
 <section id="executors" class="section">
   <div class="section-head">
     <div>
@@ -1006,6 +1048,7 @@
       <a href="/#scripts" class="footer-link">Loader Script</a>
       <a href="/#studio" class="footer-link">UI Preview</a>
       <a href="/games" class="footer-link">Supported Games</a>
+      <a href="/#updates" class="footer-link">Recent Updates</a>
       <a href="/#executors" class="footer-link">Executors</a>
     </div>
     <div class="footer-links-col">
@@ -1038,6 +1081,6 @@
     </div>
   </div>
 </footer>
-<script src="/assets/js/main.js?v=26"></script>
+<script src="/assets/js/main.js?v=27"></script>
 </body>
 </html>
