@@ -46,8 +46,8 @@ export const SLASH_COMMANDS = [
   },
   {
     name: "banner",
-    description: "Admin: set or clear the live in-game news bar",
-    default_member_permissions: "32",
+    description: "Owner only: set or clear the live in-game news bar",
+    default_member_permissions: "8",
     options: [
       {
         name: "text",
@@ -447,6 +447,12 @@ export async function handleDiscordInteractions(req, env, ctx, deps) {
   }
 
   if (name === "banner") {
+    const caller = (interaction.member && interaction.member.user) || interaction.user || {};
+    const callerId = String(caller.id || "");
+    const allowed = String(env.BANNER_ADMIN_IDS || "").split(",").map((s) => s.trim()).filter(Boolean);
+    if (!allowed.length || !allowed.includes(callerId)) {
+      return deps.json({ type: 4, data: { content: "Only the owner can use `/banner`.", flags: 64 } });
+    }
     const clear = Boolean(getOption(interaction.data, "clear"));
     const gameRaw = String(getOption(interaction.data, "game") || "").trim();
     let targetId = "all";
@@ -457,8 +463,28 @@ export async function handleDiscordInteractions(req, env, ctx, deps) {
       targetId = m.id;
       targetLabel = m.name;
     }
+    const logToken = (env.CHANGELOG_BOT_TOKEN || "").trim();
+    const logCh = (env.CHANGELOG_LOG_CHANNEL_ID || "").trim();
+    const logAction = async (title, desc, color) => {
+      if (!logToken || !logCh) return;
+      await fetch(`${DISCORD}/channels/${logCh}/messages`, {
+        method: "POST",
+        headers: { Authorization: `Bot ${logToken}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          allowed_mentions: { parse: [] },
+          embeds: [{
+            color,
+            title,
+            description: desc,
+            fields: [{ name: "By", value: `<@${callerId}>`, inline: true }, { name: "Scope", value: targetLabel, inline: true }],
+            timestamp: new Date().toISOString(),
+          }],
+        }),
+      }).catch(() => {});
+    };
     if (clear) {
       await clearBanner(env, gameRaw ? targetId : "every");
+      await logAction("Live Banner Cleared", "In-game news bar removed.", COLOR_MUTED);
       return deps.json({
         type: 4,
         data: { content: gameRaw ? `Cleared banner for **${targetLabel}**.` : "Cleared all active in-game banners.", flags: 64 },
@@ -472,12 +498,14 @@ export async function handleDiscordInteractions(req, env, ctx, deps) {
     const hours = Number(getOption(interaction.data, "hours")) || 6;
     const res = await setBanner(env, { gameId: targetId, kind, text, hours });
     if (!res.ok) return deps.json({ type: 4, data: { content: res.error || "Failed to set banner.", flags: 64 } });
+    const col = kind === "warn" ? 0xf59e0b : kind === "good" ? 0x22c55e : COLOR_BRAND;
+    await logAction("Live Banner Set", `${res.status.text}\nExpires <t:${res.status.until}:R>`, col);
     return deps.json({
       type: 4,
       data: {
         flags: 64,
         embeds: [{
-          color: kind === "warn" ? 0xf59e0b : kind === "good" ? 0x22c55e : COLOR_BRAND,
+          color: col,
           title: `Live Banner Set (${targetLabel})`,
           description: res.status.text,
           fields: [

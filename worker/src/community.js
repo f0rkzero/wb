@@ -100,6 +100,7 @@ export async function handleStatus(req, env, url, json) {
 }
 
 export async function handleFeedback(req, env, json) {
+  if (env.ENABLE_FEEDBACK !== "1") return json({ ok: false, error: "disabled" }, 403);
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   const raw = await req.text().catch(() => "");

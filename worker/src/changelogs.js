@@ -2,7 +2,7 @@ import { getActiveBanner } from "./community.js";
 
 const DISCORD = "https://discord.com/api/v10";
 const FLOWAUTH = "https://flowauth.net/v1";
-const ENABLED_UI_FEATURES = ["feedback", "configs", "prefs"];
+const ENABLED_UI_FEATURES = ["configs", "prefs"];
 const CACHE_ORIGIN = "https://api.moondiety.com/_cache/changelogs";
 const CHECK_EMOJI = "%E2%9C%85";
 const QUESTION_EMOJI = "%E2%9D%93";
