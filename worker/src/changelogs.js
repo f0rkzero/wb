@@ -31,6 +31,7 @@ export const GAMES = [
   { id: "10774764208", name: "Anime Pixel Legends", hash: "731821b457a0696f4c4f0cb08e89d05c", aliases: ["anime pixel legends", "anime pixel", "apl"] },
   { id: "7008097940", name: "Ink Game", hash: "0643bf79a0143a7939ce7f4e21bcda8e", aliases: ["ink game", "inkgame", "ink"] },
   { id: "1686885941", name: "Brookhaven", hash: "9dcc495d5da6795f3e476929cfee5aec", aliases: ["brookhaven", "brookhaven rp", "bh"] },
+  { id: "210851291", name: "Build A Boat For Treasure", hash: "9bac90e4f93b9360ad87e54c27b3faf9", aliases: ["build a boat for treasure", "build a boat", "buildaboat", "babft"] },
   { id: "10774649708", name: "Chop a Tree and Grow an Egg", hash: "defa4ce47156d2c79cb401d523905ab0", aliases: ["chop a tree and grow an egg", "chop a tree", "chop tree", "catgae"] },
   { id: "601130232", name: "Bee Swarm Simulator", hash: "0eb122eec1910c2c1836ced06fdcac92", aliases: ["bee swarm simulator", "bee swarm", "beeswarm", "bss"] },
   { id: "7018190066", name: "Dead Rails", hash: "223dd05fc3f90692f4fc0ee03832d4f0", aliases: ["dead rails", "deadrails", "dr"] },
@@ -60,8 +61,12 @@ export const GAMES = [
   { id: "7219654364", name: "Murderers VS Sheriffs Duels", hash: "0ef31c360fab3abbeeb4b15f70d20914", aliases: ["murderers vs sheriffs duels", "murderers vs sheriffs", "mvs duels", "mvs dules", "mvs", "mvsd", "mvds"] },
   { id: "3717264063", name: "Nico's Nextbots", hash: "01263e5c5646761a2bfec11c97693e19", aliases: ["nicos nextbots", "nico nextbots", "nico nextbot", "niko nextbot", "nikos nextbots", "nicosnextbots"] },
   { id: "16680835", name: "Notoriety", hash: "9a1c4c9b649350d9c416f89b1b02004a", aliases: ["notoriety", "notoriety payday", "notority"] },
+  { id: "10779178117", name: "OpenCraft", hash: "eb9f1b51d6ea49a01dd1cbc4402ae288", aliases: ["opencraft", "open craft", "opencraft smp"] },
+  { id: "3317771874", name: "Pet Simulator 99", hash: "f25640e73c85bdf1d602edfd03ebf456", aliases: ["pet simulator 99", "pet sim 99", "petsim99", "petsim 99", "ps99"] },
   { id: "8316902627", name: "Plant vs Brainrot", hash: "b06c27756b6eeca2467084a8630d9694", aliases: ["plant vs brainrot", "plants vs brainrot", "plants vs brainrots", "plant vs brainrots", "pvb"] },
+  { id: "73885730", name: "Prison Life", hash: "29e2b11d176eef5e02e1faa33e46c0f3", aliases: ["prison life", "prisonlife", "pl"] },
   { id: "6035872082", name: "Rivals", hash: "824aff2f7e56c7051ecc38b56f5851df", aliases: ["rivals", "rival"] },
+  { id: "10773907070", name: "RoChess", hash: "8e4ce39722f830262670f50f448f717f", aliases: ["rochess", "ro chess"] },
   { id: "9534705677", name: "Sniper Arena", hash: "6cc9df2bd8e3a2b6930632ec4a478481", aliases: ["sniper arena", "sniperarena"] },
   { id: "10776692342", name: "Snipe For Animals", hash: "7f6db76b3cc2764e8155e1caf7e267c4", aliases: ["snipe for animals", "snipe animals", "sfa"] },
   { id: "7709344486", name: "Steal A Brainrot", hash: "85935aed5e001c9dee8a20db1a00c3a7", aliases: ["steal a brainrot", "steal brainrot", "stealabrainrot", "sab"] },
@@ -69,7 +74,9 @@ export const GAMES = [
   { id: "3808081382", name: "The Strongest Battlegrounds", hash: "dba685e6ef45e25009a6a8aa80b71478", aliases: ["the strongest battlegrounds", "strongest battlegrounds", "tsb", "tsbg"] },
   { id: "10775182046", name: "Throw a Seed", hash: "4911565d23545bb4ecf512fe338a97cc", aliases: ["throw a seed", "throw seed", "throwaseed", "tas"] },
   { id: "10766972131", name: "Throw Food For Animals", hash: "989d4421a66be02b5d7079a155490935", aliases: ["throw food for animals", "throw food", "tffa"] },
+  { id: "4778845442", name: "Toilet Tower Defense", hash: "c8862141d28e2606c3f5132699c1d707", aliases: ["toilet tower defense", "toilet tower defence", "toilettowerdefense", "ttd"] },
   { id: "703124385", name: "Tower of Hell", hash: "bcd61e89eeb1ae99c17419b16004b718", aliases: ["tower of hell", "towerofhell", "toh"] },
+  { id: "10777305926", name: "Untitled Monkey Game", hash: "9d9e5ac2b10506170301b04c97689fd5", aliases: ["untitled monkey game", "monkey game", "umg"] },
 ];
 
 const sleep = (ms) => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : Promise.resolve());
