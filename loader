@@ -1,1 +1,1 @@
-loadstring(game:HttpGet("https://flowauth.net/v1/ui/Moondiety-Loader.lua"))()
+loadstring(game:HttpGet("https://flowauth.net/v1/loaders/9a699673a13621da9b8054e5a8fc1bbb.lua"))()
